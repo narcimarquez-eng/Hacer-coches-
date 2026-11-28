@@ -329,6 +329,66 @@
     padding-top: 8px;
   }
 
+  /* Sección Motos Rally y Carretera */
+  .moto-section {
+    background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+    border: 1px solid rgba(234, 88, 12, 0.28);
+    border-radius: 10px;
+    padding: 12px 12px 14px;
+    margin-bottom: 14px;
+  }
+  .moto-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #9a3412;
+    margin-bottom: 8px;
+  }
+  .moto-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: #ffedd5;
+    color: #c2410c;
+    letter-spacing: 0.3px;
+  }
+  .moto-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .moto-kit-btn {
+    padding: 7px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 7px;
+    border: 1px solid rgba(234, 88, 12, 0.35);
+    background: #1c1917;
+    color: #fafaf9;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .moto-kit-btn:hover {
+    background: #ea580c;
+    border-color: #ea580c;
+  }
+  .moto-sub {
+    margin: 9px 0 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #9a3412;
+    border-top: 1px solid rgba(234, 88, 12, 0.16);
+    padding-top: 8px;
+  }
+
   /* Candados: fijan una opción para que los aleatorios no la cambien */
   .lk {
     flex: 0 0 26px !important;
@@ -428,25 +488,66 @@
     <div class="lockinfo">Pulsa el candado 🔓 de cualquier opción para fijarla (🔒): los aleatorios no la cambiarán. <b id="lockCount">0 fijadas</b></div>
   </div>
 
-  <!-- COCHES PREDISEÑADOS Y SHOWROOM -->
+  <!-- COCHES Y MOTOS PREDISEÑADOS Y SHOWROOM -->
   <div class="grp">
-    <label for="carPresetSelect">✨ Garaje (11 Modelos Prediseñados)</label>
+    <label for="carPresetSelect">✨ Garaje (16 Modelos: Coches y Motos)</label>
     <select id="carPresetSelect">
-      <option value="">-- Elige un coche prediseñado --</option>
-      <option value="fastback">⚡ 1. Fastback eléctrico (Perfil bajo, techo que cae)</option>
-      <option value="crossover">🔋 2. Crossover eléctrico boxy (Silueta cuadrada)</option>
-      <option value="retro">🎨 3. Hatch retro urbano (Faros redondos, dos tonos)</option>
-      <option value="gt4">🏁 4. GT cuatro puertas (Cupé bajo y ancho)</option>
-      <option value="mpv">🚐 5. Monovolumen familiar (Cabina alta, zaga vertical)</option>
-      <option value="tucson">💎 6. SUV de parrilla paramétrica (estilo Tucson)</option>
-      <option value="rally_wrc">🏆 7. Rally WRC Oficial (Kit de competición completo)</option>
-      <option value="offroad_4x4">🏔️ 8. Todoterreno 4x4 Expedición (Defensas, snorkel y cesta)</option>
-      <option value="buggy_baja">🏜️ 9. Buggy Baja / Dunas (Jaula abierta y suspensión expuesta)</option>
-      <option value="monster_truck">🦖 10. Monster Truck 4x4 (Ruedas gigantes y suspensión tubular)</option>
-      <option value="heavy_truck">🚛 11. Camión Americano 6x4 (Cabina alta, chimeneas y doble eje)</option>
+      <option value="">-- Elige un vehículo prediseñado --</option>
+      <optgroup label="🚗 Coches, 4x4 y Camiones">
+        <option value="fastback">⚡ 1. Fastback eléctrico (Perfil bajo, techo que cae)</option>
+        <option value="crossover">🔋 2. Crossover eléctrico boxy (Silueta cuadrada)</option>
+        <option value="retro">🎨 3. Hatch retro urbano (Faros redondos, dos tonos)</option>
+        <option value="gt4">🏁 4. GT cuatro puertas (Cupé bajo y ancho)</option>
+        <option value="mpv">🚐 5. Monovolumen familiar (Cabina alta, zaga vertical)</option>
+        <option value="tucson">💎 6. SUV de parrilla paramétrica (estilo Tucson)</option>
+        <option value="rally_wrc">🏆 7. Rally WRC Oficial (Kit de competición completo)</option>
+        <option value="offroad_4x4">🏔️ 8. Todoterreno 4x4 Expedición (Defensas, snorkel y cesta)</option>
+        <option value="buggy_baja">🏜️ 9. Buggy Baja / Dunas (Jaula abierta y suspensión expuesta)</option>
+        <option value="monster_truck">🦖 10. Monster Truck 4x4 (Ruedas gigantes y suspensión tubular)</option>
+        <option value="heavy_truck">🚛 11. Camión Americano 6x4 (Cabina alta, chimeneas y doble eje)</option>
+      </optgroup>
+      <optgroup label="🏍️ Motos de Rally y Carretera">
+        <option value="moto_rally">🏜️ 12. Moto Rally Dakar 450 (Torre navegación, tacos y escape alto)</option>
+        <option value="moto_adv">🏔️ 13. Moto Trail / Adventure 1200 (Maletas aluminio, pico y defensas)</option>
+        <option value="moto_sport">🏁 14. Moto Superbike RR 1000 (Carenado, alerones MotoGP y titanio)</option>
+        <option value="moto_naked">⚡ 15. Moto Naked Streetfighter (Chasis multitubular y motor visto)</option>
+        <option value="moto_cruiser">🛣️ 16. Moto Cruiser Custom V-Twin (Horquilla lanzada y escapes cromo)</option>
+      </optgroup>
     </select>
     <div style="margin-top:8px">
-      <button id="btnShowroom" class="highlight-btn" style="width:100%">🏢 Modo Showroom (Ver los 11 juntos)</button>
+      <button id="btnShowroom" class="highlight-btn" style="width:100%">🏢 Modo Showroom (Ver los 16 juntos)</button>
+    </div>
+  </div>
+
+  <!-- SECCIÓN MOTOS RALLY Y CARRETERA -->
+  <div class="grp moto-section" id="motoSection">
+    <div class="moto-head">
+      <span>🏍️ Motos Rally y Carretera</span>
+      <span class="moto-badge" id="motoBadge">5 modelos</span>
+    </div>
+    <div class="moto-grid">
+      <button id="btnMotoRally" class="moto-kit-btn" title="Cargar Moto Rally Dakar 450 Raid">🏜️ Rally Dakar</button>
+      <button id="btnMotoAdv" class="moto-kit-btn" title="Cargar Moto Trail / Adventure 1200 con maletas">🏔️ Trail Adv</button>
+      <button id="btnMotoSport" class="moto-kit-btn" title="Cargar Superbike RR 1000 de carretera">🏁 Superbike RR</button>
+      <button id="btnMotoNaked" class="moto-kit-btn" title="Cargar Naked Streetfighter multitubular">⚡ Naked</button>
+    </div>
+    <button id="btnMotoCruiser" class="moto-kit-btn" style="width:100%;margin-bottom:4px" title="Cargar Cruiser Custom V-Twin de carretera">🛣️ Cruiser Custom V-Twin</button>
+
+    <div class="moto-sub">Equipamiento y Piezas de Moto</div>
+    <select id="motoWindscreen"></select>
+    <select id="motoExhaust" style="margin-top:6px"></select>
+    <select id="motoLuggage" style="margin-top:6px"></select>
+    <select id="motoGuards" style="margin-top:6px"></select>
+    <select id="motoAero" style="margin-top:6px"></select>
+    <div class="row" style="margin-top:6px">
+      <div>
+        <span style="font-size:10px;color:#555">Horquilla:</span>
+        <input type="color" id="motoForkColor" value="#d97706" title="Color anodizado de horquilla">
+      </div>
+      <div>
+        <span style="font-size:10px;color:#555">Chasis:</span>
+        <input type="color" id="motoFrameColor" value="#dc2626" title="Color chasis tubular / subchasis">
+      </div>
     </div>
   </div>
 
@@ -1015,10 +1116,13 @@ const contactShadowTex = (() => {
   return t;
 })();
 function addContactShadow(P, x = 0){
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(P.width * 1.3, (P.zF - P.zR) * 1.12),
-    new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, opacity: 0.62, depthWrite: false }));
+  const sw = P.isMoto ? Math.max(0.75, P.width * 1.15) : P.width * 1.3;
+  const sl = P.isMoto ? P.length * 1.04 : (P.zF - P.zR) * 1.12;
+  const cz = P.isMoto ? 0 : (P.zF + P.zR) / 2;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sl),
+    new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, opacity: P.isMoto ? 0.56 : 0.62, depthWrite: false }));
   m.rotation.x = -Math.PI / 2;
-  m.position.set(x, 0.003, (P.zF + P.zR) / 2);
+  m.position.set(x, 0.003, cz);
   m.renderOrder = -1;
   contactShadows.add(m);
 }
@@ -1302,6 +1406,17 @@ const CONFIG = {
     camber: 0,
   },
 
+  // Equipamiento específico de Motocicletas (Rally y Carretera)
+  moto: {
+    windscreen: 'auto',
+    exhaust: 'auto',
+    luggage: 'auto',
+    guards: 'auto',
+    aero: 'auto',
+    forkColor: '#d97706',
+    frameColor: '#dc2626',
+  },
+
   interior: {
     leatherColor: '#241a12',
     woodColor: '#4a2810',
@@ -1407,6 +1522,56 @@ const PRESETS = {
     roofFrontZ: 1.12, roofRearZ: -0.14,
     bPillar: true,
     isTruck: true,
+  },
+  moto_rally: {
+    label: 'Moto Rally Dakar 450',
+    length: 2.24, width: 0.84,
+    bottomY: 0.34, beltY: 0.94, roofY: 1.46,
+    wheelR: 0.37, rearWheelR: 0.34, wheelbase: 1.50,
+    cabinFrontZ: 0.30, cabinRearZ: -0.55,
+    roofFrontZ: 0.25, roofRearZ: -0.40,
+    bPillar: false,
+    isMoto: true, motoType: 'rally',
+  },
+  moto_adv: {
+    label: 'Moto Trail / Adventure 1200',
+    length: 2.28, width: 0.94,
+    bottomY: 0.27, beltY: 0.88, roofY: 1.44,
+    wheelR: 0.35, rearWheelR: 0.33, wheelbase: 1.52,
+    cabinFrontZ: 0.32, cabinRearZ: -0.56,
+    roofFrontZ: 0.26, roofRearZ: -0.42,
+    bPillar: false,
+    isMoto: true, motoType: 'adventure',
+  },
+  moto_sport: {
+    label: 'Moto Superbike RR 1000',
+    length: 2.08, width: 0.74,
+    bottomY: 0.16, beltY: 0.82, roofY: 1.16,
+    wheelR: 0.31, rearWheelR: 0.31, wheelbase: 1.42,
+    cabinFrontZ: 0.32, cabinRearZ: -0.54,
+    roofFrontZ: 0.28, roofRearZ: -0.40,
+    bPillar: false,
+    isMoto: true, motoType: 'sport',
+  },
+  moto_naked: {
+    label: 'Moto Naked Streetfighter',
+    length: 2.08, width: 0.80,
+    bottomY: 0.17, beltY: 0.83, roofY: 1.12,
+    wheelR: 0.31, rearWheelR: 0.31, wheelbase: 1.43,
+    cabinFrontZ: 0.30, cabinRearZ: -0.52,
+    roofFrontZ: 0.24, roofRearZ: -0.38,
+    bPillar: false,
+    isMoto: true, motoType: 'naked',
+  },
+  moto_cruiser: {
+    label: 'Moto Cruiser Custom V-Twin',
+    length: 2.38, width: 0.88,
+    bottomY: 0.15, beltY: 0.70, roofY: 1.12,
+    wheelR: 0.33, rearWheelR: 0.31, wheelbase: 1.64,
+    cabinFrontZ: 0.30, cabinRearZ: -0.58,
+    roofFrontZ: 0.24, roofRearZ: -0.44,
+    bPillar: false,
+    isMoto: true, motoType: 'cruiser',
   },
 };
 
@@ -1842,6 +2007,91 @@ const FIVE_CARS = {
         stripeColor: '#f8fafc',
       },
       interior: { dashboard: 'classic', leatherColor: '#3b2414', ambientColor: '#f59e0b' },
+    }
+  },
+  moto_rally: {
+    name: '12. Moto Rally Dakar 450',
+    desc: 'Moto de rally raid con torre de navegación transparente, roadbook, ruedas de tacos 21/18", horquilla invertida larga, cubrecárter y escape alto.',
+    model: 'moto_rally',
+    config: {
+      paint: { color: '#f97316', type: 'metallic', metalness: 0.65, roughness: 0.24, clearcoat: 1.0 },
+      roofPaint: { color: '#18181b', syncBodyColor: false },
+      rim: { style: 'multi-spoke', color: '#18181b' },
+      tire: { treadStyle: 'all-terrain', bumpScale: 0.28, size: 1.04 },
+      brakes: { disc: 'drilled', caliper: 'yellow' },
+      headlight: { emissiveIntensity: 5.2 },
+      taillight: { color: '#ff1f1f', emissiveIntensity: 3.8 },
+      rally: { raceNumber: 4, accentColor: '#facc15', cageColor: '#f97316' },
+      moto: { windscreen: 'rally-tower', exhaust: 'high-rally', luggage: 'full-raid', guards: 'crashbars-fogs', aero: 'handguards', forkColor: '#d97706', frameColor: '#ea580c' },
+      interior: { leatherColor: '#18181b', ambientColor: '#f97316' },
+    }
+  },
+  moto_adv: {
+    name: '13. Moto Trail / Adventure 1200',
+    desc: 'Maxitrail mixta carretera y pista con pico frontal, cúpula alta touring, defensas con focos LED auxiliares y maletas rígidas de aluminio.',
+    model: 'moto_adv',
+    config: {
+      paint: { color: '#1d4ed8', type: 'metallic', metalness: 0.78, roughness: 0.22, clearcoat: 1.0 },
+      roofPaint: { color: '#e5e7eb', syncBodyColor: false },
+      rim: { style: 'multi-spoke', color: '#eab308' },
+      tire: { treadStyle: 'all-terrain', bumpScale: 0.20, size: 1.02 },
+      brakes: { disc: 'drilled', caliper: 'yellow' },
+      headlight: { emissiveIntensity: 5.0 },
+      taillight: { color: '#ff1f1f', emissiveIntensity: 3.6 },
+      rally: { accentColor: '#ef4444' },
+      moto: { windscreen: 'touring', exhaust: 'titanium', luggage: 'panniers', guards: 'crashbars-fogs', aero: 'handguards', forkColor: '#ca8a04', frameColor: '#334155' },
+      interior: { leatherColor: '#1f2937', ambientColor: '#3b82f6' },
+    }
+  },
+  moto_sport: {
+    name: '14. Moto Superbike RR 1000',
+    desc: 'Deportiva de carretera carenada con alerones MotoGP en carbono, doble disco radial, semimanillares, chasis deltabox y escape de titanio.',
+    model: 'moto_sport',
+    config: {
+      paint: { color: '#dc2626', type: 'metallic', metalness: 0.82, roughness: 0.18, clearcoat: 1.0 },
+      roofPaint: { color: '#111827', syncBodyColor: false },
+      rim: { style: 'split-5', color: '#18181b' },
+      tire: { treadStyle: 'racing', bumpScale: 0.08, size: 1.04 },
+      brakes: { disc: 'drilled', caliper: 'red' },
+      headlight: { emissiveIntensity: 5.4 },
+      taillight: { color: '#ff0022', emissiveIntensity: 4.2 },
+      rally: { accentColor: '#facc15' },
+      moto: { windscreen: 'sport', exhaust: 'titanium', luggage: 'none', guards: 'none', aero: 'motogp', forkColor: '#d97706', frameColor: '#1f2937' },
+      interior: { leatherColor: '#111827', ambientColor: '#ef4444' },
+    }
+  },
+  moto_naked: {
+    name: '15. Moto Naked Streetfighter',
+    desc: 'Moto de carretera deportiva sin carenado con chasis multitubular visto, motor tetracilíndrico expuesto, máscara LED agresiva y quilla inferior.',
+    model: 'moto_naked',
+    config: {
+      paint: { color: '#10b981', type: 'pearl', metalness: 0.72, roughness: 0.20, clearcoat: 1.0 },
+      roofPaint: { color: '#0f172a', syncBodyColor: false },
+      rim: { style: 'split-5', color: '#111827' },
+      tire: { treadStyle: 'sport', bumpScale: 0.10, size: 1.02 },
+      brakes: { disc: 'slotted', caliper: 'red' },
+      headlight: { emissiveIntensity: 5.2 },
+      taillight: { color: '#ff0022', emissiveIntensity: 4.0 },
+      rally: { accentColor: '#10b981' },
+      moto: { windscreen: 'none', exhaust: 'undertail', luggage: 'none', guards: 'none', aero: 'motogp', forkColor: '#1f2937', frameColor: '#10b981' },
+      interior: { leatherColor: '#111827', ambientColor: '#10b981' },
+    }
+  },
+  moto_cruiser: {
+    name: '16. Moto Cruiser Custom V-Twin',
+    desc: 'Cruiser de carretera baja y larga con horquilla cromada lanzada, depósito lágrima, motor V-Twin refrigerado por aire y dobles escapes cromados.',
+    model: 'moto_cruiser',
+    config: {
+      paint: { color: '#1e1b4b', type: 'metallic', metalness: 0.88, roughness: 0.18, clearcoat: 1.0 },
+      roofPaint: { color: '#d4d4d8', syncBodyColor: false },
+      rim: { style: 'multi-spoke', color: '#e5e7eb' },
+      tire: { treadStyle: 'sport', bumpScale: 0.12, size: 1.06 },
+      brakes: { disc: 'plain', caliper: 'silver' },
+      headlight: { emissiveIntensity: 4.8 },
+      taillight: { color: '#e11d48', emissiveIntensity: 3.6 },
+      rally: { accentColor: '#d4d4d8' },
+      moto: { windscreen: 'none', exhaust: 'dual-chrome', luggage: 'none', guards: 'crashbars', aero: 'none', forkColor: '#e5e7eb', frameColor: '#18181b' },
+      interior: { leatherColor: '#5c2d16', ambientColor: '#f59e0b' },
     }
   }
 };
@@ -2473,7 +2723,7 @@ function badgeMaterial(text){
   BADGE_MATS.set(text, mat);
   return mat;
 }
-const MODEL_BADGE = { sedan: 'PCS 500', suv: 'PCS X7 4×4', compact: 'PCS one', coupe: 'PCS GT', limousine: 'PCS 900 L', offroad: 'PCS 4×4 TRAIL', buggy: 'PCS BAJA X', monster: 'PCS MONSTER V8', truck: 'PCS TITAN 6×4' };
+const MODEL_BADGE = { sedan: 'PCS 500', suv: 'PCS X7 4×4', compact: 'PCS one', coupe: 'PCS GT', limousine: 'PCS 900 L', offroad: 'PCS 4×4 TRAIL', buggy: 'PCS BAJA X', monster: 'PCS MONSTER V8', truck: 'PCS TITAN 6×4', moto_rally: 'PCS RALLY 450', moto_adv: 'PCS TRAIL 1200', moto_sport: 'PCS RR 1000', moto_naked: 'PCS FIGHTER', moto_cruiser: 'PCS CRUISER V2' };
 
 function plateTexture(){
   const c = document.createElement('canvas');
@@ -2851,6 +3101,8 @@ function createMaterials(){
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
   MAT.siliconeBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.36, metalness: 0.08 });
+  MAT.motoFork = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.22, metalness: 0.92, envMapIntensity: 1.9 });
+  MAT.motoFrame = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.30, metalness: 0.65, envMapIntensity: 1.4 });
   MAT.rallyKevlar = (() => {
     const c = document.createElement('canvas'); c.width = 128; c.height = 128;
     const x = c.getContext('2d');
@@ -3120,6 +3372,11 @@ function updateMaterials(){
     MAT.underglow.emissive.set(uc);
     MAT.underglowFloor.color.set(uc);
     MAT.tuningStripe.color.set(T.stripeColor || '#ffffff');
+  }
+  const M = C.moto || {};
+  if (MAT.motoFork){
+    MAT.motoFork.color.set(M.forkColor || '#d97706');
+    MAT.motoFrame.color.set(M.frameColor || '#dc2626');
   }
 }
 
@@ -6819,6 +7076,40 @@ const OPTIONS = {
     ['twin-center', 'Doble franja Racing central (capó, techo y maletero)'],
     ['offset-stripe', 'Franja asimétrica deportiva desplazada'],
     ['flames-side', 'Franjas laterales deportivas en puertas'],
+  ],
+  // Piezas específicas de Motocicletas
+  motoWindscreen: [
+    ['auto', 'Cúpula / Torre: Según modelo'],
+    ['none', 'Sin cúpula (Naked / Clásica)'],
+    ['sport', 'Cúpula deportiva ahumada doble burbuja'],
+    ['rally-tower', 'Torre de navegación Rally Dakar + roadbook'],
+    ['touring', 'Cúpula alta Adventure / Carretera touring'],
+  ],
+  motoExhaust: [
+    ['auto', 'Escape Moto: Según modelo'],
+    ['titanium', 'Silenciador lateral Titanio Racing'],
+    ['high-rally', 'Escape alto Rally Raid en colín'],
+    ['dual-chrome', 'Dobles tubos cromados Cruiser (Shotgun)'],
+    ['undertail', 'Doble salida deportiva bajo el colín'],
+  ],
+  motoLuggage: [
+    ['auto', 'Equipaje / Maletas: Según modelo'],
+    ['none', 'Sin maletas (línea limpia)'],
+    ['panniers', 'Maletas laterales rígidas de aluminio Adventure'],
+    ['topcase', 'Baúl trasero aluminio (Top Case)'],
+    ['full-raid', 'Kit Raid completo (depósito aux + maletas + top case)'],
+  ],
+  motoGuards: [
+    ['auto', 'Defensas y focos: Según modelo'],
+    ['none', 'Sin defensas tubulares'],
+    ['crashbars', 'Defensas tubulares protectoras de motor'],
+    ['crashbars-fogs', 'Defensas motor + 2 focos auxiliares LED'],
+  ],
+  motoAero: [
+    ['auto', 'Aerodinámica / Manillar: Según modelo'],
+    ['none', 'Sin aletas ni paramanos'],
+    ['motogp', 'Alerones delanteros MotoGP de carbono'],
+    ['handguards', 'Paramanos protectores Rally / Trail'],
   ],
 };
 
@@ -10583,12 +10874,1820 @@ function updateZoneHighlight(){
   }
   if (!CONFIG.selectedZone || showroomMode) return;
   const P = derive(PRESETS[CONFIG.model]);
+  if (P.isMoto) return;
   const B = zoneBounds(CONFIG.selectedZone, P);
   const geo = new THREE.BoxGeometry(B.maxX - B.minX, B.maxY - B.minY, B.maxZ - B.minZ);
   const mat = new THREE.MeshBasicMaterial({ color: 0x0066ff, wireframe: true, transparent: true, opacity: 0.5 });
   zoneHighlight = new THREE.Mesh(geo, mat);
   zoneHighlight.position.set((B.minX + B.maxX) / 2, (B.minY + B.maxY) / 2, (B.minZ + B.maxZ) / 2);
   car.add(zoneHighlight);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MOTOR ESCULTURAL 3D DE MOTOCICLETAS (SUPERFICIES ORGÁNICAS LOFT, CURVAS DOBLES Y TUBOS CONTINUOS)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// Interpolación Catmull-Rom escalar suave (evita tramos rectos o poligonales)
+function _cr1(p0, p1, p2, p3, t){
+  const t2 = t * t, t3 = t2 * t;
+  return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+}
+
+function _sampleStations(stations, count){
+  const n = stations.length;
+  const keys = Object.keys(stations[0]);
+  const out = [];
+  for (let i = 0; i <= count; i++){
+    const u = (i / count) * (n - 1);
+    const seg = Math.min(n - 2, Math.floor(u));
+    const t = u - seg;
+    const s0 = stations[Math.max(0, seg - 1)];
+    const s1 = stations[seg];
+    const s2 = stations[Math.min(n - 1, seg + 1)];
+    const s3 = stations[Math.min(n - 1, seg + 2)];
+    const row = {};
+    for (const k of keys){
+      const v0 = s0[k] ?? 0, v1 = s1[k] ?? 0, v2 = s2[k] ?? 0, v3 = s3[k] ?? 0;
+      row[k] = _cr1(v0, v1, v2, v3, t);
+    }
+    out.push(row);
+  }
+  return out;
+}
+
+// 1. Casco orgánico 3D por secciones transversales suaves (depósitos, colines, asientos, morros, quillas)
+function motoLoft(rawStations, radialSegs = 28, zSegs = 32){
+  const ordered = rawStations[0].z <= rawStations[rawStations.length - 1].z
+    ? rawStations.slice() : rawStations.slice().reverse();
+  const st = _sampleStations(ordered, zSegs);
+  const rings = st.length;
+  const cols = radialSegs + 1;
+  const pos = [];
+  const uvs = [];
+  const idx = [];
+
+  for (let i = 0; i < rings; i++){
+    const s = st[i];
+    const yBot = s.yBot, yTop = Math.max(s.yBot + 0.004, s.yTop);
+    const midF = THREE.MathUtils.clamp(s.midFrac ?? 0.52, 0.15, 0.85);
+    const yMid = yBot + (yTop - yBot) * midF;
+    const wMid = Math.max(0.002, s.wMid);
+    const wTop = Math.max(0.002, s.wTop ?? wMid * 0.72);
+    const wBot = Math.max(0.002, s.wBot ?? wMid * 0.65);
+    const eTop = THREE.MathUtils.clamp(s.expTop ?? 0.82, 0.35, 2.2);
+    const eBot = THREE.MathUtils.clamp(s.expBot ?? 0.88, 0.35, 2.2);
+    const eW   = THREE.MathUtils.clamp(s.expW   ?? 0.88, 0.45, 1.8);
+    const knee = s.knee ?? 0; // hendidura cóncava para rodillas en depósitos deportivos
+    const vCoord = i / (rings - 1);
+
+    for (let j = 0; j < cols; j++){
+      const th = (j / radialSegs) * Math.PI * 2;
+      const cT = Math.cos(th);
+      const sT = Math.sin(th);
+      const aS = Math.abs(sT);
+      let x, y;
+      if (cT >= 0){
+        const cP = Math.pow(cT, eTop);
+        y = yMid + (yTop - yMid) * cP;
+        const w = THREE.MathUtils.lerp(wMid, wTop, cT * cT);
+        x = Math.sign(sT) * Math.pow(aS, eW) * w;
+      } else {
+        const cP = Math.pow(-cT, eBot);
+        y = yMid - (yMid - yBot) * cP;
+        const w = THREE.MathUtils.lerp(wMid, wBot, cT * cT);
+        x = Math.sign(sT) * Math.pow(aS, eW) * w;
+      }
+      if (knee > 0){
+        const kBand = Math.exp(-Math.pow((cT + 0.15) / 0.42, 2));
+        x *= (1 - knee * kBand);
+      }
+      pos.push(x, y, s.z);
+      uvs.push(j / radialSegs, vCoord);
+    }
+  }
+
+  for (let i = 0; i < rings - 1; i++){
+    for (let j = 0; j < radialSegs; j++){
+      const a = i * cols + j;
+      const b = (i + 1) * cols + j;
+      const c = i * cols + j + 1;
+      const d = (i + 1) * cols + j + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+
+  // Tapas suaves en ambos extremos (evitan agujeros y mantienen normales coherentes)
+  const sRear = st[0];
+  const rCenter = pos.length / 3;
+  pos.push(0, (sRear.yBot + sRear.yTop) * 0.5, sRear.z - 0.004);
+  uvs.push(0.5, 0);
+  for (let j = 0; j < radialSegs; j++) idx.push(rCenter, j, j + 1);
+
+  const sFront = st[rings - 1];
+  const fCenter = pos.length / 3;
+  pos.push(0, (sFront.yBot + sFront.yTop) * 0.5, sFront.z + 0.004);
+  uvs.push(0.5, 1);
+  const fOff = (rings - 1) * cols;
+  for (let j = 0; j < radialSegs; j++) idx.push(fCenter, fOff + j + 1, fOff + j);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// 2. Lámina sólida de doble curvatura con espesor real (cúpulas, guardabarros arqueados, picos, cubrecárter, paramanos)
+function motoCurvedSheet(rawStations, thickness = 0.010, uSegs = 22, vSegs = 18){
+  const st = _sampleStations(rawStations, uSegs);
+  const rows = st.length;
+  const cols = vSegs + 1;
+
+  // Rejilla central de puntos
+  const grid = [];
+  for (let i = 0; i < rows; i++){
+    const s = st[i];
+    const row = [];
+    const hw = Math.max(0.003, s.halfW);
+    const aY = s.archY ?? 0;
+    const aZ = s.archZ ?? 0;
+    const dip = s.dip ?? 0; // curvatura adicional tipo burbuja central
+    for (let j = 0; j < cols; j++){
+      const v = -1 + (2 * j) / vSegs; // -1..+1
+      const v2 = v * v;
+      const x = v * hw;
+      const y = s.y - aY * v2 + dip * (1 - v2);
+      const z = s.z - aZ * v2;
+      row.push(new THREE.Vector3(x, y, z));
+    }
+    grid.push(row);
+  }
+
+  // Normales locales suavizadas para dar espesor real sin auto-intersecciones
+  const topPts = [], botPts = [];
+  const tU = new THREE.Vector3(), tV = new THREE.Vector3(), nrm = new THREE.Vector3();
+  const halfT = thickness * 0.5;
+  for (let i = 0; i < rows; i++){
+    const tRow = [], bRow = [];
+    for (let j = 0; j < cols; j++){
+      const p = grid[i][j];
+      const pU0 = grid[Math.max(0, i - 1)][j];
+      const pU1 = grid[Math.min(rows - 1, i + 1)][j];
+      const pV0 = grid[i][Math.max(0, j - 1)];
+      const pV1 = grid[i][Math.min(cols - 1, j + 1)];
+      tU.subVectors(pU1, pU0);
+      tV.subVectors(pV1, pV0);
+      nrm.crossVectors(tU, tV);
+      if (nrm.lengthSq() < 1e-10) nrm.set(0, 1, 0);
+      else nrm.normalize();
+      tRow.push(p.clone().addScaledVector(nrm,  halfT));
+      bRow.push(p.clone().addScaledVector(nrm, -halfT));
+    }
+    topPts.push(tRow);
+    botPts.push(bRow);
+  }
+
+  const pos = [], uvs = [], idx = [];
+  const pushGrid = (pts, flip) => {
+    const base = pos.length / 3;
+    for (let i = 0; i < rows; i++){
+      for (let j = 0; j < cols; j++){
+        const p = pts[i][j];
+        pos.push(p.x, p.y, p.z);
+        uvs.push(j / vSegs, i / (rows - 1));
+      }
+    }
+    for (let i = 0; i < rows - 1; i++){
+      for (let j = 0; j < vSegs; j++){
+        const a = base + i * cols + j;
+        const b = base + (i + 1) * cols + j;
+        const c = base + i * cols + j + 1;
+        const d = base + (i + 1) * cols + j + 1;
+        if (!flip) idx.push(a, b, c, b, d, c);
+        else       idx.push(a, c, b, b, c, d);
+      }
+    }
+    return base;
+  };
+
+  const bTop = pushGrid(topPts, false);
+  const bBot = pushGrid(botPts, true);
+
+  // Cosido del borde perimetral (espesor sólido cerrado)
+  const stitchEdge = (arrA, arrB) => {
+    for (let k = 0; k < arrA.length - 1; k++){
+      const a0 = arrA[k], a1 = arrA[k + 1], b0 = arrB[k], b1 = arrB[k + 1];
+      idx.push(a0, b0, a1, a1, b0, b1);
+    }
+  };
+  const topSideL = [], botSideL = [], topSideR = [], botSideR = [];
+  for (let i = 0; i < rows; i++){
+    topSideL.push(bTop + i * cols + vSegs); botSideL.push(bBot + i * cols + vSegs);
+    topSideR.push(bTop + i * cols);         botSideR.push(bBot + i * cols);
+  }
+  stitchEdge(botSideL, topSideL);
+  stitchEdge(topSideR, botSideR);
+  const topF = [], botF = [], topR = [], botR = [];
+  for (let j = 0; j < cols; j++){
+    topR.push(bTop + j);                     botR.push(bBot + j);
+    topF.push(bTop + (rows - 1) * cols + j); botF.push(bBot + (rows - 1) * cols + j);
+  }
+  stitchEdge(botR, topR);
+  stitchEdge(topF, botF);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// 3. Carenados laterales esculpidos izquierdo/derecho con abombamiento 3D y espesor real
+function motoSideCowl(rawStations, side = 1, thickness = 0.014, uSegs = 20, vSegs = 14){
+  const st = _sampleStations(rawStations, uSegs);
+  const rows = st.length;
+  const cols = vSegs + 1;
+  const outGrid = [], inGrid = [];
+
+  for (let i = 0; i < rows; i++){
+    const s = st[i];
+    const oRow = [], iRow = [];
+    for (let j = 0; j < cols; j++){
+      const t = j / vSegs; // 0 = borde inferior, 1 = borde superior
+      const om = 1 - t;
+      // Curva cuadrática de Bézier en perfil lateral (abombado aerodinámico real)
+      const y = om * om * s.yBot + 2 * om * t * ((s.yBot + s.yTop) * 0.52) + t * t * s.yTop;
+      const xMag = om * om * s.xBot + 2 * om * t * s.xMid + t * t * s.xTop;
+      const z = s.z + (s.zSkew ?? 0) * (t - 0.5);
+      oRow.push(new THREE.Vector3(side * xMag, y, z));
+      iRow.push(new THREE.Vector3(side * Math.max(0.01, xMag - thickness), y, z));
+    }
+    outGrid.push(oRow);
+    inGrid.push(iRow);
+  }
+
+  const pos = [], uvs = [], idx = [];
+  const addSurf = (pts, flip) => {
+    const base = pos.length / 3;
+    for (let i = 0; i < rows; i++){
+      for (let j = 0; j < cols; j++){
+        const p = pts[i][j];
+        pos.push(p.x, p.y, p.z);
+        uvs.push(i / (rows - 1), j / vSegs);
+      }
+    }
+    for (let i = 0; i < rows - 1; i++){
+      for (let j = 0; j < vSegs; j++){
+        const a = base + i * cols + j;
+        const b = base + (i + 1) * cols + j;
+        const c = base + i * cols + j + 1;
+        const d = base + (i + 1) * cols + j + 1;
+        if (!flip) idx.push(a, b, c, b, d, c);
+        else       idx.push(a, c, b, b, c, d);
+      }
+    }
+    return base;
+  };
+  // Comprueba orientación: en side=+1, +U va hacia +Z (si ordenamos ascendente) y +V hacia +Y -> T_u × T_v = (0,0,1)×(0,1,0) = (-1,0,0)
+  const dz = st[rows - 1].z - st[0].z;
+  const flipOut = (side * (dz >= 0 ? 1 : -1)) > 0;
+  const bOut = addSurf(outGrid, flipOut);
+  const bIn  = addSurf(inGrid, !flipOut);
+
+  const stitch = (aArr, bArr) => {
+    for (let k = 0; k < aArr.length - 1; k++){
+      if (!flipOut) idx.push(aArr[k], bArr[k], aArr[k + 1], aArr[k + 1], bArr[k], bArr[k + 1]);
+      else          idx.push(aArr[k], aArr[k + 1], bArr[k], aArr[k + 1], bArr[k + 1], bArr[k]);
+    }
+  };
+  const oTop = [], iTop = [], oBot = [], iBot = [];
+  for (let i = 0; i < rows; i++){
+    oTop.push(bOut + i * cols + vSegs); iTop.push(bIn + i * cols + vSegs);
+    oBot.push(bOut + i * cols);         iBot.push(bIn + i * cols);
+  }
+  stitch(iTop, oTop);
+  stitch(oBot, iBot);
+  const o0 = [], i0 = [], o1 = [], i1 = [];
+  for (let j = 0; j < cols; j++){
+    o0.push(bOut + j);                     i0.push(bIn + j);
+    o1.push(bOut + (rows - 1) * cols + j); i1.push(bIn + (rows - 1) * cols + j);
+  }
+  stitch(o0, i0);
+  stitch(i1, o1);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// 4. Tubo curvado continuo por spline Catmull-Rom con radio variable o sección ovalada (escapes, manillares, defensas, chasis)
+function motoSweep(pts, radiusOrFn, tubSegs = 28, radSegs = 14, closedCaps = true){
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+  const frames = curve.computeFrenetFrames(tubSegs, false);
+  const pos = [], uvs = [], idx = [];
+  const cols = radSegs + 1;
+  const p = new THREE.Vector3(), v = new THREE.Vector3();
+
+  for (let i = 0; i <= tubSegs; i++){
+    const t = i / tubSegs;
+    curve.getPointAt(t, p);
+    const N = frames.normals[i];
+    const B = frames.binormals[i];
+    const rSpec = typeof radiusOrFn === 'function' ? radiusOrFn(t) : radiusOrFn;
+    const rA = typeof rSpec === 'number' ? rSpec : rSpec.rx;
+    const rB = typeof rSpec === 'number' ? rSpec : rSpec.ry;
+    for (let j = 0; j <= radSegs; j++){
+      const th = (j / radSegs) * Math.PI * 2;
+      const c = Math.cos(th), s = Math.sin(th);
+      v.copy(p).addScaledVector(N, c * rA).addScaledVector(B, s * rB);
+      pos.push(v.x, v.y, v.z);
+      uvs.push(j / radSegs, t);
+    }
+  }
+  for (let i = 0; i < tubSegs; i++){
+    for (let j = 0; j < radSegs; j++){
+      const a = i * cols + j;
+      const b = (i + 1) * cols + j;
+      const c = i * cols + j + 1;
+      const d = (i + 1) * cols + j + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  if (closedCaps){
+    const p0 = curve.getPointAt(0);
+    const c0 = pos.length / 3;
+    pos.push(p0.x, p0.y, p0.z); uvs.push(0.5, 0);
+    for (let j = 0; j < radSegs; j++) idx.push(c0, j + 1, j);
+    const p1 = curve.getPointAt(1);
+    const c1 = pos.length / 3;
+    pos.push(p1.x, p1.y, p1.z); uvs.push(0.5, 1);
+    const off = tubSegs * cols;
+    for (let j = 0; j < radSegs; j++) idx.push(c1, off + j, off + j + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// 5. Extrusión biselada CNC centrada (tijas, pinzas Brembo, maletas biseladas, basculantes, espejos, tapas de motor)
+function motoRoundedRectShape(w, h, r){
+  const s = new THREE.Shape();
+  const hw = w * 0.5, hh = h * 0.5;
+  const cr = Math.min(r, hw * 0.92, hh * 0.92);
+  s.moveTo(-hw + cr, -hh);
+  s.lineTo( hw - cr, -hh);
+  s.quadraticCurveTo( hw, -hh,  hw, -hh + cr);
+  s.lineTo( hw,  hh - cr);
+  s.quadraticCurveTo( hw,  hh,  hw - cr,  hh);
+  s.lineTo(-hw + cr,  hh);
+  s.quadraticCurveTo(-hw,  hh, -hw,  hh - cr);
+  s.lineTo(-hw, -hh + cr);
+  s.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+  return s;
+}
+
+function motoBevelBox(w, h, d, r = 0.015, bevel = 0.010, segs = 3){
+  const b = Math.min(bevel, d * 0.35, w * 0.3, h * 0.3);
+  const sh = motoRoundedRectShape(Math.max(0.004, w - b * 2), Math.max(0.004, h - b * 2), r);
+  const geo = new THREE.ExtrudeGeometry(sh, {
+    depth: Math.max(0.004, d - b * 2),
+    bevelEnabled: true,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelSegments: segs,
+    curveSegments: 10
+  });
+  geo.center();
+  return geo;
+}
+
+// Faro proyector circular realista con parábola cromada interior, óptica LED y cristal transparente
+function addMotoProjector(parent, pos, radius, matGlow = MAT.headlight, yaw = 0, pitch = 0){
+  const g = new THREE.Group();
+  g.position.copy(pos);
+  g.rotation.set(pitch, yaw, 0);
+  // Carcasa negra troncocónica
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.16, radius * 0.96, radius * 1.1, 24), MAT.lampHousing);
+  shell.rotation.x = Math.PI / 2;
+  shell.position.z = -radius * 0.35;
+  g.add(shell);
+  // Parábola reflectora cromada
+  const refl = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.02, radius * 0.55, radius * 0.55, 24, 1, true), MAT.lampHousingChrome);
+  refl.rotation.x = Math.PI / 2;
+  refl.position.z = -radius * 0.06;
+  g.add(refl);
+  // Núcleo emisor LED convexo
+  const core = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.62, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), matGlow);
+  core.rotation.x = Math.PI / 2;
+  core.position.z = -radius * 0.14;
+  core.userData.noGTAO = true;
+  g.add(core);
+  // Aro DRL exterior brillante
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.96, radius * 0.09, 10, 28), matGlow);
+  halo.position.z = radius * 0.16;
+  halo.userData.noGTAO = true;
+  g.add(halo);
+  // Lente convexa de cristal
+  const lens = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.04, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.38), MAT.lampLens);
+  lens.rotation.x = Math.PI / 2;
+  lens.position.z = -radius * 0.22;
+  lens.userData.noGTAO = true;
+  g.add(lens);
+  parent.add(g);
+  return g;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// RUEDAS DE MOTO DE ALTA DEFINICIÓN (PERFIL LATHE REAL, LLANTA PROFUNDA, RADIOS Y PINZAS BISELADAS)
+// ═══════════════════════════════════════════════════════════════════════════════
+function buildMotoWheel(R, W, isSpoked, dualDisc, isRear, isKnobby){
+  const spin = new THREE.Group();
+  const rimR = R * 0.70;
+
+  // 1. Neumático de perfil curvo realista (22 puntos LatheGeometry × 56 segmentos)
+  const prof = [];
+  const segs = 22;
+  for (let i = 0; i <= segs; i++){
+    const u = i / segs;
+    const a = -Math.PI * 0.54 + Math.PI * 1.08 * u;
+    const sinA = Math.sin(a), cosA = Math.cos(a);
+    const x = Math.sign(sinA) * Math.pow(Math.abs(sinA), 0.92) * (W * 0.50);
+    const crown = Math.pow(Math.max(0, cosA), 0.86);
+    const r = rimR * 0.96 + (R - rimR * 0.96) * (0.14 + 0.86 * crown);
+    prof.push(new THREE.Vector2(r, x));
+  }
+  const tireGeo = new THREE.LatheGeometry(prof, 56).rotateZ(Math.PI / 2);
+  const tire = new THREE.Mesh(tireGeo, MAT.tire);
+  tire.castShadow = tire.receiveShadow = true;
+  spin.add(tire);
+
+  // 2. Tacos de Rally/Trail biselados y en flecha (NO cubos cuadrados)
+  if (isKnobby){
+    const lugs = 28;
+    const ctrGeo  = motoBevelBox(W * 0.34, 0.019, 0.030, 0.006, 0.004, 2);
+    const sideGeo = motoBevelBox(W * 0.22, 0.017, 0.026, 0.005, 0.004, 2);
+    for (let i = 0; i < lugs; i++){
+      const ang = (i / lugs) * Math.PI * 2;
+      const cy = Math.cos(ang), cz = Math.sin(ang);
+      const lug = new THREE.Mesh(ctrGeo, MAT.rubber);
+      lug.position.set((i % 2 === 0 ? 1 : -1) * W * 0.13, cy * (R - 0.003), cz * (R - 0.003));
+      lug.rotation.set(ang, (i % 2 === 0 ? 0.18 : -0.18), 0);
+      spin.add(lug);
+      if (i % 2 === 0){
+        for (const sx of [-1, 1]){
+          const sl = new THREE.Mesh(sideGeo, MAT.rubber);
+          sl.position.set(sx * W * 0.35, cy * (R - 0.017), cz * (R - 0.017));
+          sl.rotation.set(ang, sx * 0.22, sx * -0.46);
+          spin.add(sl);
+        }
+      }
+    }
+  }
+
+  // 3. Llanta metálica de garganta profunda con LatheGeometry real (labio + garganta + canal central)
+  const rw = W * 0.34;
+  const rimProf = [
+    new THREE.Vector2(rimR * 1.01, -rw),
+    new THREE.Vector2(rimR * 1.01, -rw * 0.82),
+    new THREE.Vector2(rimR * 0.94, -rw * 0.72),
+    new THREE.Vector2(rimR * 0.89, -rw * 0.32),
+    new THREE.Vector2(rimR * 0.88,  0),
+    new THREE.Vector2(rimR * 0.89,  rw * 0.32),
+    new THREE.Vector2(rimR * 0.94,  rw * 0.72),
+    new THREE.Vector2(rimR * 1.01,  rw * 0.82),
+    new THREE.Vector2(rimR * 1.01,  rw),
+    new THREE.Vector2(rimR * 0.96,  rw),
+    new THREE.Vector2(rimR * 0.96, -rw),
+    new THREE.Vector2(rimR * 1.01, -rw),
+  ];
+  const rimMesh = new THREE.Mesh(new THREE.LatheGeometry(rimProf, 52).rotateZ(Math.PI / 2), MAT.rim);
+  rimMesh.castShadow = true;
+  spin.add(rimMesh);
+
+  // 4. Buje central mecanizado con bridas laterales
+  const hubR = rimR * 0.25;
+  const hubProf = [
+    new THREE.Vector2(0.012, -W * 0.38),
+    new THREE.Vector2(hubR * 1.06, -W * 0.36),
+    new THREE.Vector2(hubR * 1.06, -W * 0.27),
+    new THREE.Vector2(hubR * 0.76, -W * 0.21),
+    new THREE.Vector2(hubR * 0.76,  W * 0.21),
+    new THREE.Vector2(hubR * 1.06,  W * 0.27),
+    new THREE.Vector2(hubR * 1.06,  W * 0.36),
+    new THREE.Vector2(0.012,  W * 0.38),
+  ];
+  const hubMesh = new THREE.Mesh(new THREE.LatheGeometry(hubProf, 26).rotateZ(Math.PI / 2), MAT.alu);
+  spin.add(hubMesh);
+
+  // 5. Radios (32 radios cruzados de acero con cabecillas en Rally/Trail/Cruiser, o 5 radios dobles curvos en Y en Sport/Naked)
+  if (isSpoked){
+    const count = 32;
+    for (let i = 0; i < count; i++){
+      const a0 = (i / count) * Math.PI * 2;
+      const side = (i % 2 === 0 ? 1 : -1);
+      const twist = (i % 4 < 2 ? 1 : -1) * 0.38;
+      const a1 = a0 + twist;
+      const p0 = new THREE.Vector3(side * W * 0.28, Math.cos(a0) * hubR * 0.94, Math.sin(a0) * hubR * 0.94);
+      const p1 = new THREE.Vector3(side * 0.008, Math.cos(a1) * rimR * 0.89, Math.sin(a1) * rimR * 0.89);
+      addTubeBetween(spin, `Spoke_${i}`, p0, p1, 0.0028, MAT.chrome);
+    }
+  } else {
+    // 5 radios dobles en Y curvados y estilizados de competición
+    const n = 5;
+    for (let i = 0; i < n; i++){
+      const base = (i / n) * Math.PI * 2;
+      for (const da of [-0.17, 0.17]){
+        const p0 = new THREE.Vector3(0, Math.cos(base) * hubR * 0.82, Math.sin(base) * hubR * 0.82);
+        const pM = new THREE.Vector3(0, Math.cos(base + da * 0.45) * (hubR + rimR) * 0.48, Math.sin(base + da * 0.45) * (hubR + rimR) * 0.48);
+        const p1 = new THREE.Vector3(0, Math.cos(base + da) * rimR * 0.91, Math.sin(base + da) * rimR * 0.91);
+        const sp = new THREE.Mesh(motoSweep([p0, pM, p1], t => ({ rx: 0.013 - 0.004 * t, ry: 0.008 - 0.002 * t }), 10, 8, false), MAT.rim);
+        sp.castShadow = true;
+        spin.add(sp);
+      }
+    }
+  }
+
+  // 6. Discos de freno flotantes con núcleo anodizado + 6 botones flotantes + corona dentada trasera
+  const discR = isRear ? rimR * 0.62 : rimR * 0.80;
+  const discSides = isRear ? [-1] : (dualDisc ? [-1, 1] : [1]);
+  for (const sx of discSides){
+    const dx = sx * (W * 0.36 + 0.015);
+    const rotorSh = new THREE.Shape();
+    const lobes = 24;
+    for (let k = 0; k <= lobes * 2; k++){
+      const a = (k / (lobes * 2)) * Math.PI * 2;
+      const rr = discR * (0.985 + 0.015 * Math.cos(a * lobes)); // perfil lobulado wave
+      if (k === 0) rotorSh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else rotorSh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    const innerHole = new THREE.Path();
+    innerHole.absarc(0, 0, discR * 0.66, 0, Math.PI * 2, true);
+    rotorSh.holes.push(innerHole);
+    const rotorGeo = new THREE.ExtrudeGeometry(rotorSh, { depth: 0.006, bevelEnabled: false, curveSegments: 8 });
+    rotorGeo.center();
+    rotorGeo.rotateY(Math.PI / 2);
+    const disc = new THREE.Mesh(rotorGeo, MAT.brake);
+    disc.position.x = dx;
+    spin.add(disc);
+
+    // Araña interior anodizada + botones flotantes
+    const carrier = new THREE.Mesh(new THREE.TorusGeometry(discR * 0.56, discR * 0.11, 8, 24), MAT.motoFork);
+    carrier.rotation.y = Math.PI / 2;
+    carrier.scale.set(1, 1, 0.28);
+    carrier.position.x = dx;
+    spin.add(carrier);
+    for (let b = 0; b < 6; b++){
+      const ba = (b / 6) * Math.PI * 2;
+      const bob = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.011, 10), MAT.alu);
+      bob.rotation.z = Math.PI / 2;
+      bob.position.set(dx, Math.cos(ba) * discR * 0.66, Math.sin(ba) * discR * 0.66);
+      spin.add(bob);
+    }
+  }
+  if (isRear){
+    const sprR = rimR * 0.56;
+    const sprSh = new THREE.Shape();
+    const teeth = 36;
+    for (let k = 0; k < teeth * 2; k++){
+      const a = (k / (teeth * 2)) * Math.PI * 2;
+      const rr = k % 2 === 0 ? sprR : sprR * 0.93;
+      if (k === 0) sprSh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else sprSh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    sprSh.closePath();
+    const sprGeo = new THREE.ExtrudeGeometry(sprSh, { depth: 0.008, bevelEnabled: false });
+    sprGeo.center();
+    sprGeo.rotateY(Math.PI / 2);
+    const spr = new THREE.Mesh(sprGeo, MAT.steel);
+    spr.position.x = W * 0.40 + 0.018;
+    spin.add(spr);
+  }
+
+  // 7. Pinzas de freno radiales esculpidas y biseladas (fijas)
+  const fixed = new THREE.Group();
+  for (const sx of discSides){
+    const dx = sx * (W * 0.36 + 0.015);
+    const cal = new THREE.Mesh(motoBevelBox(0.044, 0.096, 0.068, 0.018, 0.010, 3), MAT.caliper);
+    cal.position.set(dx, isRear ? discR * 0.72 : -discR * 0.24, isRear ? discR * 0.24 : -discR * 0.80);
+    cal.rotation.x = isRear ? -0.32 : 0.34;
+    cal.castShadow = true;
+    fixed.add(cal);
+  }
+  spin.userData.fixed = fixed;
+  return spin;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// CONSTRUCTOR ESCULTURAL DE LOS 5 MODELOS DE MOTOCICLETAS
+// ═══════════════════════════════════════════════════════════════════════════════
+function buildMotorcycle(P){
+  const root = new THREE.Group();
+  root.name = 'Motorcycle';
+  const type = P.motoType || 'sport';
+  const M = CONFIG.moto || {};
+  const resolveOpt = (val, defaults) => (val && val !== 'auto') ? val : (defaults[type] || 'none');
+
+  const windscreenOpt = resolveOpt(M.windscreen, { rally: 'rally-tower', adventure: 'touring', sport: 'sport', naked: 'none', cruiser: 'none' });
+  const exhaustOpt    = resolveOpt(M.exhaust,    { rally: 'high-rally',  adventure: 'titanium', sport: 'titanium', naked: 'undertail', cruiser: 'dual-chrome' });
+  const luggageOpt    = resolveOpt(M.luggage,    { rally: 'full-raid',   adventure: 'panniers', sport: 'none', naked: 'none', cruiser: 'none' });
+  const guardsOpt     = resolveOpt(M.guards,     { rally: 'crashbars-fogs', adventure: 'crashbars-fogs', sport: 'none', naked: 'none', cruiser: 'crashbars' });
+  const aeroOpt       = resolveOpt(M.aero,       { rally: 'handguards',  adventure: 'handguards', sport: 'motogp', naked: 'motogp', cruiser: 'none' });
+
+  const wScale = CONFIG.wheelRadius || 1.0;
+  const rF = P.wheelR; // P.wheelR ya incluye CONFIG.wheelRadius desde derive()
+  const rR = (P.rearWheelR || (P.wheelR / wScale)) * wScale;
+  const wb = P.wheelbase;
+  const zF = wb * 0.5 + (CONFIG.frontAxleOffset || 0) * 0.35;
+  const zR = -wb * 0.5 + (CONFIG.rearAxleOffset || 0) * 0.35;
+  const tSize = CONFIG.tire.size || 1.0;
+  const wF = (type === 'rally' ? 0.096 : type === 'adventure' ? 0.118 : type === 'cruiser' ? 0.145 : 0.125) * tSize;
+  const wR = (type === 'rally' ? 0.138 : type === 'adventure' ? 0.172 : type === 'cruiser' ? 0.225 : 0.208) * tSize;
+  const isSpoked = (type === 'rally' || type === 'adventure' || type === 'cruiser');
+  const isKnobby = CONFIG.tire.treadStyle === 'all-terrain';
+  const dualDisc = (type === 'sport' || type === 'naked' || type === 'adventure');
+
+  // ── 1. RUEDAS DELANTERA Y TRASERA ──
+  const wheelGrp = new THREE.Group();
+  wheelGrp.name = 'Wheels';
+  const spinList = [];
+  for (const spec of [
+    { tag: 'FL', z: zF, R: rF, W: wF, isRear: false },
+    { tag: 'RL', z: zR, R: rR, W: wR, isRear: true },
+  ]){
+    const hub = new THREE.Group();
+    hub.name = 'Wheel_' + spec.tag;
+    hub.position.set(0, spec.R, spec.z);
+    const spin = buildMotoWheel(spec.R, spec.W, isSpoked, dualDisc, spec.isRear, isKnobby);
+    spin.name = 'WheelSpin_' + spec.tag;
+    hub.add(spin);
+    if (spin.userData.fixed){
+      spin.userData.fixed.name = 'BrakeCaliper_' + spec.tag;
+      hub.add(spin.userData.fixed);
+    }
+    wheelGrp.add(hub);
+    spinList.push(spin);
+  }
+  root.add(wheelGrp);
+
+  // ── 2. TREN DELANTERO: HORQUILLAS INVERTIDAS/CROMADAS, TIJAS CNC, GUARDABARROS CURVO Y MANILLAR CONTINUO ──
+  const rakeDeg = type === 'cruiser' ? 32.5 : type === 'rally' ? 27.0 : type === 'adventure' ? 25.5 : type === 'naked' ? 24.0 : 23.0;
+  const rakeRad = THREE.MathUtils.degToRad(rakeDeg);
+  const lift = (CONFIG.stance && CONFIG.stance.rideHeight) || 0;
+  const headY = (type === 'rally' ? 1.07 : type === 'adventure' ? 1.04 : type === 'cruiser' ? 0.88 : 0.86) + lift;
+  const headZ = zF - (headY - rF) * Math.tan(rakeRad);
+  const forkX = Math.max(0.104, wF * 0.56 + 0.044);
+  const pHeadTop = new THREE.Vector3(0, headY, headZ);
+  const pHeadBot = new THREE.Vector3(0, headY - 0.19, headZ + 0.19 * Math.tan(rakeRad));
+
+  const frontGrp = new THREE.Group();
+  frontGrp.name = 'MotoFrontEnd';
+  addTubeBetween(frontGrp, 'FrontAxle', new THREE.Vector3(-forkX - 0.02, rF, zF), new THREE.Vector3(forkX + 0.02, rF, zF), 0.015, MAT.steel);
+
+  const upperForkMat = type === 'cruiser' ? MAT.chrome : MAT.motoFork;
+  const lowerForkMat = type === 'cruiser' ? MAT.alu : MAT.chrome;
+  const pForkTops = [];
+  for (const sx of [-1, 1]){
+    const pAx = new THREE.Vector3(sx * forkX, rF, zF);
+    const pTp = new THREE.Vector3(sx * forkX, headY + 0.045, headZ - 0.045 * Math.tan(rakeRad));
+    pForkTops.push(pTp);
+    const pSplit = pAx.clone().lerp(pTp, type === 'cruiser' ? 0.48 : 0.36);
+    addTubeBetween(frontGrp, `ForkUpper_${sx}`, pTp, pSplit, type === 'cruiser' ? 0.023 : 0.029, upperForkMat);
+    addTubeBetween(frontGrp, `ForkLower_${sx}`, pSplit, pAx, type === 'cruiser' ? 0.031 : 0.022, lowerForkMat);
+    // Retén guardapolvo negro entre botella y barra
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.026, 18), MAT.rubber);
+    seal.position.copy(pSplit);
+    seal.rotation.x = rakeRad;
+    frontGrp.add(seal);
+    // Puntera CNC redondeada en el eje
+    const foot = new THREE.Mesh(motoBevelBox(0.044, 0.068, 0.064, 0.016, 0.008, 3), MAT.alu);
+    foot.position.set(sx * forkX, rF + 0.012, zF);
+    frontGrp.add(foot);
+    // Tapón superior anodizado de horquilla
+    const fCap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.016, 16), MAT.alu);
+    fCap.position.copy(pTp);
+    fCap.rotation.x = rakeRad;
+    frontGrp.add(fCap);
+  }
+  // Tijas CNC biseladas superior e inferior
+  for (const [tag, frac] of [['LowClamp', 0.72], ['TopClamp', 0.94]]){
+    const pL = new THREE.Vector3(-forkX, rF, zF).lerp(pForkTops[0], frac);
+    const pR = new THREE.Vector3( forkX, rF, zF).lerp(pForkTops[1], frac);
+    const pC = pL.clone().lerp(pR, 0.5);
+    const clamp = new THREE.Mesh(motoBevelBox(forkX * 2.26, 0.030, 0.082, 0.028, 0.008, 3), MAT.alu);
+    clamp.position.copy(pC);
+    clamp.rotation.x = rakeRad;
+    clamp.castShadow = true;
+    frontGrp.add(clamp);
+  }
+  addTubeBetween(frontGrp, 'SteeringHead', pHeadTop, pHeadBot, 0.035, MAT.motoFrame);
+
+  // Guardabarros delantero esculpido de doble curvatura con espesor sólido
+  if (type === 'rally'){
+    // Guardabarros alto tipo Dakar/Motocross: arqueado longitudinalmente y abombado transversalmente
+    const bY = headY - 0.21;
+    const fBeakGeo = motoCurvedSheet([
+      { z: headZ + 0.02, y: bY - 0.01, halfW: 0.088, archY: 0.026, archZ: 0.015 },
+      { z: zF - 0.08,    y: bY + 0.03, halfW: 0.092, archY: 0.032, archZ: 0.018 },
+      { z: zF + 0.08,    y: bY + 0.02, halfW: 0.080, archY: 0.030, archZ: 0.022 },
+      { z: zF + 0.25,    y: bY - 0.03, halfW: 0.052, archY: 0.018, archZ: 0.020 },
+      { z: zF + 0.35,    y: bY - 0.06, halfW: 0.024, archY: 0.008, archZ: 0.012 },
+    ], 0.011, 20, 14);
+    const beak = new THREE.Mesh(fBeakGeo, MAT.paint);
+    beak.castShadow = beak.receiveShadow = true;
+    frontGrp.add(beak);
+  } else {
+    // Guardabarros envolvente curvo con flancos caídos y labio aerodinámico
+    const startA = type === 'cruiser' ? -0.95 : -0.62;
+    const endA   = type === 'cruiser' ?  1.08 :  0.86;
+    const fSt = [];
+    const nF = 7;
+    const fRad = rF + 0.024;
+    for (let k = 0; k < nF; k++){
+      const u = k / (nF - 1);
+      const a = THREE.MathUtils.lerp(startA, endA, u);
+      const edgeTaper = Math.sin(u * Math.PI);
+      const hw = wF * (type === 'cruiser' ? 0.62 : 0.56) * (0.72 + 0.28 * edgeTaper);
+      const arch = type === 'cruiser' ? 0.048 : 0.032;
+      fSt.push({
+        z: zF + Math.sin(a) * fRad,
+        y: rF + Math.cos(a) * fRad,
+        halfW: hw,
+        archY: arch * Math.cos(a) * 0.9,
+        archZ: arch * Math.sin(a) * 0.9
+      });
+    }
+    const fFend = new THREE.Mesh(motoCurvedSheet(fSt, 0.010, 22, 14), MAT.paint);
+    fFend.castShadow = fFend.receiveShadow = true;
+    frontGrp.add(fFend);
+  }
+
+  // Manillar curvo continuo por spline (o semimanillares en Superbike) + puños + manetas + retrovisores + paramanos curvos
+  const pCrown = pForkTops[0].clone().lerp(pForkTops[1], 0.5);
+  const barHalfW = type === 'cruiser' ? 0.43 : (type === 'rally' || type === 'adventure') ? 0.40 : type === 'naked' ? 0.38 : 0.31;
+  const barLift  = type === 'sport' ? -0.035 : type === 'cruiser' ? 0.16 : (type === 'rally' || type === 'adventure') ? 0.11 : 0.065;
+  const barSweep = type === 'cruiser' ? -0.22 : type === 'sport' ? -0.11 : -0.08;
+  const barMat   = type === 'cruiser' ? MAT.chrome : MAT.rallyDarkMetal;
+
+  if (type !== 'sport'){
+    // Torretas CNC
+    for (const sx of [-1, 1]){
+      addTubeBetween(frontGrp, `BarRiser_${sx}`,
+        new THREE.Vector3(sx * 0.052, pCrown.y, pCrown.z),
+        new THREE.Vector3(sx * 0.058, pCrown.y + barLift * 0.62, pCrown.z - 0.012), 0.015, MAT.alu);
+    }
+    // Manillar completo de una sola pieza curvado continuamente
+    const barPts = [
+      new THREE.Vector3(-barHalfW, pCrown.y + barLift + 0.01, pCrown.z + barSweep),
+      new THREE.Vector3(-barHalfW * 0.52, pCrown.y + barLift + 0.025, pCrown.z + barSweep * 0.35),
+      new THREE.Vector3(-0.08, pCrown.y + barLift * 0.65, pCrown.z - 0.01),
+      new THREE.Vector3( 0.08, pCrown.y + barLift * 0.65, pCrown.z - 0.01),
+      new THREE.Vector3( barHalfW * 0.52, pCrown.y + barLift + 0.025, pCrown.z + barSweep * 0.35),
+      new THREE.Vector3( barHalfW, pCrown.y + barLift + 0.01, pCrown.z + barSweep),
+    ];
+    const barMesh = new THREE.Mesh(motoSweep(barPts, t => 0.0125 + 0.0025 * Math.sin(t * Math.PI), 32, 12), barMat);
+    barMesh.castShadow = true;
+    frontGrp.add(barMesh);
+  }
+  for (const sx of [-1, 1]){
+    const pIn  = type === 'sport'
+      ? new THREE.Vector3(sx * forkX, pCrown.y - 0.028, pCrown.z)
+      : new THREE.Vector3(sx * barHalfW * 0.54, pCrown.y + barLift + 0.022, pCrown.z + barSweep * 0.38);
+    const pOut = new THREE.Vector3(sx * barHalfW, pCrown.y + barLift + (type === 'sport' ? -0.04 : 0.01), pCrown.z + barSweep);
+    if (type === 'sport'){
+      addTubeBetween(frontGrp, `ClipOn_${sx}`, pIn, pOut, 0.012, barMat);
+    }
+    const pGripIn = pIn.clone().lerp(pOut, type === 'sport' ? 0.38 : 0.25);
+    addTubeBetween(frontGrp, `Grip_${sx}`, pGripIn, pOut, 0.018, MAT.rubber);
+    // Contrapeso metálico en punta de manillar
+    const barEnd = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), MAT.alu);
+    barEnd.position.copy(pOut);
+    frontGrp.add(barEnd);
+    // Maneta curvada ergonómica
+    const levPts = [
+      pGripIn.clone().add(new THREE.Vector3(0, -0.006, 0.036)),
+      pGripIn.clone().lerp(pOut, 0.55).add(new THREE.Vector3(0, -0.008, 0.056)),
+      pOut.clone().add(new THREE.Vector3(-sx * 0.018, -0.010, 0.034)),
+    ];
+    frontGrp.add(new THREE.Mesh(motoSweep(levPts, 0.0055, 12, 8), MAT.alu));
+
+    // Retrovisores estilizados (en manillar salvo Superbike que van integrados al carenado)
+    if (type !== 'sport'){
+      const pMB = pIn.clone().lerp(pOut, 0.36);
+      const pMM = pMB.clone().add(new THREE.Vector3(sx * 0.04, 0.09, 0.025));
+      const pMT = pMB.clone().add(new THREE.Vector3(sx * 0.11, 0.14, 0.028));
+      frontGrp.add(new THREE.Mesh(motoSweep([pMB, pMM, pMT], 0.0055, 14, 8), barMat));
+      if (type === 'cruiser'){
+        const mPod = new THREE.Mesh(new THREE.SphereGeometry(0.048, 18, 12), MAT.chrome);
+        mPod.scale.set(1.0, 1.0, 0.36);
+        mPod.position.copy(pMT);
+        frontGrp.add(mPod);
+      } else {
+        const mPod = new THREE.Mesh(motoBevelBox(0.11, 0.056, 0.026, 0.024, 0.008, 3), MAT.rallyDarkMetal);
+        mPod.position.copy(pMT);
+        mPod.rotation.y = sx * -0.18;
+        frontGrp.add(mPod);
+      }
+    }
+    // Paramanos curvos aerodinámicos (Rally Dakar / Trail Adventure)
+    if (aeroOpt === 'handguards'){
+      const hgPts = [
+        pGripIn.clone().add(new THREE.Vector3(-sx * 0.04, 0.004, 0.022)),
+        pGripIn.clone().lerp(pOut, 0.45).add(new THREE.Vector3(0, 0.008, 0.088)),
+        pOut.clone().add(new THREE.Vector3(sx * 0.022, 0.004, 0.048)),
+        pOut.clone(),
+      ];
+      frontGrp.add(new THREE.Mesh(motoSweep(hgPts, 0.009, 16, 8), MAT.alu));
+      // Escudo deflector curvo envolvente
+      const shieldC = pGripIn.clone().lerp(pOut, 0.55).add(new THREE.Vector3(0, 0.010, 0.082));
+      const shGeo = motoCurvedSheet([
+        { z: -0.032, y: -0.036, halfW: 0.068, archY: 0.010, archZ: 0.022 },
+        { z:  0.004, y:  0.000, halfW: 0.080, archY: 0.014, archZ: 0.028 },
+        { z: -0.024, y:  0.038, halfW: 0.062, archY: 0.012, archZ: 0.020 },
+      ], 0.008, 10, 10);
+      const shield = new THREE.Mesh(shGeo, MAT.paint);
+      shield.position.copy(shieldC);
+      shield.rotation.y = sx * -0.26;
+      shield.castShadow = true;
+      frontGrp.add(shield);
+    }
+  }
+  root.add(frontGrp);
+
+  // ── 3. CHASIS, MOTOR ESCULPIDO, RADIADOR CURVO, BASCULANTE Y SUSPENSIÓN TRASERA ──
+  const mechGrp = new THREE.Group();
+  mechGrp.name = 'MotoChassisEngine';
+  const pivotY = (type === 'rally' ? 0.56 : type === 'adventure' ? 0.50 : type === 'cruiser' ? 0.35 : 0.44) + lift;
+  const pivotZ = zR + (type === 'cruiser' ? 0.58 : 0.54);
+  const swX = Math.max(0.118, wR * 0.56 + 0.032);
+  const engZ = (pivotZ + headZ) * 0.5 + 0.03;
+  const engY = pivotY + 0.01;
+  const tailY = (type === 'rally' ? 0.99 : type === 'adventure' ? 0.94 : type === 'cruiser' ? 0.62 : 0.96) + lift;
+  const tailZ = zR - (type === 'cruiser' ? 0.06 : 0.16);
+
+  // Chasis con perfiles hidroformados / multitubulares curvos
+  if (type === 'naked'){
+    const mid1 = pHeadTop.clone().lerp(new THREE.Vector3(0, pivotY + 0.15, pivotZ), 0.50);
+    const mid2 = pHeadBot.clone().lerp(new THREE.Vector3(0, pivotY - 0.04, pivotZ), 0.50);
+    for (const sx of [-1, 1]){
+      const fw = 0.152;
+      const aT = new THREE.Vector3(sx * 0.055, headY - 0.02, headZ);
+      const aB = new THREE.Vector3(sx * 0.055, headY - 0.18, headZ + 0.07);
+      const bT = new THREE.Vector3(sx * fw, mid1.y + 0.02, mid1.z);
+      const bB = new THREE.Vector3(sx * fw, mid2.y - 0.01, mid2.z);
+      const cT = new THREE.Vector3(sx * (swX + 0.01), pivotY + 0.12, pivotZ);
+      const cB = new THREE.Vector3(sx * (swX + 0.01), pivotY - 0.04, pivotZ);
+      mechGrp.add(new THREE.Mesh(motoSweep([aT, bT, cT], 0.016, 18, 10), MAT.motoFrame));
+      mechGrp.add(new THREE.Mesh(motoSweep([aB, bB, cB], 0.015, 18, 10), MAT.motoFrame));
+      addTubeBetween(mechGrp, `TrD1_${sx}`, aB, bT, 0.012, MAT.motoFrame);
+      addTubeBetween(mechGrp, `TrD2_${sx}`, bT, bB, 0.012, MAT.motoFrame);
+      addTubeBetween(mechGrp, `TrD3_${sx}`, bB, cT, 0.012, MAT.motoFrame);
+      const pivPlate = new THREE.Mesh(motoBevelBox(0.032, 0.22, 0.10, 0.026, 0.008, 3), MAT.alu);
+      pivPlate.position.set(sx * (swX + 0.01), pivotY + 0.04, pivotZ);
+      mechGrp.add(pivPlate);
+    }
+  } else if (type === 'sport'){
+    // Doble viga hidroformada Deltabox de aluminio curvada
+    for (const sx of [-1, 1]){
+      const sparPts = [
+        new THREE.Vector3(sx * 0.065, headY - 0.04, headZ),
+        new THREE.Vector3(sx * 0.165, (headY + pivotY) * 0.54, (headZ + pivotZ) * 0.50),
+        new THREE.Vector3(sx * (swX + 0.015), pivotY + 0.13, pivotZ + 0.02),
+      ];
+      const spar = new THREE.Mesh(motoSweep(sparPts, { rx: 0.022, ry: 0.044 }, 22, 12), MAT.alu);
+      spar.castShadow = true;
+      mechGrp.add(spar);
+      const pivPlate = new THREE.Mesh(motoBevelBox(0.034, 0.24, 0.12, 0.032, 0.010, 3), MAT.alu);
+      pivPlate.position.set(sx * (swX + 0.015), pivotY + 0.04, pivotZ);
+      mechGrp.add(pivPlate);
+    }
+  } else {
+    // Doble cuna tubular continua con curvas suaves
+    const frMat = type === 'cruiser' ? MAT.rallyDarkMetal : MAT.motoFrame;
+    for (const sx of [-1, 1]){
+      const fw = 0.132;
+      const topPts = [
+        new THREE.Vector3(sx * 0.05, headY - 0.04, headZ),
+        new THREE.Vector3(sx * fw, (headY + pivotY) * 0.52, (headZ + pivotZ) * 0.5),
+        new THREE.Vector3(sx * fw, pivotY + 0.14, pivotZ),
+      ];
+      mechGrp.add(new THREE.Mesh(motoSweep(topPts, 0.019, 18, 10), frMat));
+      const crPts = [
+        new THREE.Vector3(sx * 0.05, headY - 0.16, headZ + 0.06),
+        new THREE.Vector3(sx * fw, engY - 0.06, engZ + 0.26),
+        new THREE.Vector3(sx * fw, engY - 0.17, engZ + 0.16),
+        new THREE.Vector3(sx * fw, pivotY - 0.10, pivotZ),
+        new THREE.Vector3(sx * fw, pivotY + 0.14, pivotZ),
+      ];
+      mechGrp.add(new THREE.Mesh(motoSweep(crPts, 0.017, 26, 10), frMat));
+    }
+  }
+  // Subchasis trasero tubular
+  for (const sx of [-1, 1]){
+    addTubeBetween(mechGrp, `SubTop_${sx}`, new THREE.Vector3(sx * 0.10, pivotY + 0.15, pivotZ), new THREE.Vector3(sx * 0.068, tailY - 0.05, tailZ + 0.16), 0.013, MAT.motoFrame);
+    addTubeBetween(mechGrp, `SubLow_${sx}`, new THREE.Vector3(sx * 0.10, pivotY + 0.02, pivotZ), new THREE.Vector3(sx * 0.068, tailY - 0.09, tailZ + 0.28), 0.011, MAT.motoFrame);
+  }
+
+  // Motor esculpido y detallado (cárter redondeado, tapas de embrague/alternador, cilindros y radiador curvo)
+  const crank = new THREE.Mesh(motoBevelBox(0.24, 0.21, 0.34, 0.065, 0.024, 4), MAT.rallyDarkMetal);
+  crank.position.set(0, engY - 0.02, engZ);
+  crank.castShadow = true;
+  mechGrp.add(crank);
+  for (const sx of [-1, 1]){
+    const cover = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.096, 0.056, 26), type === 'cruiser' ? MAT.chrome : MAT.alu);
+    cover.rotation.z = Math.PI / 2;
+    cover.position.set(sx * 0.132, engY - 0.03, engZ - 0.03);
+    mechGrp.add(cover);
+    const innerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.060, 0.064, 20), MAT.rallyDarkMetal);
+    innerCap.rotation.z = Math.PI / 2;
+    innerCap.position.set(sx * 0.132, engY - 0.03, engZ - 0.03);
+    mechGrp.add(innerCap);
+  }
+
+  if (type === 'cruiser'){
+    // Motor V-Twin 45° refrigerado por aire con 10 aletas mecanizadas, culatas redondeadas cromadas y filtro lágrima
+    for (const tilt of [-0.39, 0.39]){
+      const cylGrp = new THREE.Group();
+      cylGrp.position.set(0, engY + 0.04, engZ + 0.02);
+      cylGrp.rotation.x = tilt;
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.072, 0.23, 22), MAT.rallyDarkMetal);
+      core.position.y = 0.115;
+      core.castShadow = true;
+      cylGrp.add(core);
+      for (let f = 0; f < 9; f++){
+        const fr = 0.096 + 0.012 * Math.sin((f / 8) * Math.PI);
+        const fin = new THREE.Mesh(new THREE.CylinderGeometry(fr, fr, 0.008, 24), MAT.alu);
+        fin.position.y = 0.032 + f * 0.022;
+        cylGrp.add(fin);
+      }
+      // Tapa de balancines cromada redondeada (estilo Harley / Indian)
+      const rocker = new THREE.Mesh(motoBevelBox(0.165, 0.072, 0.155, 0.048, 0.022, 4), MAT.chrome);
+      rocker.position.y = 0.242;
+      rocker.castShadow = true;
+      cylGrp.add(rocker);
+      for (const dz of [-0.022, 0.022]){
+        addTubeBetween(cylGrp, 'Pushrod', new THREE.Vector3(-0.086, 0.02, dz), new THREE.Vector3(-0.086, 0.23, dz), 0.009, MAT.chrome);
+      }
+      mechGrp.add(cylGrp);
+    }
+    const airClean = new THREE.Mesh(new THREE.SphereGeometry(0.092, 24, 16), MAT.chrome);
+    airClean.scale.set(0.45, 0.92, 1.18);
+    airClean.position.set(-0.165, engY + 0.16, engZ + 0.02);
+    airClean.castShadow = true;
+    mechGrp.add(airClean);
+  } else {
+    // Bloque de cilindros redondeado con culata biselada + radiador curvo de aluminio
+    const bw = type === 'rally' ? 0.18 : 0.28;
+    const block = new THREE.Mesh(motoBevelBox(bw, 0.21, 0.18, 0.035, 0.014, 3), MAT.alu);
+    block.position.set(0, engY + 0.13, engZ + 0.07);
+    block.rotation.x = 0.36;
+    block.castShadow = true;
+    mechGrp.add(block);
+    const head = new THREE.Mesh(motoBevelBox(bw + 0.02, 0.068, 0.195, 0.032, 0.016, 3), MAT.rallyDarkMetal);
+    head.position.set(0, engY + 0.24, engZ + 0.11);
+    head.rotation.x = 0.36;
+    mechGrp.add(head);
+    // Radiador ligeramente curvado hacia atrás
+    const radW = type === 'rally' ? 0.11 : 0.16;
+    const radGeo = motoCurvedSheet([
+      { z: engZ + 0.23, y: engY + 0.06, halfW: radW, archY: 0, archZ: 0.032 },
+      { z: engZ + 0.26, y: engY + 0.18, halfW: radW * 1.05, archY: 0, archZ: 0.038 },
+      { z: engZ + 0.29, y: engY + 0.30, halfW: radW * 0.98, archY: 0, archZ: 0.032 },
+    ], 0.032, 8, 12);
+    const rad = new THREE.Mesh(radGeo, MAT.intakeLiner);
+    mechGrp.add(rad);
+    for (const sx of [-1, 1]){
+      addTubeBetween(mechGrp, `RadTank_${sx}`,
+        new THREE.Vector3(sx * radW, engY + 0.06, engZ + 0.20),
+        new THREE.Vector3(sx * radW, engY + 0.30, engZ + 0.26), 0.018, MAT.rallyAlu);
+    }
+  }
+
+  // Cubrecárter curvo envolvente de aluminio en Rally Dakar y Trail Adventure
+  if (type === 'rally' || type === 'adventure'){
+    const skidGeo = motoCurvedSheet([
+      { z: pivotZ + 0.02, y: engY - 0.155, halfW: 0.12, archY: -0.042, archZ: 0.01 },
+      { z: engZ + 0.08,   y: engY - 0.162, halfW: 0.135, archY: -0.048, archZ: 0.01 },
+      { z: engZ + 0.24,   y: engY - 0.135, halfW: 0.132, archY: -0.045, archZ: 0.02 },
+      { z: engZ + 0.34,   y: engY - 0.03,  halfW: 0.115, archY: -0.030, archZ: 0.025 },
+      { z: engZ + 0.36,   y: engY + 0.06,  halfW: 0.095, archY: -0.020, archZ: 0.02 },
+    ], 0.012, 18, 14);
+    const skid = new THREE.Mesh(skidGeo, MAT.rallyAlu);
+    skid.castShadow = true;
+    mechGrp.add(skid);
+  }
+
+  // Basculante trasero esculpido (tipo banana curvado en Sport/Naked, aluminio cónico en Rally/Adv)
+  addTubeBetween(mechGrp, 'RearAxle', new THREE.Vector3(-swX - 0.02, rR, zR), new THREE.Vector3(swX + 0.02, rR, zR), 0.016, MAT.steel);
+  for (const sx of [-1, 1]){
+    const archLift = (type === 'sport' || type === 'naked') ? 0.055 : 0.018;
+    const swPts = [
+      new THREE.Vector3(sx * (swX - 0.015), pivotY, pivotZ),
+      new THREE.Vector3(sx * (swX + 0.012), (pivotY + rR) * 0.5 + archLift, (pivotZ + zR) * 0.52),
+      new THREE.Vector3(sx * swX, rR, zR),
+    ];
+    const swMesh = new THREE.Mesh(motoSweep(swPts, t => ({
+      rx: 0.018 - 0.004 * t,
+      ry: (type === 'sport' || type === 'naked' ? 0.042 : 0.030) * (1 - 0.32 * t)
+    }), 20, 12), type === 'cruiser' ? MAT.rallyDarkMetal : MAT.alu);
+    swMesh.castShadow = true;
+    mechGrp.add(swMesh);
+    // Estribera + soporte CNC
+    const pegZ = type === 'cruiser' ? engZ + 0.25 : pivotZ - 0.06;
+    const pegY = pivotY - 0.07;
+    addTubeBetween(mechGrp, `Footpeg_${sx}`, new THREE.Vector3(sx * 0.13, pegY, pegZ), new THREE.Vector3(sx * 0.24, pegY, pegZ), 0.011, MAT.alu);
+  }
+
+  // Cadena de transmisión + guardabarros interno trasero (hugger de carbono en carretera)
+  const chX = wR * 0.40 + 0.018;
+  const sprR = rR * 0.70 * 0.56;
+  addTubeBetween(mechGrp, 'ChainTop', new THREE.Vector3(chX, pivotY + 0.04, pivotZ + 0.05), new THREE.Vector3(chX, rR + sprR * 0.92, zR), 0.008, MAT.steel);
+  addTubeBetween(mechGrp, 'ChainBot', new THREE.Vector3(chX, pivotY - 0.04, pivotZ + 0.05), new THREE.Vector3(chX, rR - sprR * 0.92, zR), 0.008, MAT.steel);
+
+  if (type === 'sport' || type === 'naked' || type === 'adventure'){
+    // Paso de rueda trasero curvo abrazando el neumático (hugger)
+    const hSt = [];
+    for (let k = 0; k < 6; k++){
+      const u = k / 5;
+      const a = THREE.MathUtils.lerp(-0.18, 1.05, u);
+      const hr = rR + 0.022;
+      hSt.push({
+        z: zR + Math.sin(a) * hr,
+        y: rR + Math.cos(a) * hr,
+        halfW: wR * 0.54 * (0.76 + 0.24 * Math.sin(u * Math.PI)),
+        archY: 0.036 * Math.cos(a),
+        archZ: 0.036 * Math.sin(a)
+      });
+    }
+    const hugger = new THREE.Mesh(motoCurvedSheet(hSt, 0.008, 16, 12), MAT.rallyCarbonGloss);
+    hugger.castShadow = true;
+    mechGrp.add(hugger);
+  }
+
+  // Suspensión trasera
+  if (type === 'cruiser'){
+    for (const sx of [-1, 1]){
+      const pB = new THREE.Vector3(sx * (swX + 0.028), rR + 0.04, zR + 0.04);
+      const pT = new THREE.Vector3(sx * (swX + 0.012), tailY - 0.02, zR + 0.25);
+      addTubeBetween(mechGrp, `CruiserShock_${sx}`, pB, pT, 0.014, MAT.chrome);
+      addHelicalSpring(mechGrp, `CruiserCoil_${sx}`, pB.clone().lerp(pT, 0.14), pB.clone().lerp(pT, 0.86), 0.028, 0.006, 7, MAT.chrome);
+    }
+  } else {
+    const pB = new THREE.Vector3(0, (pivotY + rR) * 0.5 + 0.02, (pivotZ + zR) * 0.5 + 0.12);
+    const pT = new THREE.Vector3(0, pivotY + 0.26, pivotZ + 0.06);
+    addTubeBetween(mechGrp, 'MonoShock', pB, pT, 0.016, MAT.alu);
+    addHelicalSpring(mechGrp, 'MonoCoil', pB.clone().lerp(pT, 0.15), pB.clone().lerp(pT, 0.85), 0.038, 0.009, 6, MAT.rallyAccent);
+  }
+  addTubeBetween(mechGrp, 'Kickstand', new THREE.Vector3(0.12, pivotY - 0.08, pivotZ + 0.05), new THREE.Vector3(0.29, 0.012, pivotZ - 0.08), 0.009, MAT.steel);
+  root.add(mechGrp);
+
+  // ── 4. CARROCERÍA ORGÁNICA ESCULPIDA: DEPÓSITO LOFT, ASIENTO CONTORNEADO Y COLÍN AERODINÁMICO ──
+  const bodyGrp = new THREE.Group();
+  bodyGrp.name = 'MotoBodywork';
+  const tankZ = THREE.MathUtils.lerp(pivotZ, headZ, 0.56);
+  const tankY = (type === 'cruiser' ? 0.72 : type === 'rally' ? 0.96 : type === 'adventure' ? 0.95 : 0.85) + lift;
+  const seatY = (type === 'rally' ? 0.90 : type === 'adventure' ? 0.85 : type === 'cruiser' ? 0.61 : 0.78) + lift;
+  const seatZ = THREE.MathUtils.lerp(pivotZ, zR, 0.34);
+
+  // A) DEPÓSITO DE COMBUSTIBLE ESCULPIDO SEGÚN MODELO (CERO ESFERAS SIMPLES / CERO CAJAS)
+  let tankGeo;
+  if (type === 'cruiser'){
+    // Auténtico depósito lágrima (ancho y abombado delante, afinándose suavemente hasta el asiento)
+    tankGeo = motoLoft([
+      { z: tankZ - 0.32, yBot: tankY - 0.09, yTop: tankY - 0.01, wMid: 0.065, wTop: 0.045, wBot: 0.055, midFrac: 0.42, expTop: 0.95, expBot: 0.90, knee: 0.0 },
+      { z: tankZ - 0.14, yBot: tankY - 0.08, yTop: tankY + 0.06, wMid: 0.145, wTop: 0.105, wBot: 0.115, midFrac: 0.45, expTop: 0.85, expBot: 0.88, knee: 0.0 },
+      { z: tankZ + 0.06, yBot: tankY - 0.06, yTop: tankY + 0.125, wMid: 0.215, wTop: 0.165, wBot: 0.160, midFrac: 0.46, expTop: 0.78, expBot: 0.85, knee: 0.0 },
+      { z: tankZ + 0.22, yBot: tankY - 0.02, yTop: tankY + 0.135, wMid: 0.205, wTop: 0.155, wBot: 0.145, midFrac: 0.48, expTop: 0.78, expBot: 0.85, knee: 0.0 },
+      { z: tankZ + 0.31, yBot: tankY + 0.03, yTop: tankY + 0.105, wMid: 0.115, wTop: 0.085, wBot: 0.085, midFrac: 0.50, expTop: 0.90, expBot: 0.90, knee: 0.0 },
+    ], 30, 30);
+  } else if (type === 'rally'){
+    // Depósito Dakar estilizado alto y estrecho para ir de pie sobre estriberas
+    tankGeo = motoLoft([
+      { z: tankZ - 0.28, yBot: tankY - 0.12, yTop: tankY + 0.01, wMid: 0.105, wTop: 0.075, wBot: 0.095, midFrac: 0.50, expTop: 0.80, expBot: 0.85, knee: 0.06 },
+      { z: tankZ - 0.10, yBot: tankY - 0.13, yTop: tankY + 0.09, wMid: 0.148, wTop: 0.105, wBot: 0.125, midFrac: 0.52, expTop: 0.75, expBot: 0.85, knee: 0.08 },
+      { z: tankZ + 0.10, yBot: tankY - 0.12, yTop: tankY + 0.13, wMid: 0.168, wTop: 0.118, wBot: 0.135, midFrac: 0.55, expTop: 0.72, expBot: 0.88, knee: 0.04 },
+      { z: tankZ + 0.26, yBot: tankY - 0.08, yTop: tankY + 0.11, wMid: 0.135, wTop: 0.092, wBot: 0.110, midFrac: 0.52, expTop: 0.80, expBot: 0.90, knee: 0.0 },
+    ], 28, 28);
+  } else {
+    // Depósito musculoso esculpido (Superbike / Naked / Adventure) con hombros anchos y huecos cóncavos de rodillas
+    const tw = type === 'adventure' ? 0.235 : 0.215;
+    const th = type === 'adventure' ? 0.145 : 0.155;
+    tankGeo = motoLoft([
+      { z: tankZ - 0.30, yBot: tankY - 0.10, yTop: tankY - 0.01, wMid: 0.112, wTop: 0.078, wBot: 0.098, midFrac: 0.48, expTop: 0.78, expBot: 0.85, knee: 0.16 },
+      { z: tankZ - 0.12, yBot: tankY - 0.11, yTop: tankY + th * 0.76, wMid: tw * 0.86, wTop: tw * 0.58, wBot: tw * 0.66, midFrac: 0.58, expTop: 0.70, expBot: 0.88, knee: 0.22 },
+      { z: tankZ + 0.06, yBot: tankY - 0.10, yTop: tankY + th,        wMid: tw,        wTop: tw * 0.70, wBot: tw * 0.72, midFrac: 0.60, expTop: 0.68, expBot: 0.88, knee: 0.10 },
+      { z: tankZ + 0.22, yBot: tankY - 0.07, yTop: tankY + th * 0.80, wMid: tw * 0.82, wTop: tw * 0.58, wBot: tw * 0.62, midFrac: 0.58, expTop: 0.74, expBot: 0.90, knee: 0.0 },
+      { z: tankZ + 0.31, yBot: tankY - 0.03, yTop: tankY + th * 0.44, wMid: 0.105,     wTop: 0.075,     wBot: 0.088,     midFrac: 0.54, expTop: 0.85, expBot: 0.92, knee: 0.0 },
+    ], 32, 32);
+  }
+  const tankMesh = new THREE.Mesh(tankGeo, MAT.paint);
+  tankMesh.name = 'FuelTank';
+  tankMesh.castShadow = tankMesh.receiveShadow = true;
+  bodyGrp.add(tankMesh);
+
+  // Tapón de gasolina CNC encastrado en la cresta del depósito
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 0.016, 22), MAT.alu);
+  cap.position.set(0, tankY + (type === 'cruiser' ? 0.132 : type === 'rally' ? 0.126 : 0.148), tankZ + 0.08);
+  cap.rotation.x = type === 'cruiser' ? -0.10 : -0.16;
+  bodyGrp.add(cap);
+
+  if (type === 'cruiser'){
+    // Consola central cromada esculpida con velocímetro analógico sobre el depósito
+    const conGeo = motoLoft([
+      { z: tankZ - 0.24, yBot: tankY + 0.02, yTop: tankY + 0.045, wMid: 0.032, wTop: 0.024, wBot: 0.032, midFrac: 0.5, expTop: 0.8, expBot: 0.9 },
+      { z: tankZ + 0.02, yBot: tankY + 0.10, yTop: tankY + 0.145, wMid: 0.062, wTop: 0.052, wBot: 0.062, midFrac: 0.5, expTop: 0.75, expBot: 0.9 },
+      { z: tankZ + 0.20, yBot: tankY + 0.12, yTop: tankY + 0.158, wMid: 0.058, wTop: 0.048, wBot: 0.058, midFrac: 0.5, expTop: 0.75, expBot: 0.9 },
+    ], 18, 16);
+    bodyGrp.add(new THREE.Mesh(conGeo, MAT.chrome));
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.012, 20), MAT.analog);
+    dial.position.set(0, tankY + 0.156, tankZ + 0.12);
+    dial.rotation.x = -0.16;
+    bodyGrp.add(dial);
+  }
+
+  // B) ASIENTO ERGONÓMICO ESCULPIDO EN CUERO/ANTE (CURVA ANATÓMICA, CERO CAJAS)
+  let seatGeo;
+  if (type === 'rally'){
+    // Asiento largo continuo de Rally Dakar que fluye desde el depósito hasta la aleta trasera
+    seatGeo = motoLoft([
+      { z: zR - 0.04,    yBot: seatY + 0.01, yTop: seatY + 0.075, wMid: 0.088, wTop: 0.068, wBot: 0.082, midFrac: 0.46, expTop: 0.72, expBot: 0.88 },
+      { z: seatZ - 0.12, yBot: seatY - 0.03, yTop: seatY + 0.042, wMid: 0.118, wTop: 0.095, wBot: 0.108, midFrac: 0.45, expTop: 0.70, expBot: 0.88 },
+      { z: seatZ + 0.08, yBot: seatY - 0.04, yTop: seatY + 0.028, wMid: 0.115, wTop: 0.092, wBot: 0.105, midFrac: 0.45, expTop: 0.72, expBot: 0.88 },
+      { z: tankZ - 0.18, yBot: seatY - 0.02, yTop: seatY + 0.068, wMid: 0.095, wTop: 0.072, wBot: 0.088, midFrac: 0.48, expTop: 0.75, expBot: 0.90 },
+    ], 24, 24);
+  } else if (type === 'cruiser'){
+    // Asiento bajo tipo baquet anatómico con respaldo lumbar
+    seatGeo = motoLoft([
+      { z: zR - 0.02,    yBot: seatY + 0.02, yTop: seatY + 0.125, wMid: 0.125, wTop: 0.105, wBot: 0.118, midFrac: 0.44, expTop: 0.70, expBot: 0.85 },
+      { z: seatZ - 0.06, yBot: seatY - 0.03, yTop: seatY + 0.035, wMid: 0.175, wTop: 0.152, wBot: 0.158, midFrac: 0.42, expTop: 0.68, expBot: 0.85 },
+      { z: seatZ + 0.12, yBot: seatY - 0.04, yTop: seatY + 0.028, wMid: 0.155, wTop: 0.130, wBot: 0.140, midFrac: 0.42, expTop: 0.70, expBot: 0.85 },
+      { z: tankZ - 0.24, yBot: seatY - 0.01, yTop: seatY + 0.065, wMid: 0.088, wTop: 0.068, wBot: 0.080, midFrac: 0.48, expTop: 0.80, expBot: 0.90 },
+    ], 26, 24);
+  } else {
+    // Asiento deportivo/touring hundido en la zona del piloto con elevación trasera
+    seatGeo = motoLoft([
+      { z: seatZ - 0.20, yBot: seatY - 0.01, yTop: seatY + 0.078, wMid: 0.145, wTop: 0.120, wBot: 0.130, midFrac: 0.46, expTop: 0.70, expBot: 0.88 },
+      { z: seatZ - 0.04, yBot: seatY - 0.04, yTop: seatY + 0.030, wMid: 0.152, wTop: 0.128, wBot: 0.136, midFrac: 0.44, expTop: 0.68, expBot: 0.88 },
+      { z: seatZ + 0.12, yBot: seatY - 0.04, yTop: seatY + 0.032, wMid: 0.128, wTop: 0.102, wBot: 0.115, midFrac: 0.46, expTop: 0.72, expBot: 0.88 },
+      { z: tankZ - 0.22, yBot: seatY - 0.01, yTop: seatY + 0.065, wMid: 0.092, wTop: 0.070, wBot: 0.084, midFrac: 0.48, expTop: 0.78, expBot: 0.90 },
+    ], 26, 24);
+  }
+  const seatMesh = new THREE.Mesh(seatGeo, MAT.leather);
+  seatMesh.name = 'RiderSeat';
+  seatMesh.castShadow = seatMesh.receiveShadow = true;
+  bodyGrp.add(seatMesh);
+
+  // C) COLÍN TRASERO AERODINÁMICO / GUARDABARROS TRASERO CURVO + PILOTO LED INTEGRADO
+  if (type === 'cruiser'){
+    // Guardabarros trasero ancho profundamente envolvente (doble curvatura con espesor real)
+    const rSt = [];
+    for (let k = 0; k < 8; k++){
+      const u = k / 7;
+      const a = THREE.MathUtils.lerp(-1.12, 0.78, u);
+      const rr = rR + 0.026;
+      rSt.push({
+        z: zR + Math.sin(a) * rr,
+        y: rR + Math.cos(a) * rr,
+        halfW: wR * 0.62 * (0.78 + 0.22 * Math.sin(u * Math.PI)),
+        archY: 0.056 * Math.cos(a),
+        archZ: 0.056 * Math.sin(a)
+      });
+    }
+    const rFend = new THREE.Mesh(motoCurvedSheet(rSt, 0.012, 24, 16), MAT.paint);
+    rFend.castShadow = rFend.receiveShadow = true;
+    bodyGrp.add(rFend);
+
+    // Arco cromado continuo del respaldo Sissy Bar + cojín acolchado ovalado
+    const sissyPts = [
+      new THREE.Vector3(-0.12, seatY + 0.01, zR + 0.05),
+      new THREE.Vector3(-0.105, seatY + 0.24, zR - 0.06),
+      new THREE.Vector3(-0.08, seatY + 0.39, zR - 0.14),
+      new THREE.Vector3( 0.00, seatY + 0.42, zR - 0.15),
+      new THREE.Vector3( 0.08, seatY + 0.39, zR - 0.14),
+      new THREE.Vector3( 0.105, seatY + 0.24, zR - 0.06),
+      new THREE.Vector3( 0.12, seatY + 0.01, zR + 0.05),
+    ];
+    bodyGrp.add(new THREE.Mesh(motoSweep(sissyPts, 0.010, 28, 10), MAT.chrome));
+    const pad = new THREE.Mesh(motoBevelBox(0.18, 0.145, 0.058, 0.058, 0.022, 4), MAT.leather);
+    pad.position.set(0, seatY + 0.28, zR - 0.09);
+    pad.rotation.x = -0.40;
+    pad.castShadow = true;
+    bodyGrp.add(pad);
+  } else if (type === 'rally'){
+    // Aleta trasera afilada de Rally Dakar + paneles portanúmeros curvos laterales
+    const rMudGeo = motoCurvedSheet([
+      { z: zR + 0.24, y: tailY - 0.02, halfW: 0.128, archY: 0.036, archZ: 0.010 },
+      { z: zR + 0.04, y: tailY + 0.02, halfW: 0.112, archY: 0.032, archZ: 0.012 },
+      { z: zR - 0.16, y: tailY + 0.04, halfW: 0.082, archY: 0.022, archZ: 0.014 },
+      { z: zR - 0.32, y: tailY + 0.01, halfW: 0.042, archY: 0.012, archZ: 0.010 },
+    ], 0.012, 18, 14);
+    const rMud = new THREE.Mesh(rMudGeo, MAT.paint);
+    rMud.castShadow = true;
+    bodyGrp.add(rMud);
+    // Flancos traseros curvos envolviendo el subchasis
+    for (const sx of [-1, 1]){
+      const rFlank = new THREE.Mesh(motoSideCowl([
+        { z: zR - 0.16, yBot: tailY - 0.08, yTop: tailY + 0.01, xBot: 0.08, xMid: 0.105, xTop: 0.075 },
+        { z: zR + 0.08, yBot: tailY - 0.14, yTop: tailY + 0.01, xBot: 0.12, xMid: 0.148, xTop: 0.110 },
+        { z: pivotZ - 0.04, yBot: pivotY + 0.08, yTop: seatY - 0.01, xBot: 0.115, xMid: 0.135, xTop: 0.105 },
+      ], sx, 0.012, 16, 12), MAT.paint);
+      rFlank.castShadow = true;
+      bodyGrp.add(rFlank);
+    }
+    // Placas portanúmeros Dakar
+    const numMat = rallyDoorNumberMaterial((CONFIG.rally && CONFIG.rally.raceNumber) || 4, (CONFIG.rally && CONFIG.rally.accentColor) || '#facc15', false);
+    for (const sx of [-1, 1]){
+      const np = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.155), numMat);
+      np.position.set(sx * 0.152, tailY - 0.06, zR + 0.10);
+      np.rotation.y = sx * Math.PI / 2;
+      bodyGrp.add(np);
+    }
+  } else {
+    // Colín aerodinámico afilado (Superbike / Naked / Adventure) en superficie loft continua
+    const isAdv = (type === 'adventure');
+    const tailGeo = motoLoft([
+      { z: tailZ - 0.14, yBot: tailY + (isAdv ? -0.02 : 0.04), yTop: tailY + (isAdv ? 0.04 : 0.095), wMid: 0.048, wTop: 0.032, wBot: 0.030, midFrac: 0.56, expTop: 0.72, expBot: 0.85 },
+      { z: zR - 0.02,    yBot: tailY - 0.06,                 yTop: tailY + (isAdv ? 0.05 : 0.105), wMid: 0.128, wTop: 0.092, wBot: 0.082, midFrac: 0.55, expTop: 0.68, expBot: 0.85 },
+      { z: zR + 0.18,    yBot: tailY - 0.14,                 yTop: seatY + 0.045,                  wMid: 0.158, wTop: 0.125, wBot: 0.112, midFrac: 0.52, expTop: 0.72, expBot: 0.88 },
+      { z: pivotZ + 0.02,yBot: pivotY + 0.10,                yTop: seatY - 0.01,                   wMid: 0.125, wTop: 0.102, wBot: 0.105, midFrac: 0.50, expTop: 0.80, expBot: 0.90 },
+    ], 28, 28);
+    const tailMesh = new THREE.Mesh(tailGeo, MAT.paint);
+    tailMesh.name = 'TailSection';
+    tailMesh.castShadow = tailMesh.receiveShadow = true;
+    bodyGrp.add(tailMesh);
+
+    if (isAdv){
+      // Asideros curvos de pasajero en Adventure
+      for (const sx of [-1, 1]){
+        bodyGrp.add(new THREE.Mesh(motoSweep([
+          new THREE.Vector3(sx * 0.13, tailY - 0.01, zR + 0.22),
+          new THREE.Vector3(sx * 0.18, tailY + 0.02, zR + 0.06),
+          new THREE.Vector3(sx * 0.14, tailY + 0.02, zR - 0.10),
+        ], 0.011, 14, 8), MAT.rallyDarkMetal));
+      }
+    } else {
+      // Asiento pasajero / tapa monoplaza esculpida + quilla inferior del colín en negro
+      const cowlPad = new THREE.Mesh(motoLoft([
+        { z: zR - 0.08, yBot: tailY + 0.05, yTop: tailY + 0.11, wMid: 0.068, wTop: 0.048, wBot: 0.064, midFrac: 0.45, expTop: 0.72, expBot: 0.9 },
+        { z: zR + 0.08, yBot: tailY + 0.01, yTop: tailY + 0.105, wMid: 0.115, wTop: 0.086, wBot: 0.108, midFrac: 0.45, expTop: 0.70, expBot: 0.9 },
+        { z: zR + 0.20, yBot: seatY + 0.03, yTop: seatY + 0.085, wMid: 0.108, wTop: 0.084, wBot: 0.100, midFrac: 0.46, expTop: 0.72, expBot: 0.9 },
+      ], 22, 18), MAT.roofPaint);
+      cowlPad.castShadow = true;
+      bodyGrp.add(cowlPad);
+    }
+  }
+
+  // Piloto trasero LED curvo + soporte estilizado de matrícula + intermitentes ovalados
+  const zTL = type === 'cruiser' ? zR - rR * 0.90 : (type === 'rally' ? zR - 0.30 : tailZ - 0.13);
+  const yTL = type === 'cruiser' ? rR + 0.18 : (type === 'rally' ? tailY + 0.01 : tailY + 0.055);
+  const tlPts = [
+    new THREE.Vector3(-0.062, yTL - 0.008, zTL + 0.022),
+    new THREE.Vector3( 0.000, yTL + 0.006, zTL - 0.008),
+    new THREE.Vector3( 0.062, yTL - 0.008, zTL + 0.022),
+  ];
+  const tLamp = new THREE.Mesh(motoSweep(tlPts, 0.014, 16, 10), MAT.taillight);
+  tLamp.userData.noGTAO = true;
+  bodyGrp.add(tLamp);
+  // Soporte estilizado de matrícula
+  addTubeBetween(bodyGrp, 'PlateArm', new THREE.Vector3(0, yTL - 0.03, zTL + 0.06), new THREE.Vector3(0, yTL - 0.13, zTL - 0.03), 0.010, MAT.rallyDarkMetal);
+  const plateMesh = new THREE.Mesh(motoBevelBox(0.145, 0.105, 0.012, 0.010, 0.003, 2), MAT.plate);
+  plateMesh.position.set(0, yTL - 0.14, zTL - 0.04);
+  plateMesh.rotation.x = 0.44;
+  bodyGrp.add(plateMesh);
+  for (const sx of [-1, 1]){
+    const ind = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), MAT.indicator);
+    ind.scale.set(1.45, 0.68, 0.72);
+    ind.position.set(sx * 0.105, yTL - 0.08, zTL + 0.005);
+    ind.userData.noGTAO = true;
+    bodyGrp.add(ind);
+  }
+
+  // ── 5. CARENADO FRONTAL ESCULPIDO, ÓPTICAS PROYECTORAS, PICO ADVENTURE, TORRE DAKAR Y CÚPULAS CURVAS ──
+  const noseZ = headZ + (type === 'cruiser' ? 0.25 : 0.28);
+  const noseY = headY - (type === 'sport' ? 0.05 : 0.02);
+
+  if (type === 'sport'){
+    // SUPERBIKE RR 1000: Morro aerodinámico continuo loft + toma Ram-Air + doble proyector con DRL + carenados laterales curvos + quilla
+    const noseGeo = motoLoft([
+      { z: headZ - 0.04, yBot: noseY - 0.20, yTop: noseY + 0.15, wMid: 0.215, wTop: 0.155, wBot: 0.175, midFrac: 0.56, expTop: 0.74, expBot: 0.85 },
+      { z: noseZ - 0.04, yBot: noseY - 0.16, yTop: noseY + 0.14, wMid: 0.232, wTop: 0.165, wBot: 0.172, midFrac: 0.54, expTop: 0.72, expBot: 0.84 },
+      { z: noseZ + 0.14, yBot: noseY - 0.10, yTop: noseY + 0.08, wMid: 0.185, wTop: 0.130, wBot: 0.125, midFrac: 0.52, expTop: 0.74, expBot: 0.85 },
+      { z: noseZ + 0.26, yBot: noseY - 0.05, yTop: noseY + 0.02, wMid: 0.095, wTop: 0.068, wBot: 0.068, midFrac: 0.50, expTop: 0.80, expBot: 0.88 },
+      { z: noseZ + 0.31, yBot: noseY - 0.03, yTop: noseY - 0.005, wMid: 0.032, wTop: 0.022, wBot: 0.022, midFrac: 0.50, expTop: 0.88, expBot: 0.90 },
+    ], 32, 28);
+    const noseMesh = new THREE.Mesh(noseGeo, MAT.paint);
+    noseMesh.castShadow = noseMesh.receiveShadow = true;
+    bodyGrp.add(noseMesh);
+
+    // Toma central Ram-Air oscurecida
+    const ram = new THREE.Mesh(motoBevelBox(0.115, 0.048, 0.08, 0.018, 0.008, 3), MAT.intakeLiner);
+    ram.position.set(0, noseY - 0.02, noseZ + 0.27);
+    bodyGrp.add(ram);
+
+    // Doble proyector óptico empotrado + cejas LED rasgadas DRL
+    for (const sx of [-1, 1]){
+      addMotoProjector(bodyGrp, new THREE.Vector3(sx * 0.105, noseY + 0.01, noseZ + 0.20), 0.036, MAT.headlight, sx * 0.34, 0.06);
+      const drlPts = [
+        new THREE.Vector3(sx * 0.055, noseY - 0.005, noseZ + 0.275),
+        new THREE.Vector3(sx * 0.125, noseY + 0.022, noseZ + 0.225),
+        new THREE.Vector3(sx * 0.195, noseY + 0.055, noseZ + 0.130),
+      ];
+      const drl = new THREE.Mesh(motoSweep(drlPts, 0.0085, 14, 8), MAT.headlight);
+      drl.userData.noGTAO = true;
+      bodyGrp.add(drl);
+
+      // Carenados laterales 3D esculpidos envolviendo motor y radiador (flujo continuo hasta el depósito)
+      const sideCowl = new THREE.Mesh(motoSideCowl([
+        { z: engZ - 0.16, yBot: engY - 0.16, yTop: engY + 0.24, xBot: 0.135, xMid: 0.205, xTop: 0.175, zSkew: 0.04 },
+        { z: engZ + 0.06, yBot: engY - 0.17, yTop: noseY + 0.02, xBot: 0.155, xMid: 0.238, xTop: 0.215, zSkew: 0.06 },
+        { z: engZ + 0.28, yBot: engY - 0.14, yTop: noseY + 0.08, xBot: 0.145, xMid: 0.235, xTop: 0.222, zSkew: 0.05 },
+        { z: noseZ + 0.08, yBot: engY - 0.04, yTop: noseY + 0.06, xBot: 0.125, xMid: 0.200, xTop: 0.185, zSkew: 0.02 },
+      ], sx, 0.016, 20, 14), MAT.paint);
+      sideCowl.castShadow = sideCowl.receiveShadow = true;
+      bodyGrp.add(sideCowl);
+
+      // Branquia lateral de extracción de calor esculpida (oscura contrastada)
+      const gill = new THREE.Mesh(motoSideCowl([
+        { z: engZ - 0.06, yBot: engY + 0.02, yTop: engY + 0.18, xBot: 0.205, xMid: 0.225, xTop: 0.210 },
+        { z: engZ + 0.14, yBot: engY + 0.04, yTop: engY + 0.22, xBot: 0.225, xMid: 0.248, xTop: 0.230 },
+      ], sx, 0.010, 10, 8), MAT.intakeLiner);
+      bodyGrp.add(gill);
+
+      // Retrovisores aerodinámicos sobre el carenado
+      const mPts = [
+        new THREE.Vector3(sx * 0.165, noseY + 0.14, noseZ + 0.02),
+        new THREE.Vector3(sx * 0.255, noseY + 0.20, noseZ + 0.05),
+        new THREE.Vector3(sx * 0.345, noseY + 0.23, noseZ + 0.06),
+      ];
+      bodyGrp.add(new THREE.Mesh(motoSweep(mPts, 0.007, 14, 8), MAT.rallyDarkMetal));
+      const mHead = new THREE.Mesh(motoBevelBox(0.115, 0.046, 0.032, 0.022, 0.010, 3), MAT.rallyDarkMetal);
+      mHead.position.set(sx * 0.355, noseY + 0.235, noseZ + 0.06);
+      mHead.rotation.y = sx * -0.22;
+      bodyGrp.add(mHead);
+    }
+
+    // Quilla aerodinámica inferior esculpida
+    const bellyGeo = motoLoft([
+      { z: pivotZ - 0.06, yBot: engY - 0.19, yTop: engY - 0.08, wMid: 0.135, wTop: 0.145, wBot: 0.095, midFrac: 0.55, expTop: 0.8, expBot: 0.82 },
+      { z: engZ + 0.06,   yBot: engY - 0.20, yTop: engY - 0.07, wMid: 0.165, wTop: 0.175, wBot: 0.115, midFrac: 0.55, expTop: 0.78, expBot: 0.80 },
+      { z: engZ + 0.32,   yBot: engY - 0.16, yTop: engY - 0.05, wMid: 0.140, wTop: 0.150, wBot: 0.095, midFrac: 0.55, expTop: 0.80, expBot: 0.84 },
+      { z: engZ + 0.42,   yBot: engY - 0.10, yTop: engY - 0.04, wMid: 0.075, wTop: 0.085, wBot: 0.055, midFrac: 0.55, expTop: 0.85, expBot: 0.88 },
+    ], 24, 20);
+    const belly = new THREE.Mesh(bellyGeo, MAT.roofPaint);
+    belly.castShadow = true;
+    bodyGrp.add(belly);
+
+    // Cuadro de instrumentos TFT a color
+    const tft = new THREE.Mesh(motoBevelBox(0.145, 0.082, 0.020, 0.012, 0.004, 2), MAT.screenCluster);
+    tft.position.set(0, noseY + 0.12, noseZ - 0.06);
+    tft.rotation.x = -0.58;
+    bodyGrp.add(tft);
+
+  } else if (type === 'naked'){
+    // NAKED STREETFIGHTER: Máscara depredadora esculpida + doble proyector + colmillos LED + aletas radiador 3D + quilla carbono
+    const maskGeo = motoLoft([
+      { z: noseZ - 0.12, yBot: noseY - 0.16, yTop: noseY + 0.08, wMid: 0.125, wTop: 0.095, wBot: 0.090, midFrac: 0.54, expTop: 0.72, expBot: 0.82 },
+      { z: noseZ - 0.01, yBot: noseY - 0.14, yTop: noseY + 0.06, wMid: 0.132, wTop: 0.098, wBot: 0.088, midFrac: 0.54, expTop: 0.70, expBot: 0.82 },
+      { z: noseZ + 0.09, yBot: noseY - 0.10, yTop: noseY + 0.01, wMid: 0.095, wTop: 0.065, wBot: 0.058, midFrac: 0.52, expTop: 0.76, expBot: 0.86 },
+      { z: noseZ + 0.13, yBot: noseY - 0.08, yTop: noseY - 0.03, wMid: 0.038, wTop: 0.026, wBot: 0.026, midFrac: 0.50, expTop: 0.85, expBot: 0.90 },
+    ], 26, 20);
+    const mask = new THREE.Mesh(maskGeo, MAT.paint);
+    mask.castShadow = true;
+    bodyGrp.add(mask);
+
+    for (const sx of [-1, 1]){
+      addMotoProjector(bodyGrp, new THREE.Vector3(sx * 0.055, noseY - 0.04, noseZ + 0.08), 0.032, MAT.headlight, sx * 0.22, 0.08);
+      // Colmillos DRL agresivos en V
+      const fang = new THREE.Mesh(motoSweep([
+        new THREE.Vector3(sx * 0.015, noseY - 0.088, noseZ + 0.118),
+        new THREE.Vector3(sx * 0.082, noseY - 0.045, noseZ + 0.095),
+        new THREE.Vector3(sx * 0.115, noseY + 0.025, noseZ + 0.035),
+      ], 0.008, 12, 8), MAT.headlight);
+      fang.userData.noGTAO = true;
+      bodyGrp.add(fang);
+
+      // Aletas esculpidas de radiador estilo Streetfighter
+      const shroud = new THREE.Mesh(motoSideCowl([
+        { z: engZ + 0.02, yBot: engY + 0.06, yTop: tankY - 0.02, xBot: 0.145, xMid: 0.195, xTop: 0.175 },
+        { z: engZ + 0.20, yBot: engY + 0.08, yTop: tankY + 0.04, xBot: 0.175, xMid: 0.232, xTop: 0.205 },
+        { z: engZ + 0.34, yBot: engY + 0.12, yTop: tankY - 0.02, xBot: 0.155, xMid: 0.198, xTop: 0.172 },
+      ], sx, 0.015, 16, 12), MAT.paint);
+      shroud.castShadow = true;
+      bodyGrp.add(shroud);
+    }
+    // Quilla inferior en fibra de carbono
+    const nBelly = new THREE.Mesh(motoLoft([
+      { z: pivotZ - 0.02, yBot: engY - 0.19, yTop: engY - 0.09, wMid: 0.125, wTop: 0.132, wBot: 0.088, midFrac: 0.52, expTop: 0.80, expBot: 0.82 },
+      { z: engZ + 0.12,   yBot: engY - 0.20, yTop: engY - 0.08, wMid: 0.142, wTop: 0.148, wBot: 0.102, midFrac: 0.52, expTop: 0.78, expBot: 0.82 },
+      { z: engZ + 0.30,   yBot: engY - 0.15, yTop: engY - 0.07, wMid: 0.098, wTop: 0.105, wBot: 0.072, midFrac: 0.52, expTop: 0.82, expBot: 0.86 },
+    ], 22, 18), MAT.rallyCarbonGloss);
+    nBelly.castShadow = true;
+    bodyGrp.add(nBelly);
+    // Pantalla TFT compacta
+    const tft = new THREE.Mesh(motoBevelBox(0.13, 0.075, 0.018, 0.012, 0.004, 2), MAT.screenCluster);
+    tft.position.set(0, noseY + 0.10, noseZ - 0.08);
+    tft.rotation.x = -0.62;
+    bodyGrp.add(tft);
+
+  } else if (type === 'rally'){
+    // RALLY DAKAR 450: Carenado frontal vertical aerodinámico curvo + doble proyector apilado + flancos de depósito fluidos
+    const rNose = new THREE.Mesh(motoLoft([
+      { z: headZ - 0.02, yBot: noseY - 0.20, yTop: noseY + 0.14, wMid: 0.148, wTop: 0.118, wBot: 0.128, midFrac: 0.52, expTop: 0.76, expBot: 0.85 },
+      { z: noseZ - 0.01, yBot: noseY - 0.18, yTop: noseY + 0.16, wMid: 0.138, wTop: 0.108, wBot: 0.115, midFrac: 0.52, expTop: 0.74, expBot: 0.85 },
+      { z: noseZ + 0.11, yBot: noseY - 0.13, yTop: noseY + 0.12, wMid: 0.102, wTop: 0.082, wBot: 0.084, midFrac: 0.52, expTop: 0.78, expBot: 0.88 },
+      { z: noseZ + 0.16, yBot: noseY - 0.08, yTop: noseY + 0.06, wMid: 0.048, wTop: 0.038, wBot: 0.038, midFrac: 0.50, expTop: 0.85, expBot: 0.90 },
+    ], 28, 24), MAT.paint);
+    rNose.castShadow = rNose.receiveShadow = true;
+    bodyGrp.add(rNose);
+
+    // Doble proyector LED vertical Dakar con parábola cromada y aro DRL
+    addMotoProjector(bodyGrp, new THREE.Vector3(0, noseY - 0.055, noseZ + 0.128), 0.044, MAT.headlight, 0, 0.04);
+    addMotoProjector(bodyGrp, new THREE.Vector3(0, noseY + 0.060, noseZ + 0.122), 0.044, MAT.headlight, 0, -0.02);
+
+    // Flancos de depósito / radiador Dakar esculpidos en 3D + protectores curvos de horquilla inferior
+    for (const sx of [-1, 1]){
+      const rCheek = new THREE.Mesh(motoSideCowl([
+        { z: tankZ - 0.12, yBot: engY + 0.04, yTop: tankY + 0.06, xBot: 0.135, xMid: 0.172, xTop: 0.142 },
+        { z: tankZ + 0.12, yBot: engY + 0.02, yTop: tankY + 0.09, xBot: 0.152, xMid: 0.195, xTop: 0.162 },
+        { z: noseZ - 0.04, yBot: noseY - 0.18, yTop: noseY + 0.06, xBot: 0.125, xMid: 0.158, xTop: 0.135 },
+      ], sx, 0.014, 18, 12), MAT.paint);
+      rCheek.castShadow = true;
+      bodyGrp.add(rCheek);
+      // Protector de barras de horquilla (detalle clásico motocross/Dakar)
+      const pFgB = new THREE.Vector3(sx * forkX, rF + 0.03, zF + 0.028);
+      const pFgT = pFgB.clone().add(new THREE.Vector3(0, 0.24, -0.24 * Math.tan(rakeRad)));
+      const fg = new THREE.Mesh(motoSweep([pFgB, pFgB.clone().lerp(pFgT, 0.5).add(new THREE.Vector3(0, 0, 0.012)), pFgT], { rx: 0.028, ry: 0.016 }, 12, 10), MAT.roofPaint);
+      bodyGrp.add(fg);
+    }
+
+  } else if (type === 'adventure'){
+    // TRAIL / ADVENTURE 1200: Auténtico pico de pato arqueado esculpido + frontal doble faro asimétrico + aletas laterales fluidas
+    const beakGeo = motoCurvedSheet([
+      { z: noseZ - 0.02, y: noseY - 0.09, halfW: 0.145, archY: 0.036, archZ: 0.022 },
+      { z: noseZ + 0.14, y: noseY - 0.11, halfW: 0.122, archY: 0.034, archZ: 0.026 },
+      { z: noseZ + 0.28, y: noseY - 0.14, halfW: 0.082, archY: 0.024, archZ: 0.022 },
+      { z: noseZ + 0.38, y: noseY - 0.17, halfW: 0.036, archY: 0.010, archZ: 0.012 },
+    ], 0.014, 20, 14);
+    const beak = new THREE.Mesh(beakGeo, MAT.paint);
+    beak.castShadow = beak.receiveShadow = true;
+    bodyGrp.add(beak);
+
+    // Morro superior esculpido
+    const advNose = new THREE.Mesh(motoLoft([
+      { z: headZ - 0.04, yBot: noseY - 0.11, yTop: noseY + 0.14, wMid: 0.175, wTop: 0.135, wBot: 0.145, midFrac: 0.54, expTop: 0.74, expBot: 0.85 },
+      { z: noseZ + 0.04, yBot: noseY - 0.09, yTop: noseY + 0.13, wMid: 0.168, wTop: 0.125, wBot: 0.138, midFrac: 0.54, expTop: 0.72, expBot: 0.85 },
+      { z: noseZ + 0.15, yBot: noseY - 0.06, yTop: noseY + 0.09, wMid: 0.128, wTop: 0.092, wBot: 0.098, midFrac: 0.52, expTop: 0.78, expBot: 0.88 },
+    ], 28, 22), MAT.roofPaint);
+    advNose.castShadow = true;
+    bodyGrp.add(advNose);
+
+    // Doble proyector asimétrico Adventure con aros DRL
+    addMotoProjector(bodyGrp, new THREE.Vector3(-0.075, noseY + 0.015, noseZ + 0.135), 0.046, MAT.headlight, -0.14, 0.02);
+    addMotoProjector(bodyGrp, new THREE.Vector3( 0.072, noseY + 0.018, noseZ + 0.135), 0.038, MAT.headlight,  0.14, 0.02);
+
+    // Aletas laterales esculpidas integrando depósito y frontal + embellecedor aluminio cepillado tipo GS
+    for (const sx of [-1, 1]){
+      const wing = new THREE.Mesh(motoSideCowl([
+        { z: tankZ - 0.14, yBot: engY + 0.08, yTop: tankY + 0.06, xBot: 0.168, xMid: 0.228, xTop: 0.205 },
+        { z: tankZ + 0.14, yBot: engY + 0.10, yTop: tankY + 0.09, xBot: 0.188, xMid: 0.252, xTop: 0.215 },
+        { z: noseZ + 0.02, yBot: noseY - 0.10, yTop: noseY + 0.06, xBot: 0.155, xMid: 0.195, xTop: 0.168 },
+      ], sx, 0.016, 18, 12), MAT.paint);
+      wing.castShadow = true;
+      bodyGrp.add(wing);
+      const aluTrim = new THREE.Mesh(motoSideCowl([
+        { z: tankZ - 0.06, yBot: tankY - 0.06, yTop: tankY + 0.02, xBot: 0.224, xMid: 0.244, xTop: 0.224 },
+        { z: tankZ + 0.16, yBot: tankY - 0.04, yTop: tankY + 0.04, xBot: 0.236, xMid: 0.262, xTop: 0.232 },
+      ], sx, 0.010, 10, 8), MAT.rallyAlu);
+      bodyGrp.add(aluTrim);
+    }
+    const tft = new THREE.Mesh(motoBevelBox(0.165, 0.095, 0.022, 0.014, 0.005, 2), MAT.screenCluster);
+    tft.position.set(0, noseY + 0.14, noseZ - 0.04);
+    tft.rotation.x = -0.50;
+    bodyGrp.add(tft);
+
+  } else {
+    // CRUISER CUSTOM V-TWIN: Gran faro bala cromado (LatheGeometry real) + 2 faros auxiliares bala + emblemas cromados en depósito
+    const bulletProf = [
+      new THREE.Vector2(0.004, -0.145),
+      new THREE.Vector2(0.055, -0.130),
+      new THREE.Vector2(0.092, -0.080),
+      new THREE.Vector2(0.112, -0.015),
+      new THREE.Vector2(0.114,  0.030),
+      new THREE.Vector2(0.102,  0.045),
+    ];
+    const bucket = new THREE.Mesh(new THREE.LatheGeometry(bulletProf, 32).rotateX(Math.PI / 2), MAT.chrome);
+    bucket.position.set(0, noseY - 0.03, noseZ + 0.02);
+    bucket.castShadow = true;
+    bodyGrp.add(bucket);
+    addMotoProjector(bodyGrp, new THREE.Vector3(0, noseY - 0.03, noseZ + 0.055), 0.092, MAT.headlight, 0, 0);
+
+    // Barra curva cromada portafaros + dos focos bala auxiliares + emblema lateral cromado sobre depósito lágrima
+    const lbPts = [
+      new THREE.Vector3(-0.185, noseY - 0.09, noseZ + 0.00),
+      new THREE.Vector3(-0.110, noseY - 0.13, noseZ - 0.02),
+      new THREE.Vector3( 0.000, noseY - 0.14, noseZ - 0.03),
+      new THREE.Vector3( 0.110, noseY - 0.13, noseZ - 0.02),
+      new THREE.Vector3( 0.185, noseY - 0.09, noseZ + 0.00),
+    ];
+    bodyGrp.add(new THREE.Mesh(motoSweep(lbPts, 0.010, 20, 10), MAT.chrome));
+    for (const sx of [-1, 1]){
+      const sProf = bulletProf.map(p => new THREE.Vector2(p.x * 0.48, p.y * 0.56));
+      const pLamp = new THREE.Mesh(new THREE.LatheGeometry(sProf, 22).rotateX(Math.PI / 2), MAT.chrome);
+      pLamp.position.set(sx * 0.185, noseY - 0.05, noseZ + 0.02);
+      bodyGrp.add(pLamp);
+      addMotoProjector(bodyGrp, new THREE.Vector3(sx * 0.185, noseY - 0.05, noseZ + 0.042), 0.044, MAT.headlight, 0, 0);
+      // Emblema cromado estilizado en los flancos del depósito lágrima
+      bodyGrp.add(new THREE.Mesh(motoSweep([
+        new THREE.Vector3(sx * 0.175, tankY + 0.015, tankZ - 0.06),
+        new THREE.Vector3(sx * 0.214, tankY + 0.038, tankZ + 0.06),
+        new THREE.Vector3(sx * 0.205, tankY + 0.048, tankZ + 0.17),
+      ], t => 0.011 * Math.sin(t * Math.PI * 0.85 + 0.2), 14, 8), MAT.chrome));
+    }
+  }
+
+  // CÚPULAS DE DOBLE CURVATURA TRANSPARENTES Y TORRE DE NAVEGACIÓN DAKAR (marcadas noGTAO)
+  if (windscreenOpt === 'rally-tower'){
+    // Cúpula Dakar alta curvada envolviendo el carenado frontal
+    const twGeo = motoCurvedSheet([
+      { z: noseZ + 0.12, y: noseY + 0.08, halfW: 0.148, archY: 0.010, archZ: 0.082 },
+      { z: noseZ + 0.08, y: noseY + 0.24, halfW: 0.142, archY: 0.010, archZ: 0.076 },
+      { z: noseZ + 0.02, y: noseY + 0.39, halfW: 0.125, archY: 0.008, archZ: 0.062 },
+      { z: noseZ - 0.03, y: noseY + 0.48, halfW: 0.092, archY: 0.006, archZ: 0.042 },
+    ], 0.008, 18, 18);
+    const tw = new THREE.Mesh(twGeo, MAT.glass);
+    tw.userData.noGTAO = true;
+    bodyGrp.add(tw);
+    // Estructura tubular interna de torre Dakar + roadbook enrollado con rodillos + doble tripmaster GPS
+    for (const sx of [-1, 1]){
+      addTubeBetween(bodyGrp, `TowerStay_${sx}`,
+        new THREE.Vector3(sx * 0.055, headY - 0.02, headZ + 0.02),
+        new THREE.Vector3(sx * 0.072, noseY + 0.34, noseZ - 0.04), 0.008, MAT.rallyAlu);
+    }
+    const rb = new THREE.Mesh(motoBevelBox(0.165, 0.115, 0.068, 0.018, 0.008, 3), MAT.rallyAlu);
+    rb.position.set(0, noseY + 0.22, noseZ - 0.055);
+    rb.rotation.x = -0.45;
+    bodyGrp.add(rb);
+    // Rodillos laterales del roadbook
+    for (const dy of [-0.035, 0.035]){
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.20, 12), MAT.rubber);
+      knob.rotation.z = Math.PI / 2;
+      knob.position.set(0, noseY + 0.22 + dy, noseZ - 0.055);
+      bodyGrp.add(knob);
+    }
+    const scroll = new THREE.Mesh(new THREE.PlaneGeometry(0.128, 0.084), MAT.plate);
+    scroll.position.set(0, noseY + 0.232, noseZ - 0.092);
+    scroll.rotation.x = -0.45 + Math.PI;
+    bodyGrp.add(scroll);
+    const gps = new THREE.Mesh(motoBevelBox(0.145, 0.060, 0.024, 0.010, 0.004, 2), MAT.screenCluster);
+    gps.position.set(0, noseY + 0.34, noseZ - 0.042);
+    gps.rotation.x = -0.35;
+    bodyGrp.add(gps);
+  } else if (windscreenOpt === 'touring'){
+    // Cúpula alta Touring doblemente curvada con reborde aerodinámico
+    const tourGeo = motoCurvedSheet([
+      { z: noseZ + 0.10, y: noseY + 0.08, halfW: 0.175, archY: 0.012, archZ: 0.088 },
+      { z: noseZ + 0.03, y: noseY + 0.24, halfW: 0.182, archY: 0.012, archZ: 0.082 },
+      { z: noseZ - 0.06, y: noseY + 0.39, halfW: 0.162, archY: 0.010, archZ: 0.065 },
+      { z: noseZ - 0.12, y: noseY + 0.47, halfW: 0.118, archY: 0.006, archZ: 0.042 },
+    ], 0.008, 18, 18);
+    const tourGlass = new THREE.Mesh(tourGeo, MAT.glass);
+    tourGlass.userData.noGTAO = true;
+    bodyGrp.add(tourGlass);
+  } else if (windscreenOpt === 'sport'){
+    // Cúpula deportiva "double-bubble" aerodinámica
+    const spGeo = motoCurvedSheet([
+      { z: noseZ + 0.16, y: noseY + 0.05, halfW: 0.145, archY: 0.014, archZ: 0.068, dip: 0.018 },
+      { z: noseZ + 0.04, y: noseY + 0.15, halfW: 0.168, archY: 0.018, archZ: 0.078, dip: 0.044 },
+      { z: noseZ - 0.10, y: noseY + 0.23, halfW: 0.155, archY: 0.016, archZ: 0.068, dip: 0.040 },
+      { z: noseZ - 0.20, y: noseY + 0.26, halfW: 0.112, archY: 0.010, archZ: 0.044, dip: 0.018 },
+    ], 0.007, 18, 18);
+    const spGlass = new THREE.Mesh(spGeo, MAT.glass);
+    spGlass.userData.noGTAO = true;
+    bodyGrp.add(spGlass);
+  }
+
+  // Alerones MotoGP en carbono con perfil alar curvado y winglets integrados
+  if (aeroOpt === 'motogp'){
+    for (const sx of [-1, 1]){
+      const wPts = [
+        new THREE.Vector3(sx * 0.185, noseY - 0.04, noseZ + 0.11),
+        new THREE.Vector3(sx * 0.275, noseY - 0.06, noseZ + 0.08),
+        new THREE.Vector3(sx * 0.315, noseY - 0.03, noseZ + 0.05),
+        new THREE.Vector3(sx * 0.310, noseY + 0.025, noseZ + 0.03),
+      ];
+      const wMesh = new THREE.Mesh(motoSweep(wPts, t => ({
+        rx: 0.046 * (1 - 0.28 * t),
+        ry: 0.0085
+      }), 18, 10), MAT.rallyCarbonGloss);
+      wMesh.castShadow = true;
+      bodyGrp.add(wMesh);
+    }
+  }
+
+  // ── 6. ESCAPES CONTINUOS POR SPLINE (COLECTORES CURVOS + SILENCIADORES OVALADOS/CROMADOS) ──
+  const exhGrp = new THREE.Group();
+  exhGrp.name = 'MotoExhaust';
+  const pColMid = new THREE.Vector3(-0.165, engY - 0.125, pivotZ - 0.02);
+
+  if (type === 'sport' || type === 'naked'){
+    // 4 colectores curvos saliendo de la culata tetracilíndrica y convergiendo bajo el motor
+    for (let c = 0; c < 4; c++){
+      const cx = -0.095 + (c / 3) * 0.19;
+      const hdrPts = [
+        new THREE.Vector3(cx, engY + 0.15, engZ + 0.16),
+        new THREE.Vector3(cx * 1.05, engY + 0.03, engZ + 0.24),
+        new THREE.Vector3(cx * 0.70 - 0.05, engY - 0.145, engZ + 0.14),
+        pColMid.clone(),
+      ];
+      exhGrp.add(new THREE.Mesh(motoSweep(hdrPts, 0.0155, 22, 10), MAT.chrome));
+    }
+  } else if (type !== 'cruiser'){
+    // Colector curvo continuo con protector térmico de carbono en Rally / Trail
+    const hdrPts = [
+      new THREE.Vector3(-0.04, engY + 0.15, engZ + 0.18),
+      new THREE.Vector3(-0.13, engY + 0.04, engZ + 0.24),
+      new THREE.Vector3(-0.16, engY - 0.13, engZ + 0.12),
+      pColMid.clone(),
+    ];
+    exhGrp.add(new THREE.Mesh(motoSweep(hdrPts, 0.021, 24, 12), MAT.chrome));
+  }
+
+  if (exhaustOpt === 'dual-chrome'){
+    // Dobles escapes largos cromados curvos estilo Cruiser / Shotgun con corte diagonal
+    for (const [idx, dy, dz] of [[0, -0.02, 0.14], [1, 0.085, -0.06]]){
+      const yP = Math.max(0.21, engY - 0.09) + dy;
+      const pipePts = [
+        new THREE.Vector3(-0.05, engY + 0.16, engZ + dz),
+        new THREE.Vector3(-0.17, engY + 0.04, engZ + dz + 0.08),
+        new THREE.Vector3(-0.20, yP, engZ + dz - 0.08),
+        new THREE.Vector3(-0.215, yP + 0.01, pivotZ - 0.14),
+        new THREE.Vector3(-0.220, yP + 0.025, zR - 0.24 + idx * 0.08),
+      ];
+      const pipe = new THREE.Mesh(motoSweep(pipePts, t => 0.021 + 0.011 * Math.max(0, (t - 0.42) / 0.58), 32, 14), MAT.chrome);
+      pipe.castShadow = true;
+      exhGrp.add(pipe);
+      const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.036, 16), MAT.intakeLiner);
+      tip.rotation.x = Math.PI / 2;
+      tip.position.set(-0.220, yP + 0.025, zR - 0.245 + idx * 0.08);
+      exhGrp.add(tip);
+    }
+  } else if (exhaustOpt === 'high-rally'){
+    // Escape elevado Dakar continuo con silencioso ovalado de titanio y remate en carbono
+    const midPts = [
+      pColMid.clone(),
+      new THREE.Vector3(-0.19, pivotY - 0.02, pivotZ - 0.16),
+      new THREE.Vector3(-0.185, tailY - 0.18, zR + 0.26),
+    ];
+    exhGrp.add(new THREE.Mesh(motoSweep(midPts, 0.022, 20, 10), MAT.steel));
+    const canPts = [
+      new THREE.Vector3(-0.185, tailY - 0.18, zR + 0.26),
+      new THREE.Vector3(-0.182, tailY - 0.11, zR + 0.06),
+      new THREE.Vector3(-0.178, tailY - 0.05, tailZ - 0.02),
+    ];
+    const can = new THREE.Mesh(motoSweep(canPts, t => ({
+      rx: 0.034 + 0.012 * Math.sin(t * Math.PI * 0.7),
+      ry: 0.052 + 0.014 * Math.sin(t * Math.PI * 0.7)
+    }), 18, 16), MAT.titaniumTip);
+    can.castShadow = true;
+    exhGrp.add(can);
+    const capEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.044, 0.058, 16), MAT.rallyCarbonGloss);
+    capEnd.rotation.x = Math.PI / 2 - 0.24;
+    capEnd.position.set(-0.178, tailY - 0.046, tailZ - 0.04);
+    exhGrp.add(capEnd);
+  } else if (exhaustOpt === 'undertail'){
+    // Doble salida deportiva esculpida bajo el colín
+    exhGrp.add(new THREE.Mesh(motoSweep([
+      pColMid.clone(),
+      new THREE.Vector3(-0.12, pivotY + 0.08, pivotZ - 0.16),
+      new THREE.Vector3(0, tailY - 0.11, zR + 0.26),
+    ], 0.022, 20, 10), MAT.steel));
+    for (const sx of [-1, 1]){
+      const ut = new THREE.Mesh(motoSweep([
+        new THREE.Vector3(sx * 0.062, tailY - 0.10, zR + 0.22),
+        new THREE.Vector3(sx * 0.066, tailY - 0.07, zR + 0.02),
+        new THREE.Vector3(sx * 0.066, tailY - 0.04, tailZ - 0.08),
+      ], { rx: 0.030, ry: 0.038 }, 16, 14), MAT.titaniumTip);
+      ut.castShadow = true;
+      exhGrp.add(ut);
+    }
+  } else {
+    // Silenciador lateral Racing cónico ovalado de titanio con remate de carbono
+    const sPts = [
+      pColMid.clone(),
+      new THREE.Vector3(-0.205, rR - 0.02, pivotZ - 0.12),
+      new THREE.Vector3(-0.215, rR + 0.05, zR + 0.26),
+    ];
+    exhGrp.add(new THREE.Mesh(motoSweep(sPts, 0.023, 18, 10), MAT.steel));
+    const canPts = [
+      new THREE.Vector3(-0.215, rR + 0.05, zR + 0.26),
+      new THREE.Vector3(-0.222, rR + 0.15, zR + 0.06),
+      new THREE.Vector3(-0.226, rR + 0.25, zR - 0.14),
+    ];
+    const can = new THREE.Mesh(motoSweep(canPts, t => ({
+      rx: 0.032 + 0.018 * t,
+      ry: 0.044 + 0.022 * t
+    }), 18, 16), MAT.titaniumTip);
+    can.castShadow = true;
+    exhGrp.add(can);
+    const capEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.052, 0.062, 18), MAT.rallyCarbonGloss);
+    capEnd.rotation.x = Math.PI / 2 - 0.44;
+    capEnd.position.set(-0.226, rR + 0.262, zR - 0.165);
+    exhGrp.add(capEnd);
+  }
+  bodyGrp.add(exhGrp);
+
+  // ── 7. DEFENSAS TUBULARES CURVAS CONTINUAS Y FOCOS AUXILIARES LED ──
+  if (guardsOpt === 'crashbars' || guardsOpt === 'crashbars-fogs'){
+    const barM = type === 'cruiser' ? MAT.chrome : MAT.rallyDarkMetal;
+    for (const sx of [-1, 1]){
+      const xBar = sx * 0.305;
+      const gPts = [
+        new THREE.Vector3(sx * 0.14, engY + 0.24, engZ + 0.22),
+        new THREE.Vector3(xBar,      engY + 0.20, engZ + 0.18),
+        new THREE.Vector3(xBar + sx * 0.015, engY + 0.06, engZ + 0.15),
+        new THREE.Vector3(xBar,      engY - 0.08, engZ + 0.10),
+        new THREE.Vector3(sx * 0.13, engY - 0.11, engZ + 0.04),
+      ];
+      const bar = new THREE.Mesh(motoSweep(gPts, 0.014, 24, 10), barM);
+      bar.castShadow = true;
+      bodyGrp.add(bar);
+      if (guardsOpt === 'crashbars-fogs'){
+        addMotoProjector(bodyGrp, new THREE.Vector3(xBar + sx * 0.022, engY + 0.18, engZ + 0.21), 0.034, MAT.rallyLamp, sx * 0.08, 0.04);
+      }
+    }
+  }
+
+  // ── 8. MALETAS EXPEDITION DE ALUMINIO BISELADAS CON CANTONERAS REDONDEADAS ──
+  if (luggageOpt && luggageOpt !== 'none'){
+    const hasSides = (luggageOpt === 'panniers' || luggageOpt === 'full-raid');
+    const hasTop   = (luggageOpt === 'topcase'  || luggageOpt === 'full-raid');
+    if (hasSides){
+      for (const sx of [-1, 1]){
+        const px = sx * (wR * 0.5 + 0.22);
+        const py = rR + 0.34;
+        const pz = zR + 0.04;
+        const boxW = luggageOpt === 'full-raid' ? 0.18 : 0.23;
+        const boxH = luggageOpt === 'full-raid' ? 0.30 : 0.36;
+        const boxL = luggageOpt === 'full-raid' ? 0.40 : 0.46;
+        const pan = new THREE.Mesh(motoBevelBox(boxW, boxH, boxL, 0.036, 0.016, 4), MAT.rallyAlu);
+        pan.position.set(px, py, pz);
+        pan.castShadow = pan.receiveShadow = true;
+        bodyGrp.add(pan);
+        const lid = new THREE.Mesh(motoBevelBox(boxW + 0.012, 0.052, boxL + 0.012, 0.036, 0.014, 3), MAT.rallyDarkMetal);
+        lid.position.set(px, py + boxH * 0.44, pz);
+        bodyGrp.add(lid);
+        // Soporte tubular curvo desde el subchasis
+        bodyGrp.add(new THREE.Mesh(motoSweep([
+          new THREE.Vector3(sx * 0.10, tailY - 0.06, pz + 0.10),
+          new THREE.Vector3(px - sx * boxW * 0.42, py + 0.08, pz + 0.10),
+          new THREE.Vector3(px - sx * boxW * 0.42, py + 0.08, pz - 0.10),
+          new THREE.Vector3(sx * 0.10, tailY - 0.06, pz - 0.10),
+        ], 0.009, 18, 8), MAT.steel));
+      }
+    }
+    if (hasTop){
+      const tcH = luggageOpt === 'full-raid' ? 0.22 : 0.30;
+      const tcW = luggageOpt === 'full-raid' ? 0.32 : 0.42;
+      const tcL = luggageOpt === 'full-raid' ? 0.30 : 0.38;
+      const tcY = tailY + tcH * 0.5 + 0.055;
+      const tcZ = zR - 0.14;
+      const rack = new THREE.Mesh(motoBevelBox(0.28, 0.020, 0.30, 0.030, 0.006, 2), MAT.steel);
+      rack.position.set(0, tailY + 0.032, tcZ + 0.04);
+      bodyGrp.add(rack);
+      const tc = new THREE.Mesh(motoBevelBox(tcW, tcH, tcL, 0.044, 0.018, 4), MAT.rallyAlu);
+      tc.position.set(0, tcY, tcZ);
+      tc.castShadow = tc.receiveShadow = true;
+      bodyGrp.add(tc);
+      const tcLid = new THREE.Mesh(motoBevelBox(tcW + 0.014, 0.052, tcL + 0.014, 0.044, 0.014, 3), MAT.rallyDarkMetal);
+      tcLid.position.set(0, tcY + tcH * 0.42, tcZ);
+      bodyGrp.add(tcLid);
+    }
+  }
+
+  // ── 9. NEÓN BAJO EL MOTOR (si el usuario activa Underglow en Tuning) ──
+  if (CONFIG.tuning && CONFIG.tuning.underglow === 'solid'){
+    const bar = new THREE.Mesh(motoSweep([
+      new THREE.Vector3(0, Math.max(0.10, engY - 0.17), engZ - 0.26),
+      new THREE.Vector3(0, Math.max(0.10, engY - 0.17), engZ + 0.26),
+    ], 0.014, 8, 8), MAT.underglow);
+    bar.userData.noGTAO = true;
+    bodyGrp.add(bar);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.15, P.length * 1.15), MAT.underglowFloor);
+    halo.rotation.x = -Math.PI / 2;
+    halo.position.set(0, 0.015, 0);
+    halo.userData.noGTAO = true;
+    bodyGrp.add(halo);
+  }
+
+  root.add(bodyGrp);
+  return { group: root, wheelGroup: wheelGrp, wheels: spinList };
 }
 
 function buildCar(){
@@ -10602,6 +12701,18 @@ function buildCar(){
 
   clearContactShadows();
   addContactShadow(P);
+
+  if (P.isMoto){
+    const moto = buildMotorcycle(P);
+    car.add(moto.group);
+    wheelGroup = moto.wheelGroup;
+    wheels = moto.wheels;
+    controls.target.set(0, P.roofY * 0.46, 0);
+    updateZoneHighlight();
+    setStatus('🏍️ ' + PRESETS[CONFIG.model].label);
+    return;
+  }
+
   const parts = [buildBody(P), buildCabin(P), buildFrontDetails(P), buildRearDetails(P), buildSideDetails(P), buildAccessories(P), buildInterior(P)];
   applyShapeField(parts, P);
   for (const part of parts){
@@ -10622,6 +12733,10 @@ function buildCar(){
 function rebuildWheels(){
   if (!wheelGroup || showroomMode) return;
   const P = derive(PRESETS[CONFIG.model]);
+  if (P.isMoto){
+    buildCar();
+    return;
+  }
   disposeGroup(wheelGroup);
   car.remove(wheelGroup);
   const wg = buildWheels(P);
@@ -10662,17 +12777,22 @@ function buildShowroomCar(presetKey, posX){
   carGrp.name = 'ShowroomCar_' + presetKey;
   carGrp.userData.presetKey = presetKey;
 
-  const parts = [buildBody(P), buildCabin(P), buildFrontDetails(P), buildRearDetails(P), buildSideDetails(P), buildAccessories(P)];
-  const interior = buildInterior(P);
-  applyShapeField([...parts, interior], P);
-  for (const part of parts){
-    part.rotation.x = CONFIG.stance.rake || 0;
-    carGrp.add(part);
-  }
-  carGrp.add(interior);
+  if (P.isMoto){
+    const moto = buildMotorcycle(P);
+    carGrp.add(moto.group);
+  } else {
+    const parts = [buildBody(P), buildCabin(P), buildFrontDetails(P), buildRearDetails(P), buildSideDetails(P), buildAccessories(P)];
+    const interior = buildInterior(P);
+    applyShapeField([...parts, interior], P);
+    for (const part of parts){
+      part.rotation.x = CONFIG.stance.rake || 0;
+      carGrp.add(part);
+    }
+    carGrp.add(interior);
 
-  const wg = buildWheels(P);
-  carGrp.add(wg.group);
+    const wg = buildWheels(P);
+    carGrp.add(wg.group);
+  }
 
   carGrp.traverse(o => {
     if ((o.isMesh || o.isSprite) && o.material){
@@ -10692,18 +12812,32 @@ function buildShowroomCar(presetKey, posX){
   return carGrp;
 }
 
-const SHOWROOM_KEYS = ['fastback', 'crossover', 'retro', 'gt4', 'mpv', 'tucson', 'rally_wrc', 'offroad_4x4', 'buggy_baja', 'monster_truck', 'heavy_truck'];
-const SHOWROOM_SPACING = 3.55;
+const SHOWROOM_KEYS = [
+  'fastback', 'crossover', 'retro', 'gt4', 'mpv', 'tucson', 'rally_wrc', 'offroad_4x4', 'buggy_baja', 'monster_truck', 'heavy_truck',
+  'moto_rally', 'moto_adv', 'moto_sport', 'moto_naked', 'moto_cruiser',
+];
+let showroomHalfSpan = 24;
 
 function buildShowroom(){
   disposeGroup(showroomGroup);
   clearContactShadows();
   const keys = SHOWROOM_KEYS;
-  const spacing = SHOWROOM_SPACING;
-  const startX = -((keys.length - 1) * spacing) / 2;
-
+  // Espaciado dinámico según el ancho real de cada vehículo (coches, camiones y motos)
+  const widths = keys.map(k => {
+    const p = FIVE_CARS[k];
+    const base = p && PRESETS[p.model];
+    if (!base) return 3.3;
+    if (base.isMoto) return 1.85;
+    if (base.isTruck || base.isMonster) return 3.85;
+    return 3.35;
+  });
+  const totalW = widths.reduce((a, b) => a + b, 0);
+  showroomHalfSpan = totalW * 0.5 + 1.2;
+  let cursor = -totalW * 0.5;
   keys.forEach((key, idx) => {
-    const c = buildShowroomCar(key, startX + idx * spacing);
+    const posX = cursor + widths[idx] * 0.5;
+    cursor += widths[idx];
+    const c = buildShowroomCar(key, posX);
     if (c) showroomGroup.add(c);
   });
 }
@@ -10712,29 +12846,28 @@ function toggleShowroom(){
   showroomMode = !showroomMode;
   const btn = $('btnShowroom');
   if (showroomMode){
-    btn.textContent = '🚗 Modo Editor (1 Coche)';
+    btn.textContent = '🚗 Modo Editor (1 Vehículo)';
     btn.classList.remove('highlight-btn');
     car.visible = false;
     if (zoneHighlight) zoneHighlight.visible = false;
     buildShowroom();
-    // Distancia para que quepa la fila entera con el ancho de pantalla que haya
-    const half = (SHOWROOM_KEYS.length - 1) * SHOWROOM_SPACING / 2 + 1.8;
     const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
-    const dist = Math.max(15, half / Math.tan(hfov / 2) * 1.04);
-    controls.target.set(0, 0.9, 0);
-    camera.position.set(0, 0.9 + dist * 0.25, dist);
-    setStatus('🏢 Showroom: Los 11 vehículos generados juntos');
+    const dist = Math.max(16, showroomHalfSpan / Math.tan(hfov / 2) * 1.04);
+    controls.target.set(0, 0.85, 0);
+    camera.position.set(0, 0.85 + dist * 0.24, dist);
+    setStatus('🏢 Showroom: Los 16 vehículos (11 coches + 5 motos) juntos');
   } else {
-    btn.textContent = '🏢 Modo Showroom (Ver los 11 juntos)';
+    btn.textContent = '🏢 Modo Showroom (Ver los 16 juntos)';
     btn.classList.add('highlight-btn');
     disposeGroup(showroomGroup);
     car.visible = true;
     if (zoneHighlight) zoneHighlight.visible = true;
-    controls.target.set(0, 0.75, 0);
-    camera.position.set(6.2, 3.2, 7.5);
+    const isM = !!(PRESETS[CONFIG.model] && PRESETS[CONFIG.model].isMoto);
+    controls.target.set(0, isM ? 0.65 : 0.75, 0);
+    camera.position.set(isM ? 3.2 : 6.2, isM ? 1.8 : 3.2, isM ? 3.8 : 7.5);
     applyViewFit();
     buildCar();
-    setStatus('✓ ' + PRESETS[CONFIG.model].label);
+    setStatus((isM ? '🏍️ ' : '✓ ') + PRESETS[CONFIG.model].label);
   }
 }
 
@@ -10769,13 +12902,24 @@ function applyViewFit(){
 function applyPresetCar(presetKey){
   const p = FIVE_CARS[presetKey];
   if (!p) return;
+  if (showroomMode) toggleShowroom();
 
   Object.assign(CONFIG, presetConfig(presetKey), { selectedZone: CONFIG.selectedZone });
   applyPresetGlass(p.model, presetKey);
   updateMaterials();
   syncUI();
   markDirty();
-  setStatus('✓ Cargado: ' + p.name);
+  const base = PRESETS[p.model];
+  if (base && base.isMoto){
+    controls.target.set(0, 0.65, 0);
+    camera.position.set(3.2, 1.75, 3.6);
+    applyViewFit();
+  } else {
+    controls.target.set(0, 0.75, 0);
+    camera.position.set(6.2, 3.2, 7.5);
+    applyViewFit();
+  }
+  setStatus((base && base.isMoto ? '🏍️ Cargada: ' : '✓ Cargado: ') + p.name);
 }
 
 function applyPresetGlass(model, presetKey){
@@ -11567,6 +13711,42 @@ function bindUI(){
   lockable($('tuningStripeColor'), 'tuningStripeColor', () => CONFIG.tuning.stripeColor, v => { CONFIG.tuning.stripeColor = v; });
   addSlider('tuningCamber', 'vTCamber', () => CONFIG.tuning.camber || 0, v => { CONFIG.tuning.camber = v; updateTuningBadge(); }, v => '-' + v.toFixed(1) + '°', () => rebuildWheels());
 
+  // Controles de la sección Motos Rally y Carretera
+  const loadMotoPreset = key => {
+    applyPresetCar(key);
+    $('carPresetSelect').value = key;
+    controls.target.set(0, 0.65, 0);
+    camera.position.set(3.2, 1.8, 3.8);
+    applyViewFit();
+  };
+  $('btnMotoRally').addEventListener('click', () => loadMotoPreset('moto_rally'));
+  $('btnMotoAdv').addEventListener('click', () => loadMotoPreset('moto_adv'));
+  $('btnMotoSport').addEventListener('click', () => loadMotoPreset('moto_sport'));
+  $('btnMotoNaked').addEventListener('click', () => loadMotoPreset('moto_naked'));
+  $('btnMotoCruiser').addEventListener('click', () => loadMotoPreset('moto_cruiser'));
+
+  for (const [id, optKey, prop] of [
+    ['motoWindscreen', 'motoWindscreen', 'windscreen'],
+    ['motoExhaust',    'motoExhaust',    'exhaust'],
+    ['motoLuggage',    'motoLuggage',    'luggage'],
+    ['motoGuards',     'motoGuards',     'guards'],
+    ['motoAero',       'motoAero',       'aero'],
+  ]){
+    addSelect(id, OPTIONS[optKey], () => CONFIG.moto[prop], v => {
+      CONFIG.moto[prop] = v;
+      if (!PRESETS[CONFIG.model].isMoto){
+        CONFIG.model = 'moto_rally';
+        applyPresetGlass(CONFIG.model);
+        syncUI();
+      }
+      updateMaterials();
+    });
+  }
+  $('motoForkColor').addEventListener('input', e => { CONFIG.moto.forkColor = e.target.value; updateMaterials(); });
+  $('motoFrameColor').addEventListener('input', e => { CONFIG.moto.frameColor = e.target.value; updateMaterials(); });
+  lockable($('motoForkColor'), 'motoForkColor', () => CONFIG.moto.forkColor, v => { CONFIG.moto.forkColor = v; });
+  lockable($('motoFrameColor'), 'motoFrameColor', () => CONFIG.moto.frameColor, v => { CONFIG.moto.frameColor = v; });
+
   // Botones de acción
   $('btnRandom').addEventListener('click', randomize);
   $('btnWild').addEventListener('click', randomizeWild);
@@ -11629,6 +13809,10 @@ function syncUI(){
     $('tuningUnderglowColor').value = CONFIG.tuning.underglowColor || '#00f0ff';
     $('tuningStripeColor').value = CONFIG.tuning.stripeColor || '#ffffff';
   }
+  if (CONFIG.moto){
+    $('motoForkColor').value = CONFIG.moto.forkColor || '#d97706';
+    $('motoFrameColor').value = CONFIG.moto.frameColor || '#dc2626';
+  }
   for (const s of SLIDERS) s.sync();
   for (const s of SELECTS) s.sync();
   const badge = $('rallyBadge');
@@ -11647,6 +13831,11 @@ function syncUI(){
     if ((T.camber || 0) > 0.2) tc++;
     tBadge.textContent = tc ? `${tc} piezas` : 'De serie';
   }
+  const mBadge = $('motoBadge');
+  if (mBadge){
+    const pr = PRESETS[CONFIG.model];
+    mBadge.textContent = (pr && pr.isMoto) ? pr.motoType.toUpperCase() : '5 modelos';
+  }
   renderZoneSliders();
 }
 
@@ -11661,6 +13850,7 @@ const REALISM = {
 
 function isPlausibleCar(){
   const P = derive(PRESETS[CONFIG.model]);
+  if (P.isMoto) return true;
   const cabinSpan = P.cabinFrontZ - P.cabinRearZ;
   const minCabin = (P.isMonster || P.isTruck) ? 1.22 : REALISM.cabinSpan[0];
   const tyreClear = (P.isBuggy || P.isMonster) ? -0.15 : REALISM.tyreClear;
@@ -11936,6 +14126,20 @@ function randomize(){
 
   CONFIG.tuning = JSON.parse(JSON.stringify(DEFAULTS.tuning));
   if (isMonster && chance(0.75)) CONFIG.tuning.supercharger = 'blower';
+  if (PRESETS[CONFIG.model] && PRESETS[CONFIG.model].isMoto){
+    const mt = PRESETS[CONFIG.model].motoType;
+    const isOff = (mt === 'rally' || mt === 'adventure');
+    Object.assign(CONFIG.tire, { treadStyle: isOff ? 'all-terrain' : (mt === 'sport' ? 'racing' : 'sport'), bumpScale: isOff ? 0.25 : 0.10, size: 1.03 });
+    CONFIG.moto = {
+      windscreen: 'auto',
+      exhaust: 'auto',
+      luggage: isOff ? pick(OPTIONS.motoLuggage, ['auto', 'panniers', 'full-raid', 'none']) : 'none',
+      guards: isOff ? pick(OPTIONS.motoGuards, ['crashbars-fogs', 'crashbars']) : (mt === 'cruiser' && chance(0.5) ? 'crashbars' : 'none'),
+      aero: 'auto',
+      forkColor: mt === 'cruiser' ? '#e5e7eb' : pick([['#d97706'], ['#ca8a04'], ['#1f2937'], ['#dc2626'], ['#2563eb']]),
+      frameColor: '#' + new THREE.Color().setHSL(Math.random(), 0.75, 0.42).getHexString(),
+    };
+  }
   CONFIG.accessories = acc;
   lockRestore(kept);
 
@@ -11980,6 +14184,7 @@ function outlineClean(P){
 
 function isBuildableWild(){
   const P = derive(PRESETS[CONFIG.model]);
+  if (P.isMoto) return true;
   if (![P.roofY, P.zF, P.zR, P.cabinFrontZ, P.cabinRearZ, P.noseTopY, P.tailTopY, P.frontBeltY, P.rearBeltY].every(Number.isFinite)) return false;
   const span = P.cabinFrontZ - P.cabinRearZ;
   const arches = wheelArches(P);
@@ -12003,11 +14208,14 @@ function randomizeWild(){
   const monster = chance(0.32);
   let ok = false;
   for (let attempt = 0; attempt < 400 && !ok; attempt++){
-    CONFIG.model = monster ? pickV(['monster', 'monster', 'truck', 'offroad', 'buggy', 'suv']) : pickV(Object.keys(PRESETS));
+    CONFIG.model = monster ? pickV(['monster', 'monster', 'truck', 'offroad', 'buggy', 'suv', 'moto_rally', 'moto_adv']) : pickV(Object.keys(PRESETS));
     lockRestore(kept, ['model']);
-    CONFIG.stance = monster
-      ? { width: rnd(1.06, 1.24), rideHeight: rnd(0.06, 0.16), rake: rnd(-0.02, 0.01) }
-      : { width: rnd(1.02, 1.26), rideHeight: rnd(-0.09, 0.0), rake: rnd(-0.01, 0.04) };
+    const isMotoModel = !!(PRESETS[CONFIG.model] && PRESETS[CONFIG.model].isMoto);
+    CONFIG.stance = isMotoModel
+      ? { width: 1.0, rideHeight: rnd(-0.02, 0.04), rake: 0 }
+      : monster
+        ? { width: rnd(1.06, 1.24), rideHeight: rnd(0.06, 0.16), rake: rnd(-0.02, 0.01) }
+        : { width: rnd(1.02, 1.26), rideHeight: rnd(-0.09, 0.0), rake: rnd(-0.01, 0.04) };
     CONFIG.frontAxleOffset = rnd(-0.25, 0.25);
     CONFIG.rearAxleOffset  = rnd(-0.25, 0.25);
     CONFIG.wheelRadius     = monster ? rnd(1.25, 1.5) : rnd(1.0, 1.3);
