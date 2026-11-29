@@ -11456,18 +11456,23 @@ function motoMat(key){
   return m;
 }
 
-// Pintura con colores por vértice (zonas en negro brillante dentro de la misma pieza pintada)
+// Pinturas con colores por vértice: rejillas, tomas de aire y branquias en negro dentro de la
+// misma pieza pintada. Siguen siempre al color de la pintura principal o secundaria
 function syncMotoPaint(){
-  const m = MOTO_MATS.paintVC;
-  if (!m || !MAT.paint) return m;
-  m.copy(MAT.paint);
-  m.vertexColors = true;
-  m.needsUpdate = true;
-  return m;
+  for (const [key, src] of [['paintVC', MAT.paint], ['paint2VC', MAT.roofPaint]]){
+    const m = MOTO_MATS[key];
+    if (!m || !src) continue;
+    m.copy(src);
+    m.vertexColors = true;
+    m.needsUpdate = true;
+  }
+  return MOTO_MATS.paintVC;
 }
-function motoPaintVC(){
-  if (!MOTO_MATS.paintVC) MOTO_MATS.paintVC = MAT.paint.clone();
-  return syncMotoPaint();
+function motoPaintVC(secondary = false){
+  const key = secondary ? 'paint2VC' : 'paintVC';
+  if (!MOTO_MATS[key]) MOTO_MATS[key] = (secondary ? MAT.roofPaint : MAT.paint).clone();
+  syncMotoPaint();
+  return MOTO_MATS[key];
 }
 
 // ── Utilidades de geometría ──
@@ -11605,9 +11610,14 @@ function sweepFixed(pts, sec, segs = 32, radSegs = 14, square = 2, closed = fals
 
 // Punto de la superficie de un motoLoft: misma fórmula que el anillo de motoLoft.
 // th = 0 arriba, ±π/2 en los costados (signo = lado), π abajo
+const LOFT_SAMPLES = new WeakMap();
 function loftPoint(raw, z, th){
-  const ordered = raw[0].z <= raw[raw.length - 1].z ? raw.slice() : raw.slice().reverse();
-  const st = _sampleStations(ordered, 96);
+  let st = LOFT_SAMPLES.get(raw);
+  if (!st){
+    const ordered = raw[0].z <= raw[raw.length - 1].z ? raw.slice() : raw.slice().reverse();
+    st = _sampleStations(ordered, 96);
+    LOFT_SAMPLES.set(raw, st);
+  }
   let i = 0;
   while (i < st.length - 2 && st[i + 1].z < z) i++;
   const A = st[i], B = st[i + 1];
@@ -11630,6 +11640,68 @@ function loftPoint(raw, z, th){
   }
   if ((s.knee ?? 0) > 0) x *= 1 - s.knee * Math.exp(-Math.pow((cT + 0.15) / 0.42, 2));
   return MV(x, y, z);
+}
+
+// Medio ancho de un motoLoft a la altura y en la sección z (0 si esa altura queda fuera)
+function loftHalfWidthAt(raw, z, y, n = 72){
+  let prev = loftPoint(raw, z, 0);
+  if (y > prev.y) return 0;
+  for (let k = 1; k <= n; k++){
+    const q = loftPoint(raw, z, (Math.PI * k) / n);
+    if (y >= q.y){
+      const f = (prev.y - y) / ((prev.y - q.y) || 1);
+      return prev.x + (q.x - prev.x) * f;
+    }
+    prev = q;
+  }
+  return 0;
+}
+
+// Pieza fina pegada a la superficie de un motoLoft (rejillas, branquias, tomas de aire): se
+// define con un cuadrilátero [a, b, c, d] y se proyecta sobre el casco, separada `off` metros.
+// mode 'side': cuadrilátero en (z, y) sobre el flanco del lado `side`.
+// mode 'front': cuadrilátero en (x, y) sobre la cara delantera (busca la z más adelantada)
+function loftPatch(raw, quad, mode, side = 1, off = 0.0025, nu = 14, nv = 5, zRange = null){
+  const [a, b, c, d] = quad;
+  const pos = [], idx = [];
+  for (let j = 0; j <= nv; j++){
+    for (let i = 0; i <= nu; i++){
+      const u = i / nu, v = j / nv;
+      const p0 = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+      const p1 = [d[0] + (c[0] - d[0]) * u, d[1] + (c[1] - d[1]) * u];
+      const P = [p0[0] + (p1[0] - p0[0]) * v, p0[1] + (p1[1] - p0[1]) * v];
+      if (mode === 'side'){
+        const x = loftHalfWidthAt(raw, P[0], P[1]);
+        pos.push(side * (x + off), P[1], P[0]);
+      } else {
+        // la z más adelantada en la que el casco llega a ese (x, y)
+        let lo = zRange[0], hi = zRange[1];
+        for (let it = 0; it < 16; it++){
+          const m = (lo + hi) / 2;
+          if (loftHalfWidthAt(raw, m, P[1], 48) >= Math.abs(P[0])) lo = m; else hi = m;
+        }
+        pos.push(P[0], P[1], lo + off);
+      }
+    }
+  }
+  for (let j = 0; j < nv; j++){
+    for (let i = 0; i < nu; i++){
+      const k = j * (nu + 1) + i;
+      idx.push(k, k + 1, k + nu + 1, k + 1, k + nu + 2, k + nu + 1);
+    }
+  }
+  // las caras miran hacia fuera del casco (los materiales pintados no son de doble cara)
+  const v = k => MV(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
+  const mid = Math.floor(nv / 2) * (nu + 1) + Math.floor(nu / 2);
+  const e1 = v(mid + 1).sub(v(mid)), e2 = v(mid + nu + 1).sub(v(mid));
+  const nrm = new THREE.Vector3().crossVectors(e1, e2);
+  const outward = mode === 'side' ? nrm.x * side : nrm.z;
+  if (outward < 0) for (let k = 0; k < idx.length; k += 3){ const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
 // Placa perpendicular a un eje (tijas de la horquilla): contorno en (lateral, adelante)
@@ -12639,27 +12711,49 @@ function buildMotorcycle(P){
     fuelCap = MV(0, Y(0.995), F(0.17));
     // carenado integral: morro, flancos y quilla en una sola superficie continua que deja ver
     // la parte trasera del motor, el chasis y el basculante
+    // Flancos casi planos y verticales, morro estrecho arriba y cintura que se recoge hacia la quilla
     fair = mixz([
-      { z: -0.02, yBot: 0.24, yTop: 0.42, wMid: 0.1, wTop: 0.08, wBot: 0.08, midFrac: 0.5, expTop: 0.55, expBot: 0.5, expW: 0.55 },
-      { z: 0.08, yBot: 0.16, yTop: 0.57, wMid: 0.17, wTop: 0.14, wBot: 0.11, midFrac: 0.5, expTop: 0.5, expBot: 0.5, expW: 0.5 },
-      { z: 0.2, yBot: 0.13, yTop: 0.71, wMid: 0.205, wTop: 0.16, wBot: 0.12, midFrac: 0.5, expTop: 0.5, expBot: 0.5, expW: 0.45 },
-      { z: 0.32, yBot: 0.17, yTop: 0.8, wMid: 0.215, wTop: 0.165, wBot: 0.13, midFrac: 0.5, expTop: 0.5, expBot: 0.5, expW: 0.45 },
-      { z: 0.44, yBot: 0.5, yTop: 0.87, wMid: 0.212, wTop: 0.155, wBot: 0.15, midFrac: 0.5, expTop: 0.5, expBot: 0.55, expW: 0.55 },
-      { z: 0.58, yBot: 0.645, yTop: 0.925, wMid: 0.195, wTop: 0.14, wBot: 0.15, midFrac: 0.5, expTop: 0.55, expBot: 0.62, expW: 0.6 },
-      { z: 0.72, yBot: 0.668, yTop: 0.905, wMid: 0.168, wTop: 0.12, wBot: 0.13, midFrac: 0.5, expTop: 0.6, expBot: 0.7, expW: 0.68 },
-      { z: 0.84, yBot: 0.69, yTop: 0.865, wMid: 0.13, wTop: 0.088, wBot: 0.095, midFrac: 0.5, expTop: 0.65, expBot: 0.75, expW: 0.74 },
-      { z: 0.915, yBot: 0.712, yTop: 0.83, wMid: 0.078, wTop: 0.054, wBot: 0.055, midFrac: 0.5, expTop: 0.7, expBot: 0.8, expW: 0.8 },
-      { z: 0.95, yBot: 0.735, yTop: 0.805, wMid: 0.03, wTop: 0.02, wBot: 0.02, midFrac: 0.5, expTop: 0.8, expBot: 0.85, expW: 0.85 },
+      { z: -0.02, yBot: 0.24, yTop: 0.42, wMid: 0.1, wTop: 0.08, wBot: 0.08, midFrac: 0.5, expTop: 0.5, expBot: 0.5, expW: 0.45 },
+      { z: 0.08, yBot: 0.16, yTop: 0.57, wMid: 0.165, wTop: 0.13, wBot: 0.105, midFrac: 0.52, expTop: 0.45, expBot: 0.45, expW: 0.4 },
+      { z: 0.2, yBot: 0.13, yTop: 0.71, wMid: 0.198, wTop: 0.145, wBot: 0.115, midFrac: 0.52, expTop: 0.45, expBot: 0.45, expW: 0.37 },
+      { z: 0.32, yBot: 0.17, yTop: 0.8, wMid: 0.206, wTop: 0.145, wBot: 0.125, midFrac: 0.52, expTop: 0.45, expBot: 0.45, expW: 0.37 },
+      { z: 0.44, yBot: 0.5, yTop: 0.87, wMid: 0.19, wTop: 0.125, wBot: 0.145, midFrac: 0.5, expTop: 0.5, expBot: 0.5, expW: 0.42 },
+      { z: 0.58, yBot: 0.645, yTop: 0.925, wMid: 0.17, wTop: 0.108, wBot: 0.135, midFrac: 0.48, expTop: 0.55, expBot: 0.55, expW: 0.48 },
+      { z: 0.72, yBot: 0.668, yTop: 0.905, wMid: 0.148, wTop: 0.092, wBot: 0.118, midFrac: 0.48, expTop: 0.6, expBot: 0.62, expW: 0.56 },
+      { z: 0.84, yBot: 0.69, yTop: 0.865, wMid: 0.115, wTop: 0.07, wBot: 0.088, midFrac: 0.48, expTop: 0.65, expBot: 0.7, expW: 0.64 },
+      { z: 0.915, yBot: 0.712, yTop: 0.83, wMid: 0.07, wTop: 0.046, wBot: 0.052, midFrac: 0.48, expTop: 0.7, expBot: 0.78, expW: 0.72 },
+      { z: 0.95, yBot: 0.735, yTop: 0.805, wMid: 0.028, wTop: 0.018, wBot: 0.02, midFrac: 0.5, expTop: 0.8, expBot: 0.85, expW: 0.85 },
     ], 0.3);
-    loft(fair, paint, 'Fairing', 44, 72);
+    loft(fair, paint, 'Fairing', 48, 96);
+    {
+      // Boca del radiador en la cara delantera inferior, dos branquias inclinadas y la ranura de
+      // salida de aire caliente: piezas negras finas pegadas a la superficie, con bordes nítidos
+      const vents = [];
+      vents.push(loftPatch(fair, [[-0.12, Y(0.25)], [0.12, Y(0.25)], [0.11, Y(0.53)], [-0.11, Y(0.53)]], 'front', 1, 0.003, 16, 10, [F(0.16), F(0.6)]));
+      const slot = (z0, y0, z1, y1, w) => [[z0, y0], [z1, y1], [z1 + w, y1], [z0 + w, y0]];
+      for (const sx of [-1, 1]){
+        for (const [z0, y0, z1, y1, w] of [[0.18, 0.42, 0.31, 0.63, 0.026], [0.225, 0.37, 0.355, 0.58, 0.026], [0.05, 0.3, 0.135, 0.56, 0.016]]){
+          const q = slot(F(z0), Y(y0), F(z1), Y(y1), w);
+          vents.push(loftPatch(fair, [q[0], q[3], q[2], q[1]], 'side', sx, 0.0025, 4, 14));
+        }
+      }
+      mMesh(body, motoMerge(vents), MAT.intakeLiner, 'FairingVents');
+      // franja decorativa en el color secundario a lo largo del costado del morro: fina junto al
+      // faro y más ancha hacia atrás
+      const stripe = [];
+      for (const sx of [-1, 1]){
+        stripe.push(loftPatch(fair, [[F(0.4), Y(0.69)], [F(0.87), Y(0.772)], [F(0.87), Y(0.784)], [F(0.4), Y(0.735)]], 'side', sx, 0.0015, 30, 4));
+      }
+      mMesh(body, motoMerge(stripe), paint2, 'FairingStripe');
+    }
     // quilla en el color secundario: una pieza algo más ancha que corta el carenado con un borde limpio
     loft(mixz([
-      { z: -0.035, yBot: 0.232, yTop: 0.33, wMid: 0.104, wTop: 0.098, wBot: 0.084, midFrac: 0.45, expTop: 0.6, expBot: 0.5, expW: 0.5 },
-      { z: 0.08, yBot: 0.152, yTop: 0.36, wMid: 0.176, wTop: 0.168, wBot: 0.116, midFrac: 0.45, expTop: 0.6, expBot: 0.5, expW: 0.5 },
-      { z: 0.2, yBot: 0.122, yTop: 0.39, wMid: 0.216, wTop: 0.205, wBot: 0.126, midFrac: 0.45, expTop: 0.6, expBot: 0.5, expW: 0.5 },
-      { z: 0.31, yBot: 0.158, yTop: 0.43, wMid: 0.226, wTop: 0.215, wBot: 0.136, midFrac: 0.45, expTop: 0.6, expBot: 0.5, expW: 0.5 },
-      { z: 0.38, yBot: 0.3, yTop: 0.47, wMid: 0.2, wTop: 0.19, wBot: 0.15, midFrac: 0.45, expTop: 0.6, expBot: 0.55, expW: 0.5 },
-    ], 0.3), paint2, 'BellyPan', 40, 40);
+      { z: -0.035, yBot: 0.232, yTop: 0.33, wMid: 0.104, wTop: 0.09, wBot: 0.084, midFrac: 0.45, expTop: 0.6, expBot: 0.5, expW: 0.45 },
+      { z: 0.08, yBot: 0.152, yTop: 0.36, wMid: 0.17, wTop: 0.155, wBot: 0.11, midFrac: 0.45, expTop: 0.6, expBot: 0.48, expW: 0.42 },
+      { z: 0.2, yBot: 0.122, yTop: 0.39, wMid: 0.204, wTop: 0.19, wBot: 0.12, midFrac: 0.45, expTop: 0.6, expBot: 0.48, expW: 0.4 },
+      { z: 0.31, yBot: 0.158, yTop: 0.43, wMid: 0.212, wTop: 0.198, wBot: 0.13, midFrac: 0.45, expTop: 0.6, expBot: 0.48, expW: 0.4 },
+      { z: 0.38, yBot: 0.3, yTop: 0.47, wMid: 0.19, wTop: 0.18, wBot: 0.145, midFrac: 0.45, expTop: 0.6, expBot: 0.52, expW: 0.45 },
+    ], 0.3), paint2, 'BellyPan', 48, 48);
     fp = (z, th, out = 0.004) => {
       const q = loftPoint(fair, F(z), th);
       const c = MV(0, q.y, q.z);
@@ -12692,11 +12786,6 @@ function buildMotorcycle(P){
       mMesh(body, sweepFixed(eyePts, t => ({ a: 0.02 - 0.006 * t, b: 0.017 - 0.004 * t }), 18, 10), MAT.lampHousing, 'HeadlightHousing');
       const eye = mMesh(body, sweepFixed(eyePts.map(q => q.clone().add(MV(sx * 0.004, 0.0, 0.004))), t => ({ a: 0.0125 - 0.004 * t, b: 0.009 - 0.002 * t }), 18, 10), MAT.headlight, 'HeadlightLED');
       eye.userData.noGTAO = true;
-      for (const k of [0, 1]){
-        const dy = k * 0.1;
-        const g0 = fp(0.24 + k * 0.03, sx * (1.36 + dy), 0.002), g1 = fp(0.37 + k * 0.03, sx * (1.12 + dy), 0.002);
-        mMesh(body, sweepFixed([g0, g0.clone().lerp(g1, 0.5), g1], t => ({ a: 0.004, b: 0.012 * Math.sin(Math.PI * (0.1 + 0.8 * t)) }), 12, 8), MAT.intakeLiner, 'FairingVent');
-      }
     }
     const ram = fp(0.945, Math.PI, 0.0);
     mMesh(body, new THREE.SphereGeometry(0.03, 20, 12).scale(1.3, 0.55, 0.6).translate(ram.x, ram.y + 0.012, ram.z), MAT.intakeLiner, 'RamAirIntake');
@@ -12814,12 +12903,42 @@ function buildMotorcycle(P){
       { z: 0.44, yBot: 0.86, yTop: 1.02, wMid: 0.12, wTop: 0.09, wBot: 0.09, midFrac: 0.5, expTop: 0.6, expBot: 0.85 },
     ], 0.1), paint, 'FuelTank');
     fuelCap = MV(0, Y(1.07), F(0.2));
-    cowl(mixz([
-      { z: 0.05, yBot: 0.68, yTop: 0.93, ...Sx(0.15, 0.235, 0.19), zSkew: 0.1 },
-      { z: 0.25, yBot: 0.63, yTop: 1.0, ...Sx(0.16, 0.27, 0.2) },
-      { z: 0.42, yBot: 0.68, yTop: 1.02, ...Sx(0.15, 0.25, 0.18) },
-      { z: 0.55, yBot: 0.8, yTop: 1.03, ...Sx(0.13, 0.21, 0.16), zSkew: -0.06 },
-    ], 0.15), paint2, 'TankShroud', 0.008);
+    // Aletas del depósito con volumen: abrazan el depósito y el radiador, se cortan con él en una
+    // línea limpia y llevan rejilla de radiador delante y dos ranuras de ventilación
+    {
+      const shroud = mixz([
+        { z: -0.03, yBot: 0.74, yTop: 0.9, wMid: 0.14, wTop: 0.11, wBot: 0.11, midFrac: 0.5, expTop: 0.5, expBot: 0.5, expW: 0.5 },
+        { z: 0.1, yBot: 0.66, yTop: 0.97, wMid: 0.215, wTop: 0.16, wBot: 0.17, midFrac: 0.48, expTop: 0.45, expBot: 0.45, expW: 0.42 },
+        { z: 0.26, yBot: 0.62, yTop: 1.0, wMid: 0.245, wTop: 0.17, wBot: 0.2, midFrac: 0.45, expTop: 0.45, expBot: 0.42, expW: 0.4 },
+        { z: 0.42, yBot: 0.66, yTop: 1.01, wMid: 0.232, wTop: 0.15, wBot: 0.19, midFrac: 0.45, expTop: 0.45, expBot: 0.45, expW: 0.42 },
+        { z: 0.53, yBot: 0.76, yTop: 1.02, wMid: 0.19, wTop: 0.13, wBot: 0.15, midFrac: 0.45, expTop: 0.5, expBot: 0.5, expW: 0.48 },
+        { z: 0.6, yBot: 0.84, yTop: 1.0, wMid: 0.12, wTop: 0.09, wBot: 0.09, midFrac: 0.5, expTop: 0.6, expBot: 0.6, expW: 0.6 },
+      ], 0.15);
+      mMesh(body, motoLoft(shroud, 48, 64), paint2, 'TankShroud');
+      // rejilla del radiador en la cara delantera de cada aleta y dos ranuras de ventilación
+      const vents = [];
+      for (const sx of [-1, 1]){
+        const x0 = sx * 0.1, x1 = sx * 0.215;
+        vents.push(loftPatch(shroud, [[x0, Y(0.69)], [x1, Y(0.69)], [x1, Y(0.86)], [x0, Y(0.86)]], 'front', 1, 0.003, 10, 10, [F(0.2), F(0.62)]));
+        for (const k of [0, 1]){
+          const z0 = F(0.2) + k * 0.025, z1 = F(0.4) + k * 0.025, y0 = Y(0.73) + k * 0.045, y1 = Y(0.77) + k * 0.045;
+          vents.push(loftPatch(shroud, [[z0, y0], [z1, y1], [z1, y1 + 0.016], [z0, y0 + 0.016]], 'side', sx, 0.0025, 14, 3));
+        }
+      }
+      mMesh(body, motoMerge(vents), MAT.intakeLiner, 'ShroudVents');
+      // rejilla: lamas horizontales sobre la boca
+      const slats = [];
+      for (const sx of [-1, 1]) for (let k = 1; k < 5; k++){
+        const yy = Y(0.69) + k * 0.034;
+        slats.push(loftPatch(shroud, [[sx * 0.1, yy - 0.004], [sx * 0.215, yy - 0.004], [sx * 0.215, yy + 0.004], [sx * 0.1, yy + 0.004]], 'front', 1, 0.005, 8, 1, [F(0.2), F(0.62)]));
+      }
+      mMesh(body, motoMerge(slats), motoMat('satinBlack'), 'ShroudGrilleSlats');
+      // embellecedor de aluminio cepillado en el borde superior de cada aleta
+      for (const sx of [-1, 1]){
+        const pts = [0.08, 0.2, 0.32, 0.44].map(z => loftPoint(shroud, F(z), sx * 0.62).add(MV(sx * 0.003, 0, 0)));
+        mMesh(body, sweepFixed(pts, { a: 0.003, b: 0.011 }, 20, 8, 3), MAT.alu, 'ShroudTrim');
+      }
+    }
     // morro con doble faro, pico fijo y cúpula
     loft(fz([
       { z: 0.46, yBot: 0.82, yTop: 1.08, wMid: 0.19, wTop: 0.14, wBot: 0.16, midFrac: 0.5, expTop: 0.6, expBot: 0.75 },
