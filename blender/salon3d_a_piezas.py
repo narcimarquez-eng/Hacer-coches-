@@ -1,7 +1,7 @@
 """Convierte un script de salon-3d (Python tipo Blender) en piezas del coche dentro de car_parts.glb.
 
 Uso:
-    python3 blender/salon3d_a_piezas.py [salon3d/piezas_coche.py]
+    python3 blender/salon3d_a_piezas.py [script.py ...]   (sin argumentos: todos los salon3d/*.py)
     node vendor/gltfpack/... (opcional, ver embed_parts.py)
     python3 blender/embed_parts.py
 
@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'blender'))
 from build_realistic_parts import Geo, merge_parts_into_glb, GLB_PATH  # noqa: E402
 
-DEFAULT_SCRIPT = ROOT / 'salon3d' / 'piezas_coche.py'
+SCRIPTS_DIR = ROOT / 'salon3d'
 
 
 # --------------------------------------------------------------------------- bpy de imitación
@@ -243,8 +243,15 @@ def script_to_parts(path, smooth_deg=40.0):
 
 
 def main():
-    script = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SCRIPT
-    parts = script_to_parts(script)
+    scripts = [pathlib.Path(a) for a in sys.argv[1:]] or sorted(SCRIPTS_DIR.glob('*.py'))
+    parts = {}
+    for script in scripts:
+        print(f'== {script.name}')
+        new = script_to_parts(script)
+        repeated = set(new) & set(parts)
+        if repeated:
+            raise SystemExit(f'Piezas repetidas en varios scripts: {", ".join(sorted(repeated))}')
+        parts.update(new)
     for key, items in parts.items():
         roles = sorted({it[2] for it in items})
         print(f'part_{key}: {len(items)} mallas, papeles {", ".join(roles)}')
