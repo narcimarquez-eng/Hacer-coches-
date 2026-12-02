@@ -17,6 +17,9 @@ Todas salen en los menús de la página con "(salon-3d)" al final del nombre.
 | Paragolpes delantero (faldones) | `faldones_delanteros.py` | splitter, canards, luz diurna, protector todoterreno, cuchilla cromada, panal |
 | Manillas | `manillas.py` | enrasada con luz, cuchilla, retro, hueco con paleta, aro, táctil |
 | Luces del paragolpes delantero | `antinieblas.py` | hexagonal, tres puntos, cuchilla, proyector con aro, cuadrado con cruz, columna de puntos |
+| Motos: basculante | `motos_basculantes.py` | de caja con celosía (Superbike/Naked), de caja en I (Rally/Trail), de tubos (Cruiser) |
+| Motos: motor | `motos_motores.py` | bloque con aletas, culata y tapa de levas con tornillos, bobinas e inyección (4, 2 y 1 cilindro) y tapas laterales |
+| Motos: silencioso | `motos_silenciosos.py` | titanio hexagonal, rally remachado, trail octogonal, megáfono corto |
 
 Para ver las piezas: pega el script en salon-3d (Blender Python → Estudio Completo → Ejecutar y Ver en 3D).
 
