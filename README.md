@@ -20,6 +20,7 @@ Todas salen en los menús de la página con "(salon-3d)" al final del nombre.
 | Motos: basculante | `motos_basculantes.py` | de caja con celosía (Superbike/Naked), de caja en I (Rally/Trail), de tubos (Cruiser) |
 | Motos: motor | `motos_motores.py` | bloque con aletas, culata y tapa de levas con tornillos, bobinas e inyección (4, 2 y 1 cilindro) y tapas laterales |
 | Motos: silencioso | `motos_silenciosos.py` | titanio hexagonal, rally remachado, trail octogonal, megáfono corto |
+| Motos: detalles | `motos_detalles.py` | pinza radial de cuatro pistones, retrovisor en gota, estribera de carretera y de campo, branquia del carenado |
 
 Para ver las piezas: pega el script en salon-3d (Blender Python → Estudio Completo → Ejecutar y Ver en 3D).
 
