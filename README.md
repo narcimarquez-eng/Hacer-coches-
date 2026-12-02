@@ -3,20 +3,20 @@ Coches 3d
 
 ## Piezas hechas con Python en salon-3d
 
-`salon3d/piezas_coche.py` y `salon3d/zaga_moderna.py` son scripts de salon-3d (Python tipo Blender) con piezas nuevas:
+En `salon3d/` hay scripts de salon-3d (Python tipo Blender) con 54 piezas, 6 por categoría.
+Todas salen en los menús de la página con "(salon-3d)" al final del nombre.
 
-| Pieza | Dónde se elige en la página |
-|---|---|
-| `spoiler_s3d_gt` – ala GT de doble plano con soportes cuello de cisne | Alerón → *Ala GT doble plano (salon-3d)* |
-| `mirror_s3d_aero` – retrovisor aerodinámico con intermitente | Retrovisor → *Aerodinámico con intermitente (salon-3d)* |
-| `hubcap_s3d_star` – tapacubos de cinco radios dobles | Tapacubos → *Cinco radios dobles (salon-3d)* |
-| `exhaust_s3d_oval` – escapes ovalados con dos tubos | Escape → *Ovaladas de doble cámara (salon-3d)* |
-| `tail_s3d_arrow` – piloto en flecha con doble chevrón LED | Pilotos → *Flecha LED 3D con doble chevrón (salon-3d)* |
-| `tail_s3d_pixel` – piloto de píxeles en escalera | Pilotos → *Píxeles paramétricos en escalera (salon-3d)* |
-| `tail_s3d_lshape` – firma en L unida por una barra de lado a lado | Pilotos → *Firma en L unida por barra de lado a lado (salon-3d)* |
-| `rapron_s3d_diffuser` – difusor con aletas y antiniebla central | Paragolpes trasero → *Difusor de diseño con aletas y antiniebla central (salon-3d)* |
-| `rapron_s3d_quad` – faldón con cuatro salidas de escape integradas | Paragolpes trasero → *Faldón deportivo con cuatro salidas integradas (salon-3d)* |
-| `rapron_s3d_led` – faldón con línea de luz roja de lado a lado | Paragolpes trasero → *Faldón eléctrico con línea de luz de lado a lado (salon-3d)* |
+| Categoría (menú de la página) | Script | Piezas |
+|---|---|---|
+| Alerón | `piezas_coche.py`, `alerones.py` | ala GT doble plano, cola de pato, labio negro con aletas, ala time attack, alerón puente, pala sobre pistones |
+| Retrovisor | `piezas_coche.py`, `retrovisores.py` | aerodinámico con intermitente, carbono anguloso, bala cromada, de camión, cápsula en ala, cuadrado clásico |
+| Tapacubos | `piezas_coche.py`, `tapacubos.py` | cinco radios dobles, malla cruzada, turbina, plato hondo, radios en Y, disco aerodinámico |
+| Escape | `piezas_coche.py`, `escapes.py` | ovaladas, hexagonales, trapecio, biseladas, triples, dobles en vertical |
+| Pilotos traseros | `zaga_moderna.py`, `zaga_extra.py` | flecha LED, píxeles, firma en L con barra, cintas con barra, panal hexagonal, fila de puntos |
+| Paragolpes trasero (faldones) | `zaga_moderna.py`, `zaga_extra.py` | difusor con antiniebla, cuatro salidas, línea de luz, doble túnel, lujo cromado, todoterreno |
+| Paragolpes delantero (faldones) | `faldones_delanteros.py` | splitter, canards, luz diurna, protector todoterreno, cuchilla cromada, panal |
+| Manillas | `manillas.py` | enrasada con luz, cuchilla, retro, hueco con paleta, aro, táctil |
+| Luces del paragolpes delantero | `antinieblas.py` | hexagonal, tres puntos, cuchilla, proyector con aro, cuadrado con cruz, columna de puntos |
 
 Para ver las piezas: pega el script en salon-3d (Blender Python → Estudio Completo → Ejecutar y Ver en 3D).
 
