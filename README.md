@@ -21,6 +21,7 @@ Todas salen en los menús de la página con "(salon-3d)" al final del nombre.
 | Motos: motor | `motos_motores.py` | bloque con aletas, culata y tapa de levas con tornillos, bobinas e inyección (4, 2 y 1 cilindro) y tapas laterales |
 | Motos: silencioso | `motos_silenciosos.py` | titanio hexagonal, rally remachado, trail octogonal, megáfono corto |
 | Motos: detalles | `motos_detalles.py` | pinza radial de cuatro pistones, retrovisor en gota, estribera de carretera y de campo, branquia del carenado |
+| Motos: luces y mandos | `motos_luces.py` | faro LED con anillo de luz (Trail), faro clásico con halo (Cruiser), piloto trasero LED, intermitentes, piñas de mandos |
 
 Para ver las piezas: pega el script en salon-3d (Blender Python → Estudio Completo → Ejecutar y Ver en 3D).
 
