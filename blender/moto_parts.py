@@ -610,3 +610,142 @@ def build_moto_parts(ctx):
     mesh(r, 'badge', cyl(0.036, 0.008, 'z', (-0.010, 0, 0.047), 28), 'moto_satin', 0.002)
     mesh(r, 'center_bolt', cyl(0.011, 0.010, 'z', (-0.010, 0, 0.051), 6), 'chrome', 0.0015)
     mesh(r, 'bolts', ring_of(lambda: cyl(0.004, 0.006, 'z', (0, 0, 0.047), 6), 5, 0.058, 0.0).move(-0.010, 0, 0), 'chrome')
+
+    # =========================================================================
+    # 21. TIJA SUPERIOR CNC MECANIZADA (origen entre barras, +Y eje dirección, +Z delante)
+    # =========================================================================
+    r = part('moto_triple_clamp')
+    # Placa principal en ala de gaviota con aligeramientos CNC
+    tc_pts = [
+        (-0.132, 0.028), (-0.068, 0.036), (0.0, 0.022), (0.068, 0.036), (0.132, 0.028),
+        (0.138, -0.012), (0.108, -0.038), (0.038, -0.052), (0.0, -0.058),
+        (-0.038, -0.052), (-0.108, -0.038), (-0.138, -0.012),
+    ]
+    plate = prism(tc_pts, 0.022, 'xz', (0, 0, 0))
+    clamps = Geo()
+    for sx in (-1, 1):
+        clamps.merge(cyl(0.035, 0.026, 'y', (sx * 0.104, 0.0, 0.0), 28))
+    mesh(r, 'plate', plate.merge(clamps), 'moto_alu', 0.004, 2, 42)
+    # Bolsillos oscuros de aligeramiento CNC + bombín de contacto
+    pockets = Geo()
+    for sx in (-1, 1):
+        pockets.merge(prism([(sx * 0.036, 0.012), (sx * 0.066, 0.014), (sx * 0.058, -0.020), (sx * 0.030, -0.024)], 0.005, 'xz', (0, 0.010, 0)))
+    pockets.merge(cyl(0.018, 0.030, 'y', (0, 0.016, 0.016), 20))
+    mesh(r, 'pockets', pockets, 'moto_satin', 0.0015)
+    # Tuerca central de dirección, pernos de apriete y reguladores anodizados de horquilla
+    hw = Geo()
+    hw.merge(cyl(0.020, 0.016, 'y', (0, 0.016, -0.028), 6))
+    hw.merge(cyl(0.008, 0.004, 'y', (0, 0.032, 0.016), 16))
+    for sx in (-1, 1):
+        hw.merge(cyl(0.005, 0.018, 'z', (sx * 0.132, 0.0, -0.012), 6))
+        hw.merge(cyl(0.024, 0.014, 'y', (sx * 0.104, 0.020, 0.0), 6))
+    mesh(r, 'hardware', hw, 'chrome', 0.001)
+    adj = Geo()
+    for sx in (-1, 1):
+        adj.merge(cyl(0.010, 0.012, 'y', (sx * 0.104, 0.031, 0.0), 12))
+    mesh(r, 'adjusters', adj, 'red', 0.0015)
+
+    # =========================================================================
+    # 22. CUADRO DE INSTRUMENTOS TFT RACING (origen en base, pantalla hacia -Z)
+    # =========================================================================
+    r = part('moto_tft_dash')
+    # Carcasa biselada con visera superior antireflejos
+    housing = prism(rrect(0.148, 0.092, 0.014), 0.022, 'xy', (0, 0.048, 0.004))
+    visor = prism([(-0.074, 0.00), (0.074, 0.00), (0.068, 0.014), (-0.068, 0.014)], 0.032, 'xy', (0, 0.088, -0.006))
+    brk = box(0.064, 0.024, 0.014, (0, 0.004, 0.012))
+    mesh(r, 'housing', housing.merge(visor, brk), 'moto_matte', 0.004, 2, 42)
+    # Pantalla TFT a color (mapea a screenCluster) + cristal antirreflejo
+    mesh(r, 'screen', prism(rrect(0.128, 0.074, 0.008), 0.004, 'xy', (0, 0.047, -0.0075)), 'screen_cluster')
+    mesh(r, 'glass', prism(rrect(0.132, 0.078, 0.009), 0.002, 'xy', (0, 0.047, -0.010)), 'lens')
+    # Testigos LED superiores de cambio (shift lights) y marco aluminio
+    mesh(r, 'bezel', box(0.126, 0.004, 0.005, (0, 0.087, -0.008)), 'moto_alu')
+
+    # =========================================================================
+    # 23. BOMBA RADIAL BREMBO + MANETA CNC + PIÑA MANDOS (lado derecho -X, +X hacia fuera)
+    # =========================================================================
+    r = part('moto_lever_master')
+    # Piña de mandos ergonómica con pulsadores rojo/ámbar
+    mesh(r, 'switch', prism(rrect(0.044, 0.052, 0.014), 0.044, 'yz', (-0.010, 0.0, 0.004)), 'moto_matte', 0.004, 2, 45)
+    mesh(r, 'kill', box(0.016, 0.014, 0.014, (-0.008, 0.018, -0.018)), 'red', 0.002)
+    mesh(r, 'start', cyl(0.006, 0.010, 'z', (-0.006, -0.012, -0.018), 12), 'amber')
+    # Cuerpo bomba radial + abrazadera + tornillo banjo
+    mc = box(0.032, 0.028, 0.054, (0.022, 0.002, 0.022)).merge(cyl(0.015, 0.026, 'x', (0.022, 0.0, 0.0), 16))
+    mesh(r, 'master', mc, 'moto_satin', 0.003, 2, 45)
+    mesh(r, 'banjo', cyl(0.006, 0.016, 'y', (0.024, -0.014, 0.044), 6).merge(cyl(0.005, 0.024, 'y', (0.032, 0.002, 0.034), 10)), 'chrome')
+    # Maneta CNC ergonómica curvada hacia fuera y atrás + dial regulador rojo
+    lev_path = rounded_poly([(0.028, 0.0, 0.034), (0.068, -0.003, 0.062), (0.125, -0.006, 0.064), (0.165, -0.009, 0.046)], 0.022, 5)
+    lev = sweep(lev_path, rrect(0.008, 0.014, 0.0035), up=(0, 1, 0))
+    lev.merge(sphere(0.0085, (0.166, -0.009, 0.045), 12))
+    mesh(r, 'lever', lev, 'moto_alu', 0.001, 1, 50)
+    mesh(r, 'dial', cyl(0.008, 0.007, 'y', (0.046, 0.008, 0.045), 12), 'red')
+    # Vaso de líquido de frenos Brembo ahumado sobre varilla + tapón negro estriado
+    res_stay = tube([(0.022, 0.014, 0.018), (0.012, 0.042, 0.012), (0.004, 0.048, 0.008)], 0.003, 8)
+    mesh(r, 'res_stay', res_stay, 'moto_satin')
+    mesh(r, 'res_cup', cyl(0.018, 0.032, 'y', (0.002, 0.062, 0.008), 20, r2=0.019), 'lens', smooth=55)
+    mesh(r, 'res_fluid', cyl(0.0145, 0.018, 'y', (0.002, 0.056, 0.008), 16), 'amber')
+    mesh(r, 'res_cap', cyl(0.0205, 0.009, 'y', (0.002, 0.080, 0.008), 20), 'moto_matte', 0.002)
+
+    # =========================================================================
+    # 24. PROTECTOR DE MANETA MOTOGP CARBONO/CNC (origen extremo manillar, +X fuera)
+    # =========================================================================
+    r = part('moto_lever_guard')
+    mesh(r, 'collar', cyl(0.017, 0.026, 'x', (0.012, 0, 0), 20), 'moto_satin', 0.002)
+    guard_path = rounded_poly([(0.018, 0.0, 0.0), (0.036, 0.0, 0.024), (0.032, -0.004, 0.072), (-0.018, -0.006, 0.082)], 0.016, 4)
+    mesh(r, 'arm', sweep(guard_path, rrect(0.008, 0.014, 0.003), up=(0, 1, 0)), 'rally_carbon', 0.001, 1, 45)
+    mesh(r, 'bolt', cyl(0.005, 0.006, 'x', (0.026, 0, 0), 6), 'chrome')
+
+    # =========================================================================
+    # 25. ESTRIBERA RETRASADA CNC RACING (lado izquierdo +X fuera, origen en estribo)
+    # =========================================================================
+    r = part('moto_rearset')
+    # Pletina triangular mecanizada + taladros de aligeramiento
+    rs_pts = [(-0.048, -0.024), (0.052, -0.022), (0.078, 0.055), (0.024, 0.088), (-0.042, 0.046)]
+    mesh(r, 'plate', prism(rs_pts, 0.012, 'zy', (-0.006, 0.0, 0.0)), 'moto_alu', 0.003, 2, 40)
+    # Talonera esculpida en fibra de carbono
+    hg_pts = [(-0.034, 0.010), (0.034, 0.022), (0.048, 0.095), (-0.012, 0.082)]
+    mesh(r, 'heel_guard', prism(hg_pts, 0.005, 'zy', (0.005, 0.0, 0.0)), 'rally_carbon', 0.002, 2, 42)
+    # Estribo cilíndrico moleteado + tope biselado + palanca de cambio/freno con puntera de goma
+    mesh(r, 'peg', cyl(0.0115, 0.082, 'x', (0.042, 0.0, 0.0), 18), 'moto_satin', 0.002)
+    mesh(r, 'peg_cap', cyl(0.010, 0.008, 'x', (0.084, 0.0, 0.0), 16), 'chrome', 0.002)
+    lev_g = sweep([(0.012, 0.0, 0.0), (0.016, -0.008, 0.068), (0.018, -0.014, 0.145)], rrect(0.008, 0.016, 0.003), up=(0, 1, 0))
+    mesh(r, 'pedal', lev_g, 'moto_alu', 0.001, 1, 45)
+    mesh(r, 'toe_peg', cyl(0.009, 0.038, 'x', (0.036, -0.014, 0.145), 14), 'rubber', 0.002)
+    bolts = Geo()
+    for (bz, by) in ((0.060, 0.052), (0.020, 0.072), (-0.028, 0.038), (0.0, 0.0)):
+        bolts.merge(cyl(0.0045, 0.010, 'x', (0.004, by, bz), 6))
+    mesh(r, 'bolts', bolts, 'chrome')
+
+    # =========================================================================
+    # 26. RADIADOR CURVO DOBLE NÚCLEO + ENFRIADOR DE ACEITE (+Z delante, centrado)
+    # =========================================================================
+    r = part('moto_radiator_pro')
+    # Núcleo principal curvado con panal metálico oscuro + depósitos laterales de aluminio
+    rad_pts = [(-0.155, 0.0, 0.014), (-0.082, 0.0, 0.0), (0.0, 0.0, -0.006), (0.082, 0.0, 0.0), (0.155, 0.0, 0.014)]
+    core_main = sweep(rad_pts, rrect(0.026, 0.195, 0.004), up=(0, 1, 0))
+    core_oil = sweep([(-0.115, -0.142, 0.008), (0.0, -0.142, -0.004), (0.115, -0.142, 0.008)], rrect(0.024, 0.064, 0.004), up=(0, 1, 0))
+    mesh(r, 'cores', core_main.merge(core_oil), 'rally_mesh', 0.001, 1, 35)
+    # Depósitos laterales de aluminio cepillado + marcos superior/inferior + tapón de presión
+    tanks = Geo()
+    for sx in (-1, 1):
+        tanks.merge(box(0.026, 0.210, 0.042, (sx * 0.162, 0.0, 0.016)).rot('y', -sx * 0.16, (sx * 0.162, 0.0, 0.016)))
+        tanks.merge(box(0.020, 0.072, 0.034, (sx * 0.122, -0.142, 0.010)))
+    tanks.merge(box(0.320, 0.014, 0.032, (0, 0.100, 0.002)), box(0.320, 0.012, 0.030, (0, -0.100, 0.002)))
+    mesh(r, 'tanks', tanks, 'moto_alu', 0.003, 2, 40)
+    mesh(r, 'cap', cyl(0.018, 0.014, 'y', (0.156, 0.114, 0.016), 16), 'chrome', 0.002)
+
+    # =========================================================================
+    # 27. PIE DE HORQUILLA RADIAL CNC (origen en eje rueda, +Y barra arriba, +Z delante)
+    # =========================================================================
+    r = part('moto_fork_foot')
+    foot = cyl(0.029, 0.110, 'y', (0, 0.048, 0), 22)
+    axle_boss = cyl(0.026, 0.048, 'x', (0, 0.0, 0.0), 22)
+    pinch_tab = box(0.042, 0.036, 0.040, (0, -0.022, 0.016))
+    cal_ear_lo = box(0.028, 0.026, 0.068, (0, 0.008, -0.042))
+    cal_ear_hi = box(0.026, 0.024, 0.064, (0, 0.072, -0.040))
+    mesh(r, 'body', foot.merge(axle_boss, pinch_tab, cal_ear_lo, cal_ear_hi), 'moto_satin', 0.004, 2, 42)
+    hw = Geo()
+    hw.merge(cyl(0.015, 0.056, 'x', (0, 0, 0), 6))
+    for dy in (-0.016, -0.030):
+        hw.merge(cyl(0.0045, 0.016, 'z', (-0.010, dy, 0.036), 6), cyl(0.0045, 0.016, 'z', (0.010, dy, 0.036), 6))
+    mesh(r, 'bolts', hw, 'chrome', 0.001)
+
