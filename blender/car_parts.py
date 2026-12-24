@@ -29,6 +29,13 @@ ROLES = {   # color solo para la vista previa en Blender
     'brake': (0.35, 0.35, 0.36), 'light_red': (1.0, 0.05, 0.02), 'darkchrome': (0.22, 0.23, 0.26),
     'reflector': (0.45, 0.02, 0.02), 'gloss': (0.01, 0.01, 0.012), 'textured': (0.06, 0.06, 0.065),
     'amber': (1.0, 0.5, 0.05),
+    'rally_lamp': (1.0, 0.96, 0.85), 'rally_lens': (0.92, 0.96, 1.0), 'rally_carbon': (0.05, 0.05, 0.06),
+    'rally_dark': (0.09, 0.10, 0.12), 'rally_reflector': (0.95, 0.96, 0.98), 'rally_brass': (0.82, 0.64, 0.22),
+    'rally_alcantara': (0.08, 0.08, 0.09), 'rally_mesh': (0.06, 0.06, 0.07), 'rally_accent': (0.95, 0.62, 0.05),
+    'moto_titanium': (0.62, 0.64, 0.67), 'moto_header': (0.68, 0.63, 0.58), 'moto_case_black': (0.12, 0.13, 0.15),
+    'moto_case_grey': (0.45, 0.47, 0.50), 'moto_satin': (0.08, 0.09, 0.10), 'moto_matte': (0.10, 0.10, 0.11),
+    'moto_fork': (0.85, 0.52, 0.06), 'moto_frame': (0.82, 0.14, 0.14), 'moto_alu': (0.78, 0.80, 0.84),
+    'moto_tail_lens': (0.55, 0.04, 0.03),
 }
 
 
@@ -308,48 +315,103 @@ def seat_rear():
 
 # --------------------------------------------------------------------------- retrovisores (lado derecho, +x hacia fuera)
 def mirrors():
-    r = part('mirror_standard')
-    mesh(r, 'arm', box(0.11, 0.035, 0.05, (0.055, 0.0, 0.0)), 'paint', 0.012)
-    mesh(r, 'housing', box(0.21, 0.12, 0.09, (0.19, 0.03, -0.005)), 'paint', 0.04, 4)
-    mesh(r, 'glass', box(0.18, 0.095, 0.006, (0.19, 0.03, -0.052)), 'mirror', 0.002)
+    def _mirror_loft(rings):
+        n, m = len(rings), len(rings[0])
+        v = [pt for ring in rings for pt in ring]
+        f = []
+        for i in range(n - 1):
+            for j in range(m):
+                j2 = (j + 1) % m
+                f.append([i * m + j, i * m + j2, (i + 1) * m + j2, (i + 1) * m + j])
+        for ring_i, rev in ((0, True), (n - 1, False)):
+            base = ring_i * m
+            c = tuple(sum(rings[ring_i][j][k] for j in range(m)) / m for k in range(3))
+            ci = len(v)
+            v.append(c)
+            for j in range(m):
+                j2 = (j + 1) % m
+                f.append([ci, base + j2, base + j] if rev else [ci, base + j, base + j2])
+        return Geo(v, f)
 
+    # Retrovisor moderno esculpido: pedestal negro piano, carcasa aerodinámica bitono, intermitente LED y cristal hundido
+    r = part('mirror_standard')
+    mesh(r, 'base', prism([(-0.045, -0.025), (0.048, -0.020), (0.036, 0.022), (-0.040, 0.024)], 0.022, 'zy', (0.010, -0.004, 0.0)), 'gloss', 0.005, 2)
+    arm_pts = rounded_poly([(0.010, -0.004, 0.004), (0.055, 0.014, 0.002), (0.100, 0.028, -0.004)], 0.022, 5)
+    mesh(r, 'arm', sweep(arm_pts, rrect(0.028, 0.046, 0.010), up=(0, 1, 0)), 'gloss', 0.0, 2, 48)
+    # Carcasa lágrima aerodinámica (mitad superior pintada + mitad inferior negro satinado)
+    def std_ring(x, ry, rz, dy=0.0, dz=0.0):
+        return [(x, 0.046 + dy + ry * math.sin(a), -0.004 + dz + rz * math.cos(a)) for a in [2 * math.pi * k / 16 for k in range(16)]]
+    shell_rings = [
+        std_ring(0.088, 0.044, 0.036, -0.004, 0.002),
+        std_ring(0.140, 0.062, 0.048, 0.002, 0.008),
+        std_ring(0.215, 0.058, 0.044, 0.004, -0.002),
+        std_ring(0.268, 0.040, 0.030, 0.002, -0.016),
+        std_ring(0.286, 0.018, 0.014, 0.000, -0.024),
+    ]
+    mesh(r, 'housing', _mirror_loft(shell_rings), 'paint', 0.0, 2, 58)
+    # Tapa inferior en negro brillo + bisel perimetral
+    mesh(r, 'lower_cap', box(0.185, 0.026, 0.068, (0.185, 0.004, -0.008)).rot('y', 0.14, (0.185, 0.004, -0.008)), 'gloss', 0.010, 3)
+    mesh(r, 'bezel', prism(rrect(0.178, 0.098, 0.028, 4), 0.014, 'xy', (0.186, 0.048, -0.046)).rot('y', 0.14, (0.186, 0.048, -0.046)), 'dark', 0.004)
+    mesh(r, 'glass', prism(rrect(0.166, 0.086, 0.024, 4), 0.005, 'xy', (0.186, 0.048, -0.054)).rot('y', 0.14, (0.186, 0.048, -0.054)), 'mirror')
+    # Tira LED de intermitente integrada en el borde delantero
+    ind_pts = [(0.115, 0.038, 0.044), (0.180, 0.042, 0.048), (0.248, 0.044, 0.030)]
+    mesh(r, 'indicator', sweep(ind_pts, rrect(0.006, 0.009, 0.003), up=(0, 1, 0)), 'amber')
+
+    # Retrovisor deportivo aerodinámico (estilo M / Porsche GT con doble brazo y aleta superior)
     r = part('mirror_sport')
-    mesh(r, 'arm', box(0.11, 0.02, 0.06, (0.055, -0.005, 0.0)), 'carbon', 0.008)
-    housing = box(0.19, 0.085, 0.08, (0.18, 0.025, 0.0)).map(lambda x, y, z: (x, y, z * (1.0 - 0.35 * max(0.0, (x - 0.09) / 0.19))))
-    mesh(r, 'housing', housing, 'paint', 0.035, 4)
-    mesh(r, 'glass', box(0.165, 0.065, 0.006, (0.18, 0.025, -0.042)), 'mirror', 0.002)
+    mesh(r, 'base', prism([(-0.045, -0.022), (0.048, -0.018), (0.036, 0.020), (-0.040, 0.022)], 0.020, 'zy', (0.010, -0.004, 0.0)), 'carbon', 0.004, 2)
+    mesh(r, 'arm_low', sweep([(0.010, -0.010, 0.004), (0.060, 0.004, 0.0), (0.115, 0.012, -0.004)], rrect(0.014, 0.042, 0.005), up=(0, 1, 0)), 'carbon', 0.0, 2, 45)
+    mesh(r, 'arm_top', sweep([(0.012, 0.018, 0.002), (0.062, 0.052, 0.002), (0.125, 0.066, -0.002)], rrect(0.012, 0.032, 0.004), up=(0, 1, 0)), 'paint', 0.0, 2, 45)
+    sp_rings = [
+        std_ring(0.095, 0.038, 0.034, -0.006, 0.004),
+        std_ring(0.155, 0.046, 0.042, -0.004, 0.008),
+        std_ring(0.225, 0.040, 0.036, -0.002, -0.004),
+        std_ring(0.275, 0.020, 0.018, 0.002, -0.020),
+    ]
+    mesh(r, 'housing', _mirror_loft(sp_rings), 'paint', 0.0, 2, 58)
+    mesh(r, 'bezel', prism(rrect(0.168, 0.074, 0.022, 4), 0.012, 'xy', (0.184, 0.042, -0.040)).rot('y', 0.16, (0.184, 0.042, -0.040)), 'dark', 0.003)
+    mesh(r, 'glass', prism(rrect(0.156, 0.062, 0.018, 4), 0.005, 'xy', (0.184, 0.042, -0.047)).rot('y', 0.16, (0.184, 0.042, -0.047)), 'mirror')
+    mesh(r, 'indicator', sweep([(0.125, 0.036, 0.040), (0.195, 0.038, 0.040), (0.252, 0.040, 0.016)], rrect(0.005, 0.007, 0.002), up=(0, 1, 0)), 'amber')
 
     r = part('mirror_camera')
-    mesh(r, 'arm', box(0.09, 0.025, 0.03, (0.045, 0.0, 0.0)), 'carbon', 0.008)
-    mesh(r, 'pod', box(0.12, 0.04, 0.055, (0.13, 0.0, 0.0)), 'carbon', 0.016, 4)
-    mesh(r, 'lens', cyl(0.009, 0.01, 'z', (0.17, 0.0, -0.03), 16), 'glass')
+    mesh(r, 'arm', sweep([(0.0, 0.0, 0.0), (0.055, 0.006, 0.0), (0.115, 0.008, -0.006)], rrect(0.020, 0.038, 0.008), up=(0, 1, 0)), 'carbon', 0.0, 2, 48)
+    mesh(r, 'pod', box(0.11, 0.036, 0.056, (0.140, 0.008, -0.008)), 'gloss', 0.015, 4)
+    mesh(r, 'lens_ring', cyl(0.013, 0.008, 'z', (0.175, 0.008, -0.036), 20), 'chrome')
+    mesh(r, 'lens', cyl(0.009, 0.010, 'z', (0.175, 0.008, -0.039), 20), 'glass')
 
     r = part('mirror_classic')
-    mesh(r, 'stalk', tube(rounded_poly([(0.0, -0.02, 0.0), (0.06, 0.0, 0.0), (0.10, 0.07, 0.0)], 0.03), 0.008, 10), 'chrome')
-    mesh(r, 'head', cyl(0.065, 0.03, 'z', (0.12, 0.09, 0.0), 32), 'chrome', 0.008)
-    mesh(r, 'glass', cyl(0.058, 0.004, 'z', (0.12, 0.09, -0.016), 32), 'mirror')
+    mesh(r, 'base', cyl(0.020, 0.014, 'x', (0.006, -0.020, 0.0), 20), 'chrome', 0.003)
+    mesh(r, 'stalk', tube(rounded_poly([(0.0, -0.02, 0.0), (0.06, 0.0, 0.0), (0.105, 0.075, 0.0)], 0.032), 0.008, 14), 'chrome')
+    mesh(r, 'head', lathe([(0.0, 0.028), (0.028, 0.025), (0.052, 0.014), (0.066, -0.004), (0.066, -0.016), (0.058, -0.016), (0.056, -0.006), (0.0, 0.018)], 36, closed=False).move(0.125, 0.095, 0.0), 'chrome', 0.0, 2, 55)
+    mesh(r, 'glass', cyl(0.058, 0.004, 'z', (0.125, 0.095, -0.017), 32), 'mirror')
 
 
 # --------------------------------------------------------------------------- manillas (lado derecho, +x hacia fuera)
 def handles():
     r = part('handle_bar')
-    mesh(r, 'recess', box(0.004, 0.045, 0.20, (0.002, 0, 0)), 'dark', 0.002)
-    mesh(r, 'bar', box(0.024, 0.03, 0.18, (0.012, 0, 0)), 'trim', 0.011, 4)
+    # Hueco ergonómico oscuro bajo la manilla + arco de agarre esculpido + bombín
+    mesh(r, 'recess', prism(rrect(0.19, 0.054, 0.020, 4), 0.008, 'zy', (0.002, 0, -0.006)), 'dark', 0.003)
+    bar_pts = rounded_poly([(0.004, 0.0, 0.088), (0.024, 0.0, 0.068), (0.028, 0.0, 0.0), (0.024, 0.0, -0.068), (0.004, 0.0, -0.088)], 0.024, 5)
+    mesh(r, 'bar', sweep(bar_pts, rrect(0.014, 0.024, 0.006), up=(0, 1, 0)), 'trim', 0.0, 2, 48)
+    mesh(r, 'cap', box(0.018, 0.026, 0.032, (0.009, 0, -0.096)), 'trim', 0.006, 3)
 
     r = part('handle_pull')
-    mesh(r, 'bar', box(0.018, 0.024, 0.20, (0.04, 0, 0)), 'trim', 0.009, 4)
-    mesh(r, 'posts', box(0.04, 0.016, 0.022, (0.02, 0, 0.085)).merge(box(0.04, 0.016, 0.022, (0.02, 0, -0.085))), 'trim', 0.006)
+    mesh(r, 'recess', prism(rrect(0.20, 0.052, 0.018, 4), 0.006, 'zy', (0.002, 0, 0)), 'dark', 0.002)
+    pull_pts = rounded_poly([(0.004, 0, 0.092), (0.036, 0, 0.075), (0.038, 0, -0.075), (0.004, 0, -0.092)], 0.020, 4)
+    mesh(r, 'bar', sweep(pull_pts, rrect(0.014, 0.022, 0.006), up=(0, 1, 0)), 'trim', 0.0, 2, 45)
 
     r = part('handle_classic')
-    mesh(r, 'lever', box(0.02, 0.026, 0.14, (0.012, 0, -0.01)), 'trim', 0.009, 4)
-    mesh(r, 'lock', cyl(0.012, 0.014, 'x', (0.007, 0, 0.09), 20), 'trim', 0.003)
+    mesh(r, 'recess', prism(rrect(0.18, 0.044, 0.016, 4), 0.005, 'zy', (0.002, 0, 0.01)), 'dark', 0.002)
+    mesh(r, 'lever', box(0.022, 0.026, 0.145, (0.013, 0, -0.01)), 'trim', 0.009, 4)
+    mesh(r, 'lock', cyl(0.013, 0.016, 'x', (0.008, 0, 0.092), 20), 'trim', 0.003)
 
     r = part('handle_popout')
-    mesh(r, 'recess', box(0.004, 0.036, 0.17, (0.002, 0, 0)), 'dark', 0.002)
-    mesh(r, 'paddle', box(0.012, 0.02, 0.12, (0.008, 0, 0)), 'trim', 0.005)
+    mesh(r, 'recess', prism(rrect(0.175, 0.040, 0.014, 4), 0.006, 'zy', (0.002, 0, 0)), 'dark', 0.002)
+    mesh(r, 'paddle', box(0.012, 0.022, 0.135, (0.008, 0, 0)), 'trim', 0.005, 3)
 
     r = part('handle_flush')
-    mesh(r, 'plate', box(0.005, 0.022, 0.16, (0.0025, 0, 0)), 'trim', 0.002)
+    mesh(r, 'recess', prism(rrect(0.17, 0.032, 0.010, 4), 0.004, 'zy', (0.001, 0, 0)), 'dark', 0.001)
+    mesh(r, 'plate', box(0.005, 0.022, 0.155, (0.003, 0, 0)), 'trim', 0.002)
 
 
 # --------------------------------------------------------------------------- alerones (origen en el borde trasero del maletero)
@@ -493,15 +555,23 @@ def bumpers():
 
 # --------------------------------------------------------------------------- escapes (origen en la cara, +z hacia fuera)
 def exhausts():
-    r = part('exhaust_round')       # radio de diseño 0.05
-    mesh(r, 'tip', lathe([(0.050, -0.12), (0.050, 0.0), (0.056, 0.014), (0.056, 0.030), (0.051, 0.037), (0.044, 0.031), (0.042, -0.02), (0.042, -0.12)], 32), 'chrome')
-    mesh(r, 'inner', cyl(0.042, 0.01, 'z', (0, 0, -0.02), 32), 'dark')
+    r = part('exhaust_round')       # radio de diseño 0.05 con reborde oscuro integrado en el paragolpes
+    mesh(r, 'surround', lathe([(0.055, -0.025), (0.068, -0.025), (0.068, 0.008), (0.062, 0.012), (0.053, 0.006), (0.053, -0.025)], 36), 'gloss', 0.0, 2, 42)
+    tip = lathe([(0.048, -0.12), (0.048, 0.002), (0.054, 0.016), (0.054, 0.036), (0.049, 0.042), (0.042, 0.036), (0.040, -0.035), (0.040, -0.12)], 36)
+    # Corte biselado deportivo hacia abajo (+y sobresale ligeramente más que -y)
+    tip.map(lambda x, y, z: (x, y, z + (0.009 * (y / 0.054) if z > 0.004 else 0.0)))
+    mesh(r, 'tip', tip, 'chrome', 0.0, 2, 50)
+    mesh(r, 'inner', cyl(0.040, 0.018, 'z', (0, 0, -0.025), 32), 'dark')
+    mesh(r, 'baffle', lathe([(0.026, -0.025), (0.030, -0.025), (0.030, 0.006), (0.026, 0.006)], 24), 'steel')
 
-    r = part('exhaust_rect')        # 0.20 x 0.07
-    frame = Geo().merge(box(0.20, 0.014, 0.06, (0, 0.028, 0)), box(0.20, 0.014, 0.06, (0, -0.028, 0)),
-                        box(0.014, 0.07, 0.06, (-0.093, 0, 0)), box(0.014, 0.07, 0.06, (0.093, 0, 0)))
-    mesh(r, 'frame', frame, 'chrome', 0.005)
-    mesh(r, 'inner', box(0.175, 0.045, 0.01, (0, 0, -0.015)), 'dark')
+    r = part('exhaust_rect')        # salida trapezoidal/rectangular biselada con marco oscuro y doble cámara
+    outer_r = [(-0.106, -0.038), (0.106, -0.038), (0.114, 0.034), (-0.114, 0.034)]
+    mesh(r, 'surround', prism(outer_r, 0.032, 'xy', (0, 0, -0.006)), 'gloss', 0.006, 2)
+    frame = Geo().merge(box(0.205, 0.013, 0.068, (0, 0.029, 0.006)), box(0.194, 0.013, 0.068, (0, -0.029, 0.006)),
+                        box(0.013, 0.068, 0.068, (-0.096, 0, 0.006)), box(0.013, 0.068, 0.068, (0.096, 0, 0.006)))
+    mesh(r, 'frame', frame, 'chrome', 0.004, 2)
+    mesh(r, 'divider', box(0.010, 0.050, 0.042, (0, 0, -0.004)), 'darkchrome', 0.002)
+    mesh(r, 'inner', box(0.180, 0.046, 0.012, (0, 0, -0.020)), 'dark')
 
 
 # --------------------------------------------------------------------------- detalles de techo, capó y frontal
@@ -1000,13 +1070,18 @@ def exterior_details():
         if kind == 'slotted':
             mesh(r, 'slots', ring_of(lambda: box(0.07, 0.0045, 0.0295).rot('z', 0.55), 8, 0.155), 'dark')
 
-    # Pinza de freno deportiva: bloque curvo que abraza el borde del disco (arriba, en +y)
+    # Pinza de freno deportiva 6 pistones (Brembo monobloque): cuerpo curvo, pistones, puente y pastillas
     r = part('caliper_sport')
-    arc = [(0.195 * math.sin(a), 0.195 * math.cos(a), 0.0) for a in [-0.55 + 1.1 * k / 12 for k in range(13)]]
-    body = sweep(arc, rrect(0.075, 0.075, 0.012), up=(0.0, 0.0, 1.0))
-    mesh(r, 'body', body, 'red', 0.004)
-    mesh(r, 'bridge', sweep(arc[3:10], rrect(0.03, 0.08, 0.006), up=(0.0, 0.0, 1.0)).move(0, 0.03, 0), 'red', 0.003)
-    mesh(r, 'pins', Geo().merge(cyl(0.007, 0.08, 'z', (-0.06, 0.215, 0), 12), cyl(0.007, 0.08, 'z', (0.06, 0.215, 0), 12)), 'chrome')
+    arc = [(0.195 * math.sin(a), 0.195 * math.cos(a), 0.0) for a in [-0.55 + 1.1 * k / 14 for k in range(15)]]
+    body = sweep(arc, rrect(0.072, 0.078, 0.014), up=(0.0, 0.0, 1.0))
+    pistons = Geo()
+    for ang in (-0.34, 0.0, 0.34):
+        px, py = 0.175 * math.sin(ang), 0.175 * math.cos(ang)
+        pistons.merge(cyl(0.019, 0.090, 'z', (px, py, 0), 18))
+    mesh(r, 'body', body.merge(pistons), 'red', 0.004, 2, 42)
+    mesh(r, 'bridge', sweep(arc[3:12], rrect(0.028, 0.084, 0.006), up=(0.0, 0.0, 1.0)).move(0, 0.032, 0), 'red', 0.003)
+    mesh(r, 'pads', sweep(arc[2:13], rrect(0.044, 0.034, 0.004), up=(0.0, 0.0, 1.0)).move(0, -0.012, 0), 'steel')
+    mesh(r, 'pins', Geo().merge(cyl(0.007, 0.088, 'z', (-0.064, 0.212, 0), 12), cyl(0.007, 0.088, 'z', (0.064, 0.212, 0), 12), cyl(0.006, 0.018, 'y', (0.0, 0.246, 0.022), 8)), 'chrome')
     r = part('caliper_classic')
     arc = [(0.19 * math.sin(a), 0.19 * math.cos(a), 0.0) for a in [-0.35 + 0.7 * k / 8 for k in range(9)]]
     mesh(r, 'body', sweep(arc, rrect(0.055, 0.07, 0.01), up=(0.0, 0.0, 1.0)), 'red', 0.004)
@@ -1330,6 +1405,12 @@ def lower_fascia_parts():
 
 def main():
     global MATS
+    import sys
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import moto_parts
+
     MATS = reset_scene()
     seat_front()
     seat_rear()
@@ -1351,6 +1432,12 @@ def main():
     parametric_grille()
     suv_rear_parts()
     lower_fascia_parts()
+    moto_parts.build_moto_parts({
+        'Geo': Geo, 'box': box, 'cyl': cyl, 'sphere': sphere, 'lathe': lathe,
+        'prism': prism, 'sweep': sweep, 'tube': tube, 'rrect': rrect,
+        'rounded_poly': rounded_poly, 'ring_of': ring_of, 'naca': naca,
+        'part': part, 'mesh': mesh,
+    })
     bpy.ops.export_scene.gltf(
         filepath=OUT, export_format='GLB', export_apply=True, export_yup=True,
         export_cameras=False, export_lights=False, export_extras=False, export_texcoords=True,
