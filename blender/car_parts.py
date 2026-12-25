@@ -1403,6 +1403,67 @@ def lower_fascia_parts():
     mesh(r, 'blade', sweep([(-0.5 + k / 10, 0.0, 0.0) for k in range(11)], [(-0.03, -0.006), (0.012, -0.010), (0.016, 0.0), (0.012, 0.010), (-0.03, 0.006)]), 'alu', 0.002)
 
 
+def pro_realism_car_parts():
+    """Piezas automotrices de alta definición esculpidas en Blender 4.0:
+    emblema 3D biselado, módulo óptico Matrix-LED y clúster OLED trasero por capas.
+    """
+    # 1. Emblema / escudo 3D cromado con esmalte negro piano y cúpula de cristal (+Z hacia delante)
+    r = part('emblem_crest')
+    ring_prof = [
+        (0.036, -0.004), (0.044, -0.004), (0.045, 0.002),
+        (0.043, 0.007), (0.039, 0.0085), (0.0365, 0.0055), (0.036, -0.004),
+    ]
+    mesh(r, 'bezel', lathe(ring_prof, 40).rot('x', math.pi / 2), 'chrome', smooth=55)
+    mesh(r, 'enamel', cyl(0.0385, 0.006, 'z', (0, 0, 0.001), 36), 'gloss')
+    # Estrella / cresta 3D biselada de tres puntas en el centro del escudo
+    crest = Geo()
+    for k in range(3):
+        ang = math.pi / 2 + k * 2 * math.pi / 3
+        blade = prism([(-0.0045, 0.0), (0.0045, 0.0), (0.0012, 0.035), (-0.0012, 0.035)], 0.0055, 'xy', (0, 0, 0.0045))
+        crest.merge(blade.rot('z', ang))
+    crest.merge(cyl(0.008, 0.0065, 'z', (0, 0, 0.005), 18))
+    mesh(r, 'crest', crest, 'chrome', 0.0012, 2, 42)
+    dome_prof = [(0.001, 0.0095), (0.018, 0.0090), (0.032, 0.0072), (0.038, 0.0050)]
+    mesh(r, 'dome', lathe(dome_prof, 32, closed=False).rot('x', math.pi / 2), 'lens', smooth=65)
+
+    # 2. Módulo óptico Matrix-LED (doble proyector de cristal, disipador oscuro y guía DRL; +Z delante)
+    r = part('lamp_matrix_pod')
+    # Carcasa / disipador metálico oscuro con aletas laterales
+    body_g = box(0.165, 0.044, 0.068, (0, 0, -0.022))
+    fins = Geo()
+    for k in range(-3, 4):
+        fins.merge(box(0.004, 0.048, 0.042, (k * 0.022, 0.002, -0.028)))
+    mesh(r, 'heatsink', body_g.merge(fins), 'darkchrome', 0.003, 2, 40)
+    # Dos proyectores ópticos con bisel cromado, lente convexa de cristal y núcleo LED
+    shrouds, lenses, cores = Geo(), Geo(), Geo()
+    for sx in (-0.042, 0.042):
+        sh_prof = [(0.015, -0.012), (0.024, -0.012), (0.026, 0.008), (0.021, 0.015), (0.016, 0.013), (0.015, -0.012)]
+        shrouds.merge(lathe(sh_prof, 28).rot('x', math.pi / 2).move(sx, 0.004, 0.004))
+        ln_prof = [(0.001, 0.019), (0.009, 0.0175), (0.015, 0.0135), (0.017, 0.007)]
+        lenses.merge(lathe(ln_prof, 24, closed=False).rot('x', math.pi / 2).move(sx, 0.004, 0.004))
+        cores.merge(cyl(0.012, 0.006, 'z', (sx, 0.004, 0.004), 20))
+    mesh(r, 'shrouds', shrouds, 'chrome', smooth=55)
+    mesh(r, 'lenses', lenses, 'lens', smooth=65)
+    mesh(r, 'cores', cores, 'light')
+    # Firma acrílica inferior tipo ceja LED
+    drl = sweep([(-0.078, -0.017, 0.010), (-0.028, -0.018, 0.014), (0.032, -0.016, 0.014), (0.078, -0.008, 0.008)],
+                rrect(0.007, 0.006, 0.0025), up=(0, 1, 0))
+    mesh(r, 'drl', drl, 'light')
+
+    # 3. Clúster trasero OLED 3D con láminas flotantes escalonadas (+Z hacia fuera / atrás)
+    r = part('lamp_oled_cluster')
+    mesh(r, 'tray', box(0.185, 0.048, 0.048, (0, 0, -0.016)), 'gloss', 0.004, 2, 40)
+    oled = Geo()
+    for i, x0 in enumerate((-0.062, -0.022, 0.018, 0.058)):
+        z_step = 0.003 + i * 0.0015
+        fin = prism([(-0.014, -0.014), (0.011, -0.014), (0.017, 0.014), (-0.008, 0.014)], 0.007, 'xy', (x0, 0.003, z_step))
+        oled.merge(fin.rot('y', -0.18, (x0, 0.003, z_step)))
+    mesh(r, 'oled_fins', oled, 'light_red', 0.0015, 2, 40)
+    # Tira inferior fina de marcha atrás / acento cromado
+    mesh(r, 'accent', box(0.160, 0.005, 0.008, (0, -0.016, 0.006)), 'chrome', 0.0015)
+    mesh(r, 'reverse', box(0.058, 0.009, 0.007, (-0.042, -0.015, 0.008)), 'lens', 0.002)
+
+
 def main():
     global MATS
     import sys
@@ -1432,6 +1493,7 @@ def main():
     parametric_grille()
     suv_rear_parts()
     lower_fascia_parts()
+    pro_realism_car_parts()
     moto_parts.build_moto_parts({
         'Geo': Geo, 'box': box, 'cyl': cyl, 'sphere': sphere, 'lathe': lathe,
         'prism': prism, 'sweep': sweep, 'tube': tube, 'rrect': rrect,
