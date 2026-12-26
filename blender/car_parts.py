@@ -36,6 +36,7 @@ ROLES = {   # color solo para la vista previa en Blender
     'moto_case_grey': (0.45, 0.47, 0.50), 'moto_satin': (0.08, 0.09, 0.10), 'moto_matte': (0.10, 0.10, 0.11),
     'moto_fork': (0.85, 0.52, 0.06), 'moto_frame': (0.82, 0.14, 0.14), 'moto_alu': (0.78, 0.80, 0.84),
     'moto_tail_lens': (0.55, 0.04, 0.03),
+    'barrel': (0.06, 0.07, 0.08), 'rim_dark': (0.11, 0.12, 0.15),
 }
 
 
@@ -1464,6 +1465,209 @@ def pro_realism_car_parts():
     mesh(r, 'reverse', box(0.058, 0.009, 0.007, (-0.042, -0.015, 0.008)), 'lens', 0.002)
 
 
+def modern_2026_car_parts():
+    """Llantas forjadas 3D cóncavas (4 diseños de 0.25 m de radio, cara +Z) y hardware moderno 2026:
+    pod LiDAR de techo, branquia de carbono en aleta, luz F1 de difusor, radar ADAS, retrovisor 2026 y manilla LED.
+    """
+    def _rot_xy(pt, ang):
+        c, s = math.cos(ang), math.sin(ang)
+        return (pt[0] * c - pt[1] * s, pt[0] * s + pt[1] * c, pt[2])
+
+    def _wheel_base(r, center_lock=False, deep_dish=False):
+        barrel_prof = [
+            (0.228, -0.175), (0.236, -0.165), (0.238, -0.052), (0.231, -0.018),
+            (0.244,  0.014), (0.250,  0.025), (0.250,  0.033), (0.242,  0.034),
+            (0.234,  0.020), (0.225, -0.026), (0.225, -0.165),
+        ]
+        mesh(r, 'barrel', lathe(barrel_prof, 48, closed=True), 'barrel', smooth=55)
+        if deep_dish:
+            lip_prof = [
+                (0.231, -0.014), (0.244, 0.012), (0.251, 0.027),
+                (0.249,  0.035), (0.241, 0.033), (0.233, 0.016),
+            ]
+            mesh(r, 'lip', lathe(lip_prof, 48, closed=True), 'chrome', smooth=55)
+        else:
+            lip_prof = [
+                (0.238, 0.019), (0.247, 0.026), (0.251, 0.031),
+                (0.248, 0.035), (0.240, 0.032), (0.236, 0.023),
+            ]
+            mesh(r, 'lip', lathe(lip_prof, 48, closed=True), 'rim', smooth=55)
+            mesh(r, 'diamond_edge', lathe([(0.246, 0.030), (0.251, 0.032), (0.249, 0.0355), (0.244, 0.0335)], 48, closed=True), 'chrome', smooth=55)
+
+        mesh(r, 'valve', cyl(0.0040, 0.020, 'y', (0.0, 0.222, 0.008), 10), 'chrome')
+        mesh(r, 'valve_cap', cyl(0.0048, 0.006, 'y', (0.0, 0.210, 0.008), 10), 'gloss')
+
+        hub_prof = [
+            (0.0, -0.052), (0.066, -0.052), (0.072, -0.038), (0.064, -0.020),
+            (0.040, -0.017), (0.032, -0.015), (0.0, -0.015),
+        ]
+        mesh(r, 'hub', lathe(hub_prof, 36, closed=False), 'rim_dark', smooth=48)
+        if center_lock:
+            mesh(r, 'center_lock', cyl(0.036, 0.024, 'z', (0, 0, -0.010), 8), 'red', 0.003, 2, 35)
+            mesh(r, 'lock_ring', lathe([(0.024, -0.018), (0.044, -0.018), (0.046, -0.010), (0.038, -0.006), (0.024, -0.006)], 28, closed=True), 'chrome', smooth=45)
+            mesh(r, 'lock_core', cyl(0.021, 0.026, 'z', (0, 0, -0.006), 16), 'darkchrome', 0.002)
+        else:
+            mesh(r, 'cap', cyl(0.029, 0.010, 'z', (0, 0, -0.012), 24), 'gloss', 0.002)
+            mesh(r, 'cap_ring', lathe([(0.025, -0.008), (0.030, -0.008), (0.030, -0.004), (0.026, -0.004)], 24, closed=True), 'chrome', smooth=45)
+            mesh(r, 'cap_dot', cyl(0.009, 0.005, 'z', (0, 0, -0.006), 16), 'chrome')
+            wells, lugs = Geo(), Geo()
+            for k in range(5):
+                a = 2.0 * math.pi * k / 5.0
+                lx, ly = 0.048 * math.cos(a), 0.048 * math.sin(a)
+                wells.merge(cyl(0.0105, 0.014, 'z', (lx, ly, -0.020), 12))
+                lugs.merge(cyl(0.0068, 0.018, 'z', (lx, ly, -0.015), 6))
+            mesh(r, 'lug_wells', wells, 'dark')
+            mesh(r, 'lugs', lugs, 'chrome')
+
+    def _spoke_pair(face_g, back_g, pts, sec_face, sec_back, up=(0.0, 0.0, 1.0)):
+        face_g.merge(sweep(pts, sec_face, up=up))
+        back_pts = [(p[0], p[1], p[2] - 0.0065) for p in pts]
+        back_g.merge(sweep(back_pts, sec_back, up=up))
+
+    # 1. Llanta Forjada Cóncava 21" Split Y-Spoke (bitono diamantada + nervio oscuro)
+    # En sweep con up=(0,0,1): rrect(ancho_tangencial, grosor_axial_Z, radio)
+    r = part('rim_forged_y5')
+    _wheel_base(r, center_lock=False, deep_dish=False)
+    s_face, s_back = Geo(), Geo()
+    for i in range(5):
+        base_a = 2.0 * math.pi * i / 5.0
+        root_pts = [_rot_xy((rr, 0.0, zz), base_a) for (rr, zz) in ((0.050, -0.030), (0.078, -0.023), (0.104, -0.014))]
+        _spoke_pair(s_face, s_back, root_pts, rrect(0.022, 0.010, 0.003, 2), rrect(0.029, 0.016, 0.003, 2))
+        for sign in (-1.0, 1.0):
+            arm = []
+            for k in range(6):
+                t = k / 5.0
+                rr = 0.096 + 0.144 * t
+                ang = base_a + sign * (0.055 + 0.210 * (t ** 0.92))
+                zz = -0.016 + 0.038 * (t ** 1.15)
+                arm.append((rr * math.cos(ang), rr * math.sin(ang), zz))
+            _spoke_pair(s_face, s_back, arm, rrect(0.0135, 0.0085, 0.0025, 2), rrect(0.0195, 0.0145, 0.003, 2))
+    mesh(r, 'spokes_face', s_face, 'rim', smooth=50)
+    mesh(r, 'spokes_back', s_back, 'rim_dark', smooth=45)
+
+    # 2. Llanta 2026 EV Aero Turbina Direccional (10 palas diamantadas + insertos aero carbono)
+    r = part('rim_aero_turbine')
+    _wheel_base(r, center_lock=False, deep_dish=False)
+    t_face, t_carb = Geo(), Geo()
+    for i in range(10):
+        base_a = 2.0 * math.pi * i / 10.0
+        blade = []
+        for k in range(7):
+            t = k / 6.0
+            rr = 0.054 + 0.186 * t
+            ang = base_a + 0.34 * (t ** 1.22)
+            zz = -0.024 + 0.046 * (t ** 1.1)
+            blade.append((rr * math.cos(ang), rr * math.sin(ang), zz))
+        t_face.merge(sweep(blade, rrect(0.019, 0.010, 0.003, 2), up=(0.0, 0.0, 1.0)))
+        if i % 2 == 0:
+            aero_pts = []
+            for k in range(6):
+                t = k / 5.0
+                rr = 0.088 + 0.145 * t
+                ang = base_a + 0.30 * (t ** 1.18) + 0.21
+                zz = -0.022 + 0.035 * (t ** 1.1)
+                aero_pts.append((rr * math.cos(ang), rr * math.sin(ang), zz))
+            t_carb.merge(sweep(aero_pts, rrect(0.052, 0.007, 0.0025, 2), up=(0.0, 0.0, 1.0)))
+    mesh(r, 'blades', t_face, 'rim', smooth=55)
+    mesh(r, 'aero_inserts', t_carb, 'carbon', smooth=48)
+
+    # 3. Llanta Motorsport Mesh Forjada 10 Pares + Monotuerca Roja (BBS FI-R / Hypercar)
+    r = part('rim_motorsport_mesh')
+    _wheel_base(r, center_lock=True, deep_dish=False)
+    m_face, m_back = Geo(), Geo()
+    for i in range(10):
+        base_a = 2.0 * math.pi * i / 10.0
+        for sign in (-1.0, 1.0):
+            arm = []
+            for k in range(6):
+                t = k / 5.0
+                rr = 0.052 + 0.188 * t
+                ang = base_a + sign * (0.042 + 0.105 * t)
+                zz = -0.036 + 0.057 * (t ** 1.15)
+                arm.append((rr * math.cos(ang), rr * math.sin(ang), zz))
+            _spoke_pair(m_face, m_back, arm, rrect(0.0095, 0.008, 0.002, 2), rrect(0.014, 0.0135, 0.0025, 2))
+    mesh(r, 'mesh_face', m_face, 'rim', smooth=50)
+    mesh(r, 'mesh_back', m_back, 'rim_dark', smooth=45)
+
+    # 4. Llanta Cóncava 5 Radios Estrella Esculpidos Deep-Dish (canal fresado interior)
+    r = part('rim_star5_concave')
+    _wheel_base(r, center_lock=False, deep_dish=True)
+    st_face, st_back = Geo(), Geo()
+    for i in range(5):
+        base_a = 2.0 * math.pi * i / 5.0
+        spine = []
+        for k in range(6):
+            t = k / 5.0
+            rr = 0.050 + 0.186 * t
+            zz = -0.036 + 0.048 * (t ** 1.2)
+            spine.append((rr * math.cos(base_a), rr * math.sin(base_a), zz))
+        st_back.merge(sweep(spine, rrect(0.046, 0.014, 0.004, 2), up=(0.0, 0.0, 1.0)))
+        for sign in (-1.0, 1.0):
+            rail = []
+            for k in range(6):
+                t = k / 5.0
+                rr = 0.056 + 0.183 * t
+                ang = base_a + sign * (0.145 - 0.068 * t)
+                zz = -0.028 + 0.049 * (t ** 1.15)
+                rail.append((rr * math.cos(ang), rr * math.sin(ang), zz))
+            st_face.merge(sweep(rail, rrect(0.0135, 0.009, 0.0025, 2), up=(0.0, 0.0, 1.0)))
+    mesh(r, 'star_face', st_face, 'rim', smooth=50)
+    mesh(r, 'star_pocket', st_back, 'rim_dark', smooth=48)
+
+    # 5. Pod LiDAR + Cámaras ADAS integrado sobre cabecera del parabrisas (EX90/Emeya/SU7 2026)
+    r = part('lidar_roof_pod')
+    shell = prism([(-0.088, 0.0), (0.072, 0.0), (0.084, 0.022), (0.048, 0.036), (-0.030, 0.032), (-0.088, 0.008)], 0.34)
+    mesh(r, 'shell', shell, 'gloss', 0.012, 3, 55)
+    mesh(r, 'visor', box(0.28, 0.018, 0.016, (0.0, 0.017, 0.078)), 'glass', 0.004, 2, 55)
+    mesh(r, 'emitter', box(0.14, 0.008, 0.010, (0.0, 0.017, 0.072)), 'darkchrome', 0.002)
+    cams = Geo()
+    for cx in (-0.095, 0.095):
+        cams.merge(cyl(0.0065, 0.008, 'z', (cx, 0.017, 0.076), 14))
+    mesh(r, 'cameras', cams, 'chrome')
+
+    # 6. Branquia aerodinámica 3D en carbono tras paso de rueda delantero (+X hacia fuera)
+    r = part('fender_aero_vent')
+    mesh(r, 'recess', prism([(-0.042, -0.115), (0.032, -0.115), (0.050, 0.115), (-0.022, 0.115)], 0.014, 'zy', (0.003, 0.0, 0.0)), 'dark', 0.003)
+    mesh(r, 'surround', prism([(-0.048, -0.122), (0.038, -0.122), (0.058, 0.122), (-0.028, 0.122)], 0.010, 'zy', (0.006, 0.0, 0.0)), 'carbon', 0.003)
+    strakes = Geo()
+    for sy in (-0.052, 0.0, 0.052):
+        strakes.merge(box(0.016, 0.009, 0.072, (0.012, sy, 0.004 + sy * 0.14)))
+    mesh(r, 'strakes', strakes, 'carbon', 0.002)
+    mesh(r, 'blade', box(0.018, 0.21, 0.014, (0.015, 0.0, 0.032)).rot('x', 0.09, (0.015, 0.0, 0.032)), 'alu', 0.003)
+
+    # 7. Luz trasera central vertical tipo F1 / GT para difusor (+Z hacia fuera)
+    r = part('f1_rain_light')
+    mesh(r, 'bezel', prism([(-0.026, -0.042), (0.026, -0.042), (0.020, 0.042), (-0.020, 0.042)], 0.024, 'xy', (0, 0, -0.006)), 'carbon', 0.004)
+    mesh(r, 'led_core', box(0.026, 0.058, 0.008, (0, 0, 0.006)), 'light_red', 0.002)
+    mesh(r, 'lens', box(0.034, 0.068, 0.006, (0, 0, 0.011)), 'lens', 0.002)
+
+    # 8. Módulo radar ADAS frontal + cámara 360° (+Z hacia delante)
+    r = part('adas_radar_pod')
+    mesh(r, 'bezel', box(0.165, 0.088, 0.020, (0, 0, 0.0)), 'darkchrome', 0.005)
+    mesh(r, 'plate', box(0.148, 0.072, 0.012, (0, 0, 0.008)), 'gloss', 0.003)
+    mesh(r, 'cam_ring', cyl(0.011, 0.010, 'z', (0, 0.054, 0.006), 16), 'chrome')
+    mesh(r, 'cam_lens', cyl(0.007, 0.012, 'z', (0, 0.054, 0.009), 16), 'glass')
+
+    # 9. Retrovisor aerodinámico 2026 de doble brazo con carcasa de carbono y cámara 360° (+X derecha)
+    r = part('mirror_aero_2026')
+    mesh(r, 'base', prism([(-0.048, -0.018), (0.052, -0.014), (0.038, 0.018), (-0.042, 0.020)], 0.018, 'zy', (0.009, -0.004, 0.0)), 'gloss', 0.004, 2)
+    mesh(r, 'stalk_low', sweep([(0.010, -0.008, 0.004), (0.072, 0.012, -0.004), (0.130, 0.026, -0.012)], rrect(0.038, 0.012, 0.004), up=(0, 1, 0)), 'gloss', 0.0, 2, 48)
+    mesh(r, 'stalk_top', sweep([(0.012, 0.014, 0.002), (0.070, 0.044, 0.000), (0.132, 0.056, -0.008)], rrect(0.026, 0.010, 0.003), up=(0, 1, 0)), 'carbon', 0.0, 2, 48)
+    cap_pts = [(0.105, 0.042, -0.004), (0.175, 0.046, -0.010), (0.245, 0.048, -0.024), (0.278, 0.046, -0.034)]
+    mesh(r, 'cap_top', sweep(cap_pts, rrect(0.048, 0.036, 0.014, 3), up=(0, 1, 0)), 'carbon', 0.0, 2, 58)
+    mesh(r, 'cap_bot', sweep([(p[0], p[1] - 0.014, p[2] - 0.002) for p in cap_pts], rrect(0.038, 0.024, 0.009, 3), up=(0, 1, 0)), 'gloss', 0.0, 2, 52)
+    mesh(r, 'mirror_glass', prism(rrect(0.155, 0.058, 0.018, 4), 0.005, 'xy', (0.192, 0.040, -0.046)).rot('y', 0.18, (0.192, 0.040, -0.046)), 'mirror')
+    mesh(r, 'led_blade', sweep([(0.118, 0.038, 0.022), (0.185, 0.042, 0.018), (0.258, 0.044, -0.008)], rrect(0.006, 0.0045, 0.002), up=(0, 1, 0)), 'amber')
+    mesh(r, 'puddle_cam', cyl(0.007, 0.010, 'y', (0.165, 0.012, -0.014), 14), 'chrome')
+    mesh(r, 'puddle_lens', cyl(0.0045, 0.006, 'y', (0.165, 0.006, -0.014), 14), 'glass')
+
+    # 10. Manilla enrasada iluminada 2026 (+X derecha)
+    r = part('handle_flush_led')
+    mesh(r, 'recess', prism(rrect(0.178, 0.036, 0.011, 4), 0.005, 'zy', (0.001, 0, 0)), 'dark', 0.0015)
+    mesh(r, 'blade', box(0.008, 0.024, 0.156, (0.005, 0, 0)), 'paint', 0.0025, 2)
+    mesh(r, 'led_strip', box(0.006, 0.004, 0.138, (0.007, -0.013, 0)), 'light', 0.001)
+
+
 def main():
     global MATS
     import sys
@@ -1494,6 +1698,7 @@ def main():
     suv_rear_parts()
     lower_fascia_parts()
     pro_realism_car_parts()
+    modern_2026_car_parts()
     moto_parts.build_moto_parts({
         'Geo': Geo, 'box': box, 'cyl': cyl, 'sphere': sphere, 'lathe': lathe,
         'prism': prism, 'sweep': sweep, 'tube': tube, 'rrect': rrect,
