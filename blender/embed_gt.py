@@ -1,7 +1,7 @@
-"""Cuantiza e incrusta blender/gt_fastback.glb en <script id="gtFastbackGlb"> preservando shape keys.
+"""Cuantiza e incrusta blender/modern_cars.glb (3 carrocerías 2026 en Blender 4.0) en <script id="gtFastbackGlb"> preservando shape keys.
 
 Uso:
-    blender -b --factory-startup --python blender/gt_fastback.py
+    blender -b --factory-startup --python blender/modern_cars.py
     python3 blender/embed_gt.py
 """
 import base64
@@ -11,22 +11,22 @@ import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HTML = ROOT / 'Parametric Car 3D Studio (2).html'
-RAW = ROOT / 'blender' / 'gt_fastback.glb'
-PACKED = ROOT / 'blender' / 'gt_fastback.q.glb'
+RAW = ROOT / 'blender' / 'modern_cars.glb'
+PACKED = ROOT / 'blender' / 'modern_cars.q.glb'
 
 if not RAW.exists():
-    raise SystemExit(f'No existe {RAW}; ejecuta primero blender/gt_fastback.py')
+    raise SystemExit(f'No existe {RAW}; ejecuta primero blender/modern_cars.py')
 
 # Cuantizar con gltfpack del repositorio (mantiene nombres de nodo, materiales y los 5 morph targets)
 node_script = (
     "const fs=require('fs'),gp=require('./vendor/gltfpack/library.js');"
     "(async()=>{"
-    "const inp=new Uint8Array(fs.readFileSync('blender/gt_fastback.glb'));"
+    "const inp=new Uint8Array(fs.readFileSync('blender/modern_cars.glb'));"
     "let out=null;"
     "await gp.pack(['-i','in.glb','-o','out.glb','-kn','-km','-kv','-vtf'],{"
     "read:()=>inp,write:(_,d)=>{out=Buffer.from(d);}});"
     "if(!out||!out.length)process.exit(1);"
-    "fs.writeFileSync('blender/gt_fastback.q.glb',out);"
+    "fs.writeFileSync('blender/modern_cars.q.glb',out);"
     "console.log('Packed',inp.length,'->',out.length,'bytes ('+(100-out.length/inp.length*100).toFixed(1)+'% ahorro)');"
     "})();"
 )
