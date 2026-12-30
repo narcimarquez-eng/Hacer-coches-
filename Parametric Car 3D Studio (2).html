@@ -3881,6 +3881,7 @@ function createMaterials(){
     iridescenceThicknessRange: [240, 420], envMapIntensity: 1.6, side: THREE.DoubleSide,
   });
   MAT.tuningStripe = new THREE.MeshPhysicalMaterial({
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     color: 0xffffff, metalness: 0.15, roughness: 0.22, clearcoat: 0.92, clearcoatRoughness: 0.08,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
@@ -11211,7 +11212,7 @@ function buildTuningKit(g, P){
   // 8. FRANJAS RACING / VINILOS DEPORTIVOS TUNING
   if (T.stripes && T.stripes !== 'none'){
     // Vinilo continuo pegado a la chapa (antes eran cajas escalonadas)
-    const addStripSegs = (xPos, w, zStart, zEnd, yFn) => skinSheet(tg, 'TuningStripe', P, { z0: zStart, z1: zEnd, x0: xPos, half: () => w / 2, yAt: yFn, lift: 0.0045, mat: MAT.tuningStripe, nu: 4, nv: 20 });
+    const addStripSegs = (xPos, w, zStart, zEnd, yFn) => skinSheet(tg, 'TuningStripe', P, { z0: zStart, z1: zEnd, x0: xPos, half: () => w / 2, yAt: yFn, lift: 0.012, hem: 0.018, mat: MAT.tuningStripe, nu: 8, nv: 60 });
     if (T.stripes === 'twin-center'){
       for (const sx of [-1, 1]){
         const xS = sx * 0.135;
@@ -16182,7 +16183,8 @@ function rollReal(models = Object.keys(PRESETS)){
     CONFIG.zones = {
       frontBumper: { ...DEFAULTS.zones.frontBumper, height: rnd(0.86, 1.02), curve: rnd(0.35, 0.72), length: rnd(0.74, 1.02) },
       hood:        { ...DEFAULTS.zones.hood, length: rnd(0.95, 1.05), overhang: rnd(0.75, 0.95), noseHeight: rnd(0.86, 1.0), curve: rnd(-0.04, 0.06) },
-      cabin:       { height: rnd(minCabinH + 0.02, Math.min(minCabinH + 0.15, 1.2)), length: rnd(0.95, 1.05) },
+      // La cabina del camión es alta de por sí: no se baja hasta la talla de un adulto sentado
+      cabin:       { height: CONFIG.model === 'truck' ? rnd(0.95, 1.08) : rnd(minCabinH + 0.02, Math.min(minCabinH + 0.15, 1.2)), length: rnd(0.95, 1.05) },
       trunk:       { ...DEFAULTS.zones.trunk, length: rnd(0.90, 1.05), overhang: rnd(0.74, 0.98), tailHeight: rnd(0.88, 1.02), curve: rnd(-0.04, 0.04) },
       rearBumper:  { ...DEFAULTS.zones.rearBumper, height: rnd(0.86, 1.02), curve: rnd(0.35, 0.72), length: rnd(0.66, 0.94) },
     };
@@ -16459,6 +16461,60 @@ function pickPaint(type){
 // DISEÑOS ESTRAMBÓTICOS: proporciones extremas, postura agresiva y aerodinámica a la vista. No exige
 // las medidas de un coche de calle (REALISM), solo que la carrocería sea coherente: contorno sin
 // cruces, ruedas dentro de sus pasos y sitio para un piloto
+// Medidas de un coche que se pueda conducir, por tipo de carrocería. Ningún generador, mutación ni
+// cruce puede salirse de aquí, sea cual sea el nivel de locura: lo flipante va en pintura, piezas y luces.
+//   roof: altura total (m) · width: ancho respecto al modelo · len: largo respecto al modelo
+//   clear: altura libre al suelo (m) · wheel: diámetro de rueda / altura total
+//   glass: alto mínimo de parabrisas (m) · head: hueco mínimo del habitáculo (m)
+//   ws, rake: inclinación de parabrisas y luneta (grados sobre la horizontal)
+const DRIVABLE = {
+  coupe:     { roof: [1.14, 1.48], width: [0.96, 1.10], len: [0.88, 1.08], clear: [0.09, 0.24], wheel: 0.63, glass: 0.36, head: 0.98, ws: [24, 60], rake: [14, 75] },
+  compact:   { roof: [1.34, 1.62], width: [0.96, 1.10], len: [0.84, 1.08], clear: [0.10, 0.30], wheel: 0.54, glass: 0.42, head: 1.08, ws: [27, 65], rake: [20, 86] },
+  sedan:     { roof: [1.30, 1.56], width: [0.96, 1.09], len: [0.88, 1.08], clear: [0.09, 0.32], wheel: 0.59, glass: 0.40, head: 1.06, ws: [26, 62], rake: [16, 75] },
+  limousine: { roof: [1.34, 1.64], width: [0.96, 1.07], len: [0.90, 1.09], clear: [0.09, 0.30], wheel: 0.56, glass: 0.42, head: 1.08, ws: [27, 62], rake: [18, 78] },
+  suv:       { roof: [1.55, 1.98], width: [0.96, 1.08], len: [0.86, 1.06], clear: [0.20, 0.44], wheel: 0.60, glass: 0.44, head: 1.12, ws: [30, 74], rake: [28, 88] },
+  offroad:   { roof: [1.74, 2.12], width: [0.96, 1.08], len: [0.86, 1.08], clear: [0.32, 0.54], wheel: 0.62, glass: 0.44, head: 1.14, ws: [38, 86], rake: [45, 90] },
+  buggy:     { roof: [1.45, 1.80], width: [0.96, 1.10], len: [0.84, 1.10], clear: [0.32, 0.54], wheel: 0.68, glass: 0.40, head: 1.00, ws: [26, 75], rake: [20, 88] },
+  monster:   { roof: [2.15, 2.75], width: [0.96, 1.08], len: [0.86, 1.08], clear: [0.85, 1.10], wheel: 0.73, glass: 0.44, head: 1.14, ws: [32, 82], rake: [35, 90] },
+  truck:     { roof: [2.50, 3.00], width: [0.97, 1.05], len: [0.90, 1.08], clear: [0.45, 0.72], wheel: 0.48, glass: 0.70, head: 1.70, ws: [55, 90], rake: [70, 91] },
+};
+const within = (v, [a, b]) => v >= a - 1e-6 && v <= b + 1e-6;
+const steepness = (up, run) => THREE.MathUtils.radToDeg(Math.atan2(up, run));
+// Nombres de las medidas que se salen (lista vacía: se puede conducir)
+function drivableFaults(P = derive(PRESETS[CONFIG.model])){
+  const D = DRIVABLE[CONFIG.model];
+  if (P.isMoto || P.isBlenderBody || !D) return [];
+  const base = PRESETS[CONFIG.model], C = CONFIG;
+  const len = P.zF - P.zR, wb = P.frontAxleZ - P.rearAxleZ, cab = P.cabinFrontZ - P.cabinRearZ;
+  const ohF = P.zF - P.frontAxleZ, ohR = P.rearAxleZ - P.zR, low = !(P.isBuggy || P.isMonster || P.isTruck);
+  const rules = {
+    // Carrocería: tamaño, altura y aplomo
+    altura: within(P.roofY, D.roof), ancho: within(P.width / base.width, D.width), largo: within(len / base.length, D.len),
+    suelo: within(P.bottomY, D.clear), hueco: P.roofY - P.bottomY - 0.04 >= D.head,
+    vuelco: 2 * P.wheelX >= P.roofY * (P.isTruck ? 0.72 : 0.84),          // vía ancha para su altura
+    cabeceo: Math.abs(C.stance.rake || 0) <= 0.03,
+    // Ruedas: caben, giran y no asoman
+    rueda: 2 * P.wheelR * (C.tire.size || 1) <= D.wheel * P.roofY,
+    asoma: !low || P.wheelX + P.tireW / 2 <= P.halfW + (P.isOffroad ? 0.13 : 0.06) + (C.body.flare || 0) + (C.rally.widebody !== 'none' ? 0.07 : 0),
+    caida: (C.tuning.camber || 0) <= 4,
+    // Voladizos: sin morros ni colas que rocen en una rampa
+    morro: ohF <= Math.min(1.16, wb * 0.39), cola: ohR <= Math.min(1.32, wb * (P.isTruck ? 0.42 : 0.45)), voladizos: ohF + ohR >= wb * 0.30,
+    // Puesto de conducción: sitio dentro y vista por encima del capó
+    parabrisas: P.roofY - P.frontBeltY >= D.glass, luneta: P.roofY - P.rearBeltY >= D.glass * 0.8,
+    habitaculo: !low || within(cab / len, [0.36, 0.68]),
+    asiento: within(P.frontAxleZ - P.cabinFrontZ, P.isTruck ? [-0.2, 1.2] : [0.10, 1.12]),
+    capo: P.hoodFrontZ - P.cabinFrontZ <= len * 0.38,
+    inclinacionDelantera: within(steepness(P.roofY - P.frontBeltY, P.cabinFrontZ - P.roofFrontZ), D.ws),
+    inclinacionTrasera: within(steepness(P.roofY - P.rearBeltY, P.roofRearZ - P.cabinRearZ), D.rake),
+    techo: within(P.roofFrontZ - P.roofRearZ, [cab * 0.32, cab]), cupula: within(C.glass.roofCurve, [-0.02, 0.22]),
+    // Líneas: morro, cintura y maletero a alturas parecidas
+    caidaMorro: within(P.frontBeltY - P.noseTopY, [-0.03, 0.26]), caidaCola: within(P.rearBeltY - P.tailTopY, [-0.09, 0.22]),
+    cintura: within(P.rearBeltY - P.frontBeltY, [-0.06, 0.13]),
+  };
+  return Object.keys(rules).filter(k => !rules[k]);
+}
+const isDrivable = P => drivableFaults(P).length === 0;
+
 const WILD = { headroom: 0.92, cabinSpan: [1.3, 4.4], minHood: 0.10, tyreClear: 0.10 };
 
 // Contorno lateral sin autointersecciones (se comprueba sin suavizar, que es mucho más rápido)
@@ -16484,7 +16540,8 @@ function outlineClean(P){
   return true;
 }
 
-function isBuildableWild(){
+// drivable: false solo comprueba que la geometría se pueda construir (para coches hechos a mano)
+function isBuildableWild(drivable = true){
   const P = derive(PRESETS[CONFIG.model]);
   if (P.isMoto || P.isBlenderBody) return true;
   if (![P.roofY, P.zF, P.zR, P.cabinFrontZ, P.cabinRearZ, P.noseTopY, P.tailTopY, P.frontBeltY, P.rearBeltY].every(Number.isFinite)) return false;
@@ -16498,55 +16555,83 @@ function isBuildableWild(){
     && P.frontAxleZ - P.rearAxleZ > 2 * P.wheelR + 0.4
     && P.roofFrontZ - P.roofRearZ > 0.3
     && (P.isBuggy || P.isMonster || P.isTruck || (!!arches.front && !!arches.rear && wheelsCovered(P)))
+    && (!drivable || isDrivable(P))
     && outlineClean(P);
 }
 
-// madness: 1 = proporciones originales del estrambótico; menos las suaviza y más las exagera
+// Siluetas con carácter: cada una mueve a la vez las medidas que van juntas en un coche de verdad.
+// nose/tail: altura de morro y cola · hood/trunk: voladizos · shift: habitáculo adelante (+) o atrás (−)
+// roof: posición dentro del rango de altura (0 bajo, 1 alto) · span y curve: largo y curvatura del techo
+const SILHOUETTES = {
+  wedge:   { nose: [0.70, 0.80], tail: [0.98, 1.08], hood: [0.86, 1.02], trunk: [0.70, 0.92], shift: [-0.04, 0.06], roof: [0.05, 0.45], span: [0.74, 0.90], curve: [0.00, 0.06] },
+  muscle:  { nose: [0.90, 1.00], tail: [0.94, 1.04], hood: [0.94, 1.06], trunk: [0.72, 0.92], shift: [-0.16, -0.05], roof: [0.15, 0.55], span: [0.76, 0.92], curve: [0.03, 0.10] },
+  fast:    { nose: [0.80, 0.92], tail: [0.92, 1.04], hood: [0.78, 0.96], trunk: [0.68, 0.90], shift: [-0.08, 0.04], roof: [0.05, 0.50], span: [0.66, 0.82], curve: [0.06, 0.15] },
+  cabFwd:  { nose: [0.80, 0.92], tail: [0.92, 1.04], hood: [0.70, 0.86], trunk: [0.74, 0.96], shift: [0.03, 0.12], roof: [0.20, 0.70], span: [0.78, 0.94], curve: [0.04, 0.13] },
+  classic: { nose: [0.90, 1.00], tail: [0.86, 0.98], hood: [0.82, 1.00], trunk: [0.88, 1.06], shift: [-0.06, 0.04], roof: [0.30, 0.85], span: [0.82, 0.98], curve: [0.02, 0.10] },
+  boxy:    { nose: [0.92, 1.00], tail: [0.94, 1.04], hood: [0.70, 0.90], trunk: [0.70, 0.90], shift: [-0.05, 0.05], roof: [0.30, 0.90], span: [0.92, 1.02], curve: [0.00, 0.06] },
+};
+const SILHOUETTES_FOR = {
+  coupe: ['wedge', 'wedge', 'muscle', 'fast', 'fast', 'cabFwd'], sedan: ['wedge', 'muscle', 'fast', 'classic', 'cabFwd'],
+  compact: ['wedge', 'fast', 'cabFwd', 'boxy'], limousine: ['classic', 'wedge', 'muscle'], suv: ['boxy', 'boxy', 'fast', 'cabFwd'],
+};
+
+// madness: 1 = reparto normal; menos se acerca al modelo de serie y más apura los límites de DRIVABLE
 function rollWild(models = null, monsterTheme = false, madness = 1){
   const rnd = (a, b) => a + RNG() * (b - a);
   const chance = p => RNG() < p;
   const pickV = list => list[Math.floor(RNG() * list.length)];
   // Dos familias: deportivo extremo (bajo, ancho, con alerones) o monstruo todoterreno (alto, ruedas enormes)
   const kept = lockSnapshot();
-  const monster = monsterTheme || chance(0.32);
+  // Las piezas de 4x4 solo van en carrocerías que las llevarían (o en temas que las piden)
+  const rugged = m => /^(suv|offroad|monster|truck|buggy)$/.test(m);
+  const monster = monsterTheme || (models ? models.every(rugged) && chance(0.7) : chance(0.32));
   let ok = false, model;
   for (let attempt = 0; attempt < 400 && !ok; attempt++){
     if (attempt % 80 === 0) model = models && !(monster && models === CAR_MODELS) ? pickV(models) : monster ? pickV(['monster', 'monster', 'truck', 'offroad', 'buggy', 'suv']) : pickV(Object.keys(PRESETS));
     CONFIG.model = model;
     lockRestore(kept, ['model']);
     const isMotoModel = !!(PRESETS[CONFIG.model] && PRESETS[CONFIG.model].isMoto);
+    const B = PRESETS[CONFIG.model], D = DRIVABLE[CONFIG.model];
+    const sil = SILHOUETTES[pickV(SILHOUETTES_FOR[CONFIG.model] || ['boxy'])];
+    const heavy = !!(B.isMonster || B.isTruck || B.isBuggy || B.isOffroad);
     CONFIG.stance = isMotoModel
       ? { width: 1.0, rideHeight: rnd(-0.02, 0.04), rake: 0 }
-      : monster
-        ? { width: rnd(1.06, 1.24), rideHeight: rnd(0.06, 0.16), rake: rnd(-0.02, 0.01) }
-        : { width: rnd(1.02, 1.26), rideHeight: rnd(-0.09, 0.0), rake: rnd(-0.01, 0.04) };
-    CONFIG.frontAxleOffset = rnd(-0.25, 0.25);
-    CONFIG.rearAxleOffset  = rnd(-0.25, 0.25);
-    CONFIG.wheelRadius     = monster ? rnd(1.25, 1.5) : rnd(1.0, 1.3);
-    CONFIG.wheelSpacer     = monster ? rnd(0.06, 0.14) : rnd(0.01, 0.08);
-    CONFIG.smoothing       = rnd(0, 1);
-    CONFIG.shape = { corner: rnd(0, 0.40), cornerRear: rnd(0, 0.40), shoulder: rnd(0, 0.14), bow: rnd(0, 0.15), tumblehome: rnd(0, 0.12) };
+      : heavy
+        ? { width: rnd(0.98, 1.06), rideHeight: rnd(-0.03, 0.09), rake: rnd(-0.01, 0.01) }
+        : monster
+          ? { width: rnd(1.01, 1.08), rideHeight: rnd(0.02, 0.11), rake: rnd(-0.01, 0.01) }
+          : { width: rnd(1.01, 1.08), rideHeight: rnd(-0.07, 0.01), rake: rnd(0, 0.022) };
+    CONFIG.frontAxleOffset = rnd(-0.08, 0.12);
+    CONFIG.rearAxleOffset  = rnd(-0.12, 0.08);
+    CONFIG.wheelRadius     = B.isMonster || B.isTruck ? rnd(0.98, 1.08) : monster ? rnd(1.02, 1.16) : rnd(1.0, 1.12);
+    CONFIG.wheelSpacer     = heavy ? rnd(0.03, 0.08) : rnd(0.03, 0.075);
+    CONFIG.smoothing       = rnd(0.05, 0.9);
+    CONFIG.shape = { corner: rnd(0.04, 0.36), cornerRear: rnd(0.04, 0.34), shoulder: rnd(0.02, 0.12), bow: rnd(0.02, 0.12), tumblehome: rnd(0.02, 0.10) };
     CONFIG.bodyLines = { belt: pickV(['sharp', 'step', 'step', 'none']), crease: pickV(['ridge', 'groove', 'rising', 'rising', 'none']),
-      hood: pickV(['two', 'four', 'dome', 'four']), rocker: pickV(['scoop', 'scoop', 'straight', 'none']), depth: rnd(1.0, 2.0) };
+      hood: pickV(['two', 'four', 'dome', 'four']), rocker: pickV(['scoop', 'scoop', 'straight', 'none']), depth: rnd(1.0, 1.7) };
     CONFIG.brakes = { disc: pickV(['drilled', 'slotted']), caliper: pickV(['red', 'yellow', 'blue', 'black']) };
     CONFIG.details = { ...DEFAULTS.details, fuelDoor: pickV(['square', 'round']) };
-    // Secciones extremas: casco de barco, aristas, pontones, aletas enormes y cintura de avispa. A veces
-    // con pocas secciones, que dejan la chapa facetada (estilo low-poly)
+    // Costados musculosos: aristas, pontones, aletas y cintura. A veces con pocas secciones, que dejan
+    // la chapa facetada (estilo low-poly)
     CONFIG.body = { ...BODY_DEFAULT, ...CONFIG.body, build: 'sections',
-      section: pickV(['round', 'barrel', 'tuck', 'wedge', 'crease', 'crease', 'pontoon', 'scallop', 'boat', 'boat']),
-      depth: rnd(0.7, 1.6), flare: monster ? rnd(0.05, 0.13) : rnd(0.02, 0.12), waist: monster ? rnd(0, 0.03) : rnd(0, 0.09),
-      taper: rnd(0.03, 0.25), stations: chance(0.2) ? Math.round(rnd(14, 28)) : 120 };
+      section: pickV(['round', 'barrel', 'tuck', 'tuck', 'wedge', 'crease', 'crease', 'pontoon', 'scallop']),
+      depth: rnd(0.7, 1.3), flare: monster ? rnd(0.03, 0.08) : rnd(0.02, 0.07), waist: monster ? rnd(0, 0.02) : rnd(0, 0.04),
+      taper: rnd(0.02, 0.12), stations: chance(0.15) ? Math.round(rnd(18, 30)) : 120 };
+    const pickR = ([a, b]) => rnd(a, b);
+    const lift = CONFIG.stance.rideHeight;
+    const roofY = !D ? B.roofY : D.roof[0] + (Math.min(D.roof[1], CONFIG.model === 'coupe' ? 1.40 : 9) - D.roof[0]) * (heavy ? rnd(0.2, 0.8) : pickR(sil.roof));
     CONFIG.zones = {
-      frontBumper: { ...DEFAULTS.zones.frontBumper, height: rnd(0.35, 1.1), curve: rnd(0.1, 2.5), length: rnd(0.5, 2.0) },
-      hood:        { ...DEFAULTS.zones.hood, height: rnd(0.75, 1.15), length: rnd(0.7, 1.6), overhang: rnd(0.5, 1.6), noseHeight: rnd(0.45, 1.05), curve: rnd(-0.4, 0.6) },
-      cabin:       { height: monster ? rnd(0.95, 1.15) : rnd(0.78, 1.05), length: rnd(0.8, 1.3) },
-      trunk:       { ...DEFAULTS.zones.trunk, height: rnd(0.8, 1.3), length: rnd(0.6, 1.4), overhang: rnd(0.4, 1.5), tailHeight: rnd(0.55, 1.25), curve: rnd(-0.4, 0.5) },
-      rearBumper:  { ...DEFAULTS.zones.rearBumper, height: rnd(0.45, 1.15), curve: rnd(0.1, 2.5), length: rnd(0.5, 2.0) },
+      frontBumper: { ...DEFAULTS.zones.frontBumper, height: rnd(0.75, 1.05), curve: rnd(0.2, 1.1), length: rnd(0.75, 1.15) },
+      hood:        { ...DEFAULTS.zones.hood, height: rnd(0.95, 1.03), length: rnd(0.93, 1.08), overhang: pickR(sil.hood), noseHeight: pickR(sil.nose), curve: rnd(-0.06, 0.16) },
+      cabin:       { height: (roofY - lift) / B.roofY, length: rnd(0.95, 1.08) },
+      trunk:       { ...DEFAULTS.zones.trunk, height: rnd(0.98, 1.09), length: rnd(0.88, 1.08), overhang: pickR(sil.trunk), tailHeight: pickR(sil.tail), curve: rnd(-0.08, 0.12) },
+      rearBumper:  { ...DEFAULTS.zones.rearBumper, height: rnd(0.75, 1.08), curve: rnd(0.2, 1.1), length: rnd(0.7, 1.1) },
     };
     applyPresetGlass(CONFIG.model);
+    const shift = pickR(sil.shift);
     Object.assign(CONFIG.glass, {
-      frontZ: CONFIG.glass.frontZ + rnd(-0.35, 0.25), rearZ: CONFIG.glass.rearZ + rnd(-0.2, 0.35),
-      roofCurve: rnd(-0.1, 0.45), roofYOffset: rnd(-0.12, 0.04), roofZOffset: rnd(-0.3, 0.3), roofSpan: rnd(0.55, 1.1),
+      frontZ: CONFIG.glass.frontZ + shift + rnd(-0.04, 0.04), rearZ: CONFIG.glass.rearZ + shift + rnd(-0.08, 0.08),
+      roofCurve: pickR(sil.curve), roofYOffset: 0, roofZOffset: rnd(-0.05, 0.05), roofSpan: pickR(sil.span),
     });
     if (!isMotoModel) scaleMadness(madness);
     lockRestore(kept);
@@ -16556,12 +16641,12 @@ function rollWild(models = null, monsterTheme = false, madness = 1){
     // Ningún intento encajó: cupé bajo y ancho de reserva
     CONFIG.model = models ? models[0] : 'coupe';
     lockRestore(kept, ['model']);
-    CONFIG.stance = { width: 1.16, rideHeight: -0.05, rake: 0.02 };
+    CONFIG.stance = { width: 1.05, rideHeight: -0.03, rake: 0.01 };
     CONFIG.frontAxleOffset = 0; CONFIG.rearAxleOffset = 0;
-    CONFIG.wheelRadius = 1.1; CONFIG.wheelSpacer = 0.08;
+    CONFIG.wheelRadius = 1.04; CONFIG.wheelSpacer = 0.05;
     CONFIG.zones = JSON.parse(JSON.stringify(DEFAULTS.zones));
     applyPresetGlass(CONFIG.model);
-    Object.assign(CONFIG.glass, { roofCurve: 0.2, roofYOffset: -0.05, roofZOffset: -0.1 });
+    Object.assign(CONFIG.glass, { roofCurve: 0.08, roofYOffset: 0, roofZOffset: 0, roofSpan: 0.9 });
     lockRestore(kept);
   }
 
@@ -16656,7 +16741,7 @@ function rollWild(models = null, monsterTheme = false, madness = 1){
     underglowColor: '#' + new THREE.Color().setHSL(RNG(), 1.0, 0.55).getHexString(),
     stripes: chance(0.45) ? pickV(['twin-center', 'offset-stripe', 'flames-side']) : 'none',
     stripeColor: '#ffffff',
-    camber: !monster && chance(0.50) ? Math.round(rnd(4, 12) * 2) / 2 : 0,
+    camber: !monster && chance(0.50) ? Math.round(rnd(1, 3.5) * 2) / 2 : 0,
   };
   lockRestore(kept);
 }
@@ -16713,7 +16798,7 @@ const setAcc = o => { for (const [k, v] of Object.entries(o)) CONFIG.accessories
 const THEMES = {
   REA: { emoji: '🎲', name: 'Realista', desc: 'Podrías verlo por la calle', base: 'real', envs: ['studio', 'studio', 'sunset'],
     names: ['Avenida', 'Bruma', 'Levante', 'Meridiano', 'Alba', 'Cierzo', 'Boreal', 'Ribera'] },
-  LOC: { emoji: '🔥', name: 'Estrambótico', desc: 'Proporciones imposibles', base: 'wild', envs: ['studio', 'dark', 'neon', 'sunset'],
+  LOC: { emoji: '🔥', name: 'Estrambótico', desc: 'Todo a la vez y sin vergüenza', base: 'wild', envs: ['studio', 'dark', 'neon', 'sunset'],
     names: ['Frenesí', 'Disparate', 'Vendaval', 'Delirio', 'Zarpazo', 'Relámpago', 'Quimera', 'Desvarío'],
     tweak(){
       if (rChance(0.3)) setRally({ livery: rPick(['stripes', 'chevron', 'heritage']), accentColor: hslHex(RNG(), 0.95, 0.5), raceNumber: Math.round(rRnd(1, 99)), numberPlate: rChance(0.5) });
@@ -16729,7 +16814,7 @@ const THEMES = {
       Object.assign(CONFIG.headlight, { type: rPick(['pixel', 'pixel', 'lightbar', 'wrap-blade', 'claw', 'wrap-split']), drl: rPick(['bar', 'none']), emissiveIntensity: 6 });
       Object.assign(CONFIG.taillight, { type: rPick(['pixel', 'bar', 'wrap-blade', 'hook']), emissiveIntensity: 5.5, color: rPick(['#ff0044', '#ff1100', '#ff00aa']) });
       CONFIG.body.section = rPick(['crease', 'wedge', 'scallop']);
-      if (rChance(0.45)) CONFIG.body.stations = Math.round(rRnd(12, 22));
+      if (rChance(0.45)) CONFIG.body.stations = Math.round(rRnd(16, 26));
       Object.assign(CONFIG.tuning, { stripes: rChance(0.5) ? rPick(['offset-stripe', 'flames-side']) : 'none', stripeColor: glow });
       CONFIG.rim.style = rPick(['turbine', 'blade', 'split-5']);
       CONFIG.rim.color = rPick(['#111111', glow, '#d9d9e0']);
@@ -16746,7 +16831,7 @@ const THEMES = {
       CONFIG.body.flare = Math.min(CONFIG.body.flare, 0.05);
       CONFIG.shape.corner = rRnd(0, 0.10); CONFIG.shape.cornerRear = rRnd(0, 0.10);
       CONFIG.smoothing = rRnd(0, 0.2);
-      CONFIG.zones.hood.noseHeight = rRnd(0.50, 0.72);
+      CONFIG.zones.hood.noseHeight = rRnd(0.68, 0.80);
       Object.assign(CONFIG.headlight, { type: rPick(['popup', 'popup', 'square', 'wrap-blade', 'pixel']), drl: 'none' });
       CONFIG.taillight.type = rPick(['bar', 'pixel', 'tribar']);
       Object.assign(CONFIG.tuning, { louvers: rPick(['rear-louvers', 'both', 'none']), supercharger: 'none', aeroSkirts: 'none', stripes: rPick(['twin-center', 'flames-side', 'none']), stripeColor: rPick(['#ff2e88', '#00e5ff', '#ffffff', '#ffd500']) });
@@ -16787,8 +16872,8 @@ const THEMES = {
         raceNumber: Math.round(rRnd(1, 99)), turbofan: rChance(0.3), raceCockpit: true });
       setAcc({ spoiler: 'none', roofRack: 'none', roofCargo: 'none', hoodScoop: 'none', spareWheel: 'none', visors: 'none', wheelCover: 'none', flares: 'none', archTrim: 'none', mudFlaps: 'none', snorkel: 'none', antenna: 'none' });
       const gravel = P.isOffroad || rChance(0.5);
-      CONFIG.stance = { width: rRnd(1.05, 1.13), rideHeight: gravel ? rRnd(0.05, 0.10) : rRnd(0, 0.03), rake: rRnd(0, 0.012) };
-      CONFIG.wheelSpacer = rRnd(0.09, 0.13);
+      CONFIG.stance = { width: rRnd(1.02, 1.07), rideHeight: gravel ? rRnd(0.03, 0.07) : rRnd(0, 0.03), rake: rRnd(0, 0.012) };
+      CONFIG.wheelSpacer = rRnd(0.07, 0.10);
       CONFIG.glass.roofType = 'solid';
       CONFIG.glass.opacity = 0.28;
       Object.assign(CONFIG.tire, { treadStyle: gravel ? 'all-terrain' : 'racing', bumpScale: gravel ? 0.22 : 0.1 });
@@ -16802,7 +16887,7 @@ const THEMES = {
     tweak(P){
       setPaint(rPick(['pearl', 'metallic', 'metallic']), rPick(['#d00000', '#ff6d00', '#0047ff', '#00a878', '#f2f4f8', '#101114', '#7b2cbf', '#ffb703', '#8d99ae']), rPick(['#0b0b0d', '#0b0b0d', null]));
       if (!P.isBlenderBody){
-        CONFIG.stance = { width: rRnd(1.08, 1.20), rideHeight: rRnd(-0.07, -0.03), rake: rRnd(0, 0.025) };
+        CONFIG.stance = { width: rRnd(1.03, 1.09), rideHeight: rRnd(-0.07, -0.03), rake: rRnd(0, 0.018) };
         CONFIG.body.stations = 120;
         CONFIG.body.section = rPick(['barrel', 'tuck', 'crease']);
       }
@@ -16819,14 +16904,14 @@ const THEMES = {
       setPaint(rPick(['solid', 'pearl']), hslHex(h, rRnd(0.8, 1), rRnd(0.52, 0.64)), rPick(['#fff7ee', hslHex(h + rPick([0.33, 0.5, 0.66]), 0.7, 0.75)]));
       if (!P.isBuggy && !P.isMonster){
         CONFIG.smoothing = 1;
-        Object.assign(CONFIG.body, { section: rPick(['round', 'barrel', 'pontoon']), flare: rRnd(0.03, 0.09), depth: rRnd(1, 1.5), taper: rRnd(0.05, 0.14) });
+        Object.assign(CONFIG.body, { section: rPick(['round', 'barrel', 'pontoon']), flare: rRnd(0.03, 0.07), depth: rRnd(1, 1.3), taper: rRnd(0.05, 0.12) });
         Object.assign(CONFIG.shape, { corner: rRnd(0.32, 0.4), cornerRear: rRnd(0.32, 0.4), shoulder: 0.12, bow: rRnd(0.10, 0.15) });
-        Object.assign(CONFIG.zones.hood, { overhang: rRnd(0.70, 0.85), curve: rRnd(0.2, 0.5) });
-        Object.assign(CONFIG.zones.trunk, { overhang: rRnd(0.66, 0.82), curve: rRnd(0.2, 0.45) });
-        CONFIG.zones.cabin.height *= rRnd(1.02, 1.10);
-        CONFIG.glass.roofCurve = rRnd(0.16, 0.36);
-        CONFIG.glass.roofSpan = rRnd(0.6, 0.8);
-        CONFIG.wheelRadius = rRnd(0.92, 1.02);
+        Object.assign(CONFIG.zones.hood, { overhang: rRnd(0.72, 0.86), curve: rRnd(0.10, 0.24) });
+        Object.assign(CONFIG.zones.trunk, { overhang: rRnd(0.70, 0.86), curve: rRnd(0.10, 0.22) });
+        CONFIG.zones.cabin.height *= rRnd(0.99, 1.04);
+        CONFIG.glass.roofCurve = rRnd(0.11, 0.20);
+        CONFIG.glass.roofSpan = rRnd(0.74, 0.88);
+        CONFIG.wheelRadius = rRnd(1.0, 1.10);
       }
       Object.assign(CONFIG.headlight, { type: rPick(['round', 'round', 'twin-round']), drl: 'none', housing: 'chrome', size: rRnd(1.15, 1.4) });
       CONFIG.taillight.type = 'round';
@@ -16846,12 +16931,12 @@ const THEMES = {
       setPaint('matte', rPick(['#0c0d0f', '#17191d', '#20242a', '#1a2018']), rPick(['#0b0b0d', '#050506']));
       Object.assign(CONFIG.chrome, { color: '#1a1b1e', roughness: 0.4 });
       CONFIG.smoothing = 0;
-      Object.assign(CONFIG.body, { section: rPick(['crease', 'wedge', 'scallop']), stations: Math.round(rRnd(8, 16)), depth: rRnd(1.1, 1.6) });
+      Object.assign(CONFIG.body, { section: rPick(['crease', 'wedge', 'scallop']), stations: Math.round(rRnd(12, 20)), depth: rRnd(1.0, 1.35) });
       Object.assign(CONFIG.shape, { corner: rRnd(0, 0.12), cornerRear: rRnd(0, 0.12) });
       Object.assign(CONFIG.headlight, { type: rPick(['wrap-blade', 'hawk', 'claw', 'pixel']), drl: 'none', emissiveIntensity: 3 });
       Object.assign(CONFIG.taillight, { type: rPick(['bar', 'wrap-blade', 'pixel']), color: '#ff0a00' });
       Object.assign(CONFIG.glass, { opacity: 0.95, color: '#050608' });
-      Object.assign(CONFIG.tuning, { underglow: rChance(0.35) ? 'solid' : 'none', underglowColor: '#ff1a00', stripes: 'none', exhaust: 'none' });
+      Object.assign(CONFIG.tuning, { underglow: rChance(0.35) ? 'solid' : 'none', underglowColor: '#ff1a00', stripes: 'none', exhaust: 'none', supercharger: rPick(['none', 'carbon-hood']) });
       setAcc({ plates: 'none' });
       CONFIG.rim.color = '#0f1012';
       CONFIG.brakes.caliper = rPick(['red', 'black']);
@@ -16867,8 +16952,8 @@ const THEMES = {
       setPaint(rPick(['metallic', 'pearl']), hslHex(h, rRnd(0.75, 1), rRnd(0.26, 0.42)), rPick(['#f5efe0', hslHex(h + 0.08, 0.9, 0.25), '#0d0d10']));
       CONFIG.stance = { width: rRnd(1.02, 1.08), rideHeight: rRnd(-0.085, -0.06), rake: rRnd(-0.012, 0) };
       Object.assign(CONFIG.body, { section: rPick(['pontoon', 'barrel', 'flat']), stations: 120 });
-      Object.assign(CONFIG.zones.trunk, { overhang: rRnd(1.1, 1.4) });
-      Object.assign(CONFIG.zones.hood, { overhang: rRnd(1.0, 1.25) });
+      Object.assign(CONFIG.zones.trunk, { overhang: rRnd(1.0, 1.18) });
+      Object.assign(CONFIG.zones.hood, { overhang: rRnd(0.92, 1.05) });
       Object.assign(CONFIG.headlight, { type: rPick(['twin-round', 'round', 'square']), drl: 'none', housing: 'chrome' });
       CONFIG.taillight.type = rPick(['wrap-tall', 'round', 'tribar']);
       setAcc({ frontBumper: rPick(['american', 'chrome']), rearBumper: rPick(['american', 'chrome']), wheelCover: rPick(['none', 'classic', 'moon']), spoiler: 'none', roofRack: 'none', midLine: 'chrome', highLine: 'chrome', sill: 'chrome', archTrim: 'chrome', roofCargo: 'none', fogLights: 'none' });
@@ -16910,6 +16995,8 @@ function saneParts(){
   // La jaula y la baca Raid ya llenan el techo
   if (CONFIG.rally.roofGear !== 'none'){ A.roofRack.type = 'none'; A.roofCargo.type = 'none'; }
   if (CONFIG.rally.roofScoop !== 'none') A.roofCargo.type = 'none';
+  // La toma central cortaría en dos las franjas del capó
+  if (['twin-center', 'offset-stripe'].includes(T.stripes) && A.hoodScoop.type === 'scoop') A.hoodScoop.type = 'none';
   // Motores a la vista y tomas de capó no caben a la vez
   if (T.supercharger !== 'none'){
     A.hoodScoop.type = 'none';
@@ -16955,6 +17042,18 @@ function newCode(theme, madness, kind){
   return `${id}${madness}${kind}-${seed}`;
 }
 
+// Último recurso: conserva pintura, piezas y luces, pero con las medidas de serie del modelo
+function factoryShape(kept){
+  for (const k of ['stance', 'zones', 'shape']) CONFIG[k] = clone(DEFAULTS[k]);
+  Object.assign(CONFIG, { frontAxleOffset: 0, rearAxleOffset: 0, wheelRadius: 1, wheelSpacer: DEFAULTS.wheelSpacer });
+  Object.assign(CONFIG.zones.hood, { overhang: 0.9 });
+  Object.assign(CONFIG.zones.trunk, { overhang: 0.9 });
+  applyPresetGlass(CONFIG.model);
+  Object.assign(CONFIG.glass, { roofCurve: DEFAULTS.glass.roofCurve, roofYOffset: 0, roofZOffset: 0, roofSpan: 0.95 });
+  CONFIG.tuning.camber = 0;
+  lockRestore(kept);
+}
+
 // Escribe en CONFIG el coche de un código. Parte siempre de los valores de fábrica, así el resultado
 // depende solo del código y de los candados. Devuelve { meta, env }
 function generateFromCode(code){
@@ -16982,6 +17081,7 @@ function generateFromCode(code){
       saneParts();
       lockRestore(kept);
       if (isBuildableWild()) break;
+      if (attempt === 39) factoryShape(kept);
     }
     const name = `${rPick(T.names)} ${rPick(['GT', 'RS', 'X', 'Turbo', 'Sport', '3000', '500', 'Evo', 'Z', 'Mk II', 'Royale', 'V12', '77', 'Ultra', 'Special'])}`;
     CONFIG.details.badgeText = badgeFor(name);
@@ -17019,12 +17119,12 @@ const MUTATIONS = [
   ['llantas', () => { swap(CONFIG.rim, 'style', [['split-5'], ['multi-spoke'], ['star-5'], ['mesh'], ['turbine'], ['blade']]); CONFIG.rim.color = rPick(['#111111', '#c9a227', '#d9d9e0', '#8a1c1c', '#f8fafc', '#2f3b52']); CONFIG.accessories.wheelCover.type = 'none'; }, 'rueda'],
   ['silueta', () => {
     const Z = CONFIG.zones;
-    jitter(Z.hood, 'overhang', 0.22, 0.45, 1.7); jitter(Z.trunk, 'overhang', 0.22, 0.4, 1.6);
-    jitter(Z.hood, 'noseHeight', 0.12, 0.45, 1.05); jitter(Z.trunk, 'tailHeight', 0.14, 0.5, 1.25);
-    jitter(Z.cabin, 'height', 0.05, 0.78, 1.2); jitter(CONFIG.glass, 'roofCurve', 0.08, -0.1, 0.45);
+    jitter(Z.hood, 'overhang', 0.14, 0.66, 1.1); jitter(Z.trunk, 'overhang', 0.14, 0.62, 1.2);
+    jitter(Z.hood, 'noseHeight', 0.09, 0.68, 1.02); jitter(Z.trunk, 'tailHeight', 0.09, 0.8, 1.1);
+    jitter(Z.cabin, 'height', 0.04, 0.84, 1.2); jitter(CONFIG.glass, 'roofCurve', 0.05, 0, 0.2); jitter(CONFIG.glass, 'roofSpan', 0.08, 0.66, 1.02);
   }, 'coche'],
-  ['postura', () => { jitter(CONFIG.stance, 'width', 0.07, 0.95, 1.28); jitter(CONFIG.stance, 'rideHeight', 0.04, -0.09, 0.17); jitter(CONFIG, 'wheelRadius', 0.1, 0.95, 1.5); }, 'coche'],
-  ['costados', () => { swap(CONFIG.body, 'section', OPTIONS.bodySection); jitter(CONFIG.body, 'flare', 0.04, 0, 0.13); swap(CONFIG.bodyLines, 'crease', OPTIONS.creaseLine); }, 'coche'],
+  ['postura', () => { jitter(CONFIG.stance, 'width', 0.04, 0.97, 1.09); jitter(CONFIG.stance, 'rideHeight', 0.035, -0.08, 0.11); jitter(CONFIG, 'wheelRadius', 0.06, 0.96, 1.16); }, 'coche'],
+  ['costados', () => { swap(CONFIG.body, 'section', OPTIONS.bodySection); jitter(CONFIG.body, 'flare', 0.03, 0, 0.08); swap(CONFIG.bodyLines, 'crease', OPTIONS.creaseLine); }, 'coche'],
   ['faros', () => swap(CONFIG.headlight, 'type', OPTIONS.headlight.filter(([v]) => v !== 'hidden')), 'coche'],
   ['pilotos', () => swap(CONFIG.taillight, 'type', OPTIONS.taillight), 'coche'],
   ['parrilla', () => { swap(CONFIG.embeds.grille, 'type', OPTIONS.grille.filter(([v]) => v !== 'parametric')); CONFIG.embeds.grille.pattern = 'auto'; }, 'coche'],
@@ -17040,6 +17140,7 @@ const MUTATIONS = [
 function mutateConfig(){
   const kept = lockSnapshot(), before = clone(CONFIG);
   const P = PRESETS[CONFIG.model];
+  const strict = isDrivable();   // un coche hecho a mano fuera de medidas se puede mutar igual
   const kinds = P.isMoto ? ['todo', 'moto'] : P.isBlenderBody ? ['todo', 'rueda', 'blender'] : ['todo', 'rueda', 'coche'];
   const list = MUTATIONS.filter(([, , kind]) => kinds.includes(kind));
   for (let attempt = 0; attempt < 60; attempt++){
@@ -17049,7 +17150,7 @@ function mutateConfig(){
     for (const [, fn] of chosen) fn();
     saneParts();
     lockRestore(kept);
-    if (isBuildableWild()) return [...chosen].map(([n]) => n);
+    if (isBuildableWild(strict)) return [...chosen].map(([n]) => n);
   }
   Object.assign(CONFIG, before);
   return null;
@@ -17073,7 +17174,8 @@ function crossConfigs(a, b){
     if (P.isMonster || P.isBuggy || P.isTruck || P.isOffroad) CONFIG.tire.treadStyle = 'all-terrain';
     saneParts();
     lockRestore(kept);
-    if (isBuildableWild()) return true;
+    // Primero se busca un hijo conducible; si los padres no lo son, vale con que se pueda construir
+    if (isBuildableWild(attempt < 20)) return true;
   }
   Object.assign(CONFIG, before);
   return false;
@@ -17107,10 +17209,10 @@ function carSpecs(cfg, name){
   const Z = cfg.zones, off = (v, n, s) => Math.min(1, Math.abs(v - n) / s);
   let wow = 10;
   if (P.isBlenderBody) wow += 18 + 6 * GT_MORPH_KEYS.filter(k => Math.abs(cfg.gtMorph[k]) > 0.3).length;
-  else if (!P.isMoto) wow += 8 * off(cfg.stance.width, 1, 0.22) + 6 * off(cfg.wheelRadius, 1, 0.4) + 6 * off(Z.hood.overhang, 0.85, 0.6) + 6 * off(Z.trunk.overhang, 0.88, 0.6) + 4 * off(cfg.glass.roofCurve, 0.06, 0.3) + 4 * off(cfg.body.flare, 0.02, 0.1) + (cfg.body.stations < 40 ? 5 : 0);
+  else if (!P.isMoto) wow += 8 * off(cfg.stance.width, 1, 0.08) + 6 * off(cfg.wheelRadius, 1, 0.14) + 6 * off(Z.hood.overhang, 0.85, 0.22) + 6 * off(Z.trunk.overhang, 0.88, 0.24) + 4 * off(cfg.glass.roofCurve, 0.06, 0.12) + 4 * off(cfg.body.flare, 0.02, 0.05) + (cfg.body.stations < 40 ? 5 : 0);
   if (P.isMoto) wow += 16;
   if (P.isMonster || P.isTruck || P.isBuggy) wow += 10;
-  wow += 6 * on(T.supercharger) + 4 * on(T.aeroSkirts) + 3 * on(T.louvers) + 4 * on(T.exhaust) + 3 * on(T.rearBar) + 4 * on(T.underglow) + 3 * on(T.stripes) + 2 * on(T.intercooler) + (T.camber > 6 ? 3 : 0);
+  wow += 6 * on(T.supercharger) + 4 * on(T.aeroSkirts) + 3 * on(T.louvers) + 4 * on(T.exhaust) + 3 * on(T.rearBar) + 4 * on(T.underglow) + 3 * on(T.stripes) + 2 * on(T.intercooler) + (T.camber > 2 ? 3 : 0);
   wow += 4 * on(R.wing) + 3 * on(R.lightPod) + 3 * on(R.livery) + 2 * on(R.roofGear) + 2 * on(R.widebody) + 2 * on(R.roofScoop);
   wow += ['swan', 'biplane', 'tall', 'lemans', 'whale'].includes(A.spoiler.type) ? 5 : on(A.spoiler.type);
   wow += cfg.paint.type === 'pearl' || cfg.paint.type === 'matte' ? 3 : 0;

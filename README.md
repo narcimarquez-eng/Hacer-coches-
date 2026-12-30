@@ -13,7 +13,7 @@ También puedes abrir directamente `Parametric Car 3D Studio (2).html` en el nav
 
 ## Qué se puede hacer
 
-- **Fabricar** con diez temas (Realista, Estrambótico, Cyberpunk, Retrowave, Apocalipsis, Rally, Hypercar, Chuchería, Sigilo y Lowrider) o dejar que **Sorpresa** elija. El *nivel de locura* exagera o suaviza las proporciones.
+- **Fabricar** con diez temas (Realista, Estrambótico, Cyberpunk, Retrowave, Apocalipsis, Rally, Hypercar, Chuchería, Sigilo y Lowrider) o dejar que **Sorpresa** elija. El *nivel de locura* acerca o aleja las proporciones de las de serie, siempre dentro de medidas conducibles (`DRIVABLE`).
 - **Tanda de 6**: seis coches de golpe para quedarte con uno.
 - **Mutar** el coche actual o **cruzarlo** con otro de tu garaje.
 - **Candados**: fija lo que te guste y los aleatorios lo respetan.
