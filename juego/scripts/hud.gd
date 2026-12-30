@@ -178,6 +178,7 @@ func _dibuja() -> void:
 			_texto(Vector2(der, y + 12), "%d" % j.cargadores[j.arma], 26, HUESO, 2, titular)
 		if not j.coche:
 			_texto(Vector2(der, y + 2), f.nombre.to_upper() + ("     MOLOTOV x%d" % j.molotovs if j.molotovs > 0 else ""), 20, NARANJA, 2)
+		_dibuja_blanco(j)
 		_dibuja_mira(s / 2, j, f)
 	if j.cerca:
 		_texto(Vector2(s.x / 2, s.y * 0.66), ("" if Juego.tactil else "[E]  ") + j.cerca.texto, 28, NARANJA, 1)
@@ -185,6 +186,25 @@ func _dibuja() -> void:
 		_texto(Vector2(s.x - 44, 150 + i * 30), _avisos[i][0], 23, Color(HUESO, clampf(_avisos[i][1], 0, 1)), 2)
 	if Juego.tactil:
 		_dibuja_tactil(s, j)
+
+
+## Esquinas y vida del enemigo que sigue la mira
+func _dibuja_blanco(j: Jugador) -> void:
+	if j.fijado == null or not is_instance_valid(j.fijado) or Juego.camara == null or Juego.camara.is_position_behind(j.fijado.global_position):
+		return
+	var alto := 1.85 if j.fijado is Personaje else 1.7
+	var a := Juego.camara.unproject_position(j.fijado.global_position + Vector3.UP * alto)
+	var b := Juego.camara.unproject_position(j.fijado.global_position)
+	var h := maxf(b.y - a.y, 26.0) * 0.5 + 6.0
+	var w := h * 0.55
+	var c := (a + b) / 2
+	var q := minf(w * 0.6, 16.0)
+	for x: float in [-1.0, 1.0]:
+		for y: float in [-1.0, 1.0]:
+			var p := c + Vector2(x * w, y * h)
+			lienzo.draw_polyline(PackedVector2Array([p - Vector2(x * q, 0), p, p - Vector2(0, y * q)]), Color(ROJO.lightened(0.15), 0.95), 3.0)
+	if "vida" in j.fijado and "vida_maxima" in j.fijado:
+		_barra(c + Vector2(-26, -h - 14), Vector2(52, 5), j.fijado.vida / j.fijado.vida_maxima, ROJO.lightened(0.15))
 
 
 func _dibuja_mira(c: Vector2, j: Jugador, f: Dictionary) -> void:
@@ -219,8 +239,8 @@ func _dibuja_marca(s: Vector2, j: Jugador) -> void:
 		p = caja.get_center() + d * k
 		p = p.clamp(caja.position, caja.end)
 	var lejos := j.global_position.distance_to(marca)
-	if lejos < 2.5:
-		return
+	if lejos < 2.5 or j.fijado or (p.distance_to(c) < 70.0 and Input.is_action_pressed("apuntar")):
+		return # que no tape la mira
 	lienzo.draw_colored_polygon(PackedVector2Array([p + Vector2(0, 12), p + Vector2(-10, -2), p + Vector2(0, -16), p + Vector2(10, -2)]), NOCHE)
 	lienzo.draw_colored_polygon(PackedVector2Array([p + Vector2(0, 8), p + Vector2(-7, -2), p + Vector2(0, -12), p + Vector2(7, -2)]), NARANJA)
 	_texto(p + Vector2(0, 34), "%d m" % lejos, 20, HUESO, 1)
@@ -316,7 +336,7 @@ func _input(e: InputEvent) -> void:
 			"palanca":
 				_mueve_palanca(e.position)
 			"mirada", "disparar":
-				j.gira_camara(e.relative * (0.0028 if Input.is_action_pressed("apuntar") else 0.0046))
+				j.arrastra(e.relative)
 
 
 func _mueve_palanca(p: Vector2) -> void:
@@ -388,7 +408,7 @@ func _rotulo(v: Control, t: String, tam: int, c := HUESO, f: Font = null) -> Lab
 func _boton(v: Control, t: String, hace: Callable) -> Button:
 	var b := Button.new()
 	b.text = t
-	b.custom_minimum_size = Vector2(340, 58)
+	b.custom_minimum_size = Vector2(340, 52)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_override("font", letra)
@@ -414,6 +434,24 @@ func _boton(v: Control, t: String, hace: Callable) -> Button:
 	return b
 
 
+## Botón que va pasando por las opciones de un ajuste y lo guarda
+func _ajuste(v: Control, titulo: String, clave: String, opciones: Array) -> void:
+	var pon := func(b: Button) -> void:
+		for o in opciones:
+			if is_equal_approx(o[1], Juego.lee(clave, 1.0)):
+				b.text = "%s: %s" % [titulo, o[0]]
+	var b: Button
+	b = _boton(v, titulo, func() -> void:
+		var i := 0
+		for k in opciones.size():
+			if is_equal_approx(opciones[k][1], Juego.lee(clave, 1.0)):
+				i = k
+		Juego.guarda(clave, opciones[(i + 1) % opciones.size()][1])
+		pon.call(v.get_node("aj_" + clave)))
+	b.name = "aj_" + clave
+	pon.call(b)
+
+
 func quita_menu() -> void:
 	if _menu:
 		_menu.queue_free()
@@ -437,7 +475,7 @@ func _controles(vuelve: Callable) -> void:
 	var v := _pagina(0.88)
 	_rotulo(v, "CONTROLES", 54, NARANJA, titular)
 	if Juego.tactil:
-		_rotulo(v, "Palanca izquierda: andar. Empújala a fondo para correr.\nArrastra por la derecha: mirar. También mientras disparas.\nMIRA apunta con más precisión. RODAR esquiva las balas.\nEn coche: la palanca gira, GAS y FRENO aparte, FUEGO apunta solo al coche que tengas delante de la mira.", 26)
+		_rotulo(v, "Palanca izquierda: andar. Empújala a fondo para correr.\nArrastra por la derecha: mirar. También mientras disparas.\nFUEGO y MIRA siguen solos al enemigo que tengas cerca de la mira; da un tirón para cambiar a otro o soltarlo.\nRODAR esquiva las balas. En Pausa puedes cambiar la sensibilidad y la ayuda.\nEn coche: la palanca gira, GAS y FRENO aparte, FUEGO apunta solo al coche que tengas delante de la mira.", 26)
 	else:
 		_rotulo(v, "WASD: moverse o conducir      Ratón: mirar\nClic izquierdo: disparar      Clic derecho: apuntar\nMayús: correr      Espacio: rodar o freno de mano\nR: recargar      Q o rueda: cambiar de arma      G: molotov\nE: usar, subir y bajar del coche      Esc: pausa\nTambién funciona con mando.", 26)
 	_boton(v, "Volver", vuelve)
@@ -457,6 +495,8 @@ func pausa() -> void:
 	_boton(v, "Controles", func() -> void: _controles(func() -> void:
 		get_tree().paused = false
 		pausa()))
+	_ajuste(v, "Sensibilidad", "sensibilidad", [["baja", 0.65], ["media", 1.0], ["alta", 1.5]])
+	_ajuste(v, "Ayuda de puntería", "ayuda", [["no", 0.0], ["suave", 0.5], ["completa", 1.0]])
 	_boton(v, "Volver al último punto", func() -> void: Juego.mision.reintenta())
 	_boton(v, "Salir a la portada", func() -> void: Juego.mision.portada())
 

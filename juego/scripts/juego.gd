@@ -18,6 +18,7 @@ var hud: CanvasLayer
 var mision: Node
 var camara: Camera3D
 var tactil := false
+var con_mando := false
 var punto := 0 ## punto de control desde el que se empieza al cargar
 var saltar_menu := false
 var control := false ## el jugador manda
@@ -100,6 +101,10 @@ func _physics_process(delta: float) -> void:
 
 ## El dedo enseña los mandos táctiles; un ratón de verdad los quita
 func _input(evento: InputEvent) -> void:
+	if evento is InputEventJoypadButton or evento is InputEventJoypadMotion and absf(evento.axis_value) > 0.4:
+		con_mando = true
+	elif evento is InputEventMouseMotion and evento.device != InputEvent.DEVICE_ID_EMULATION:
+		con_mando = false
 	if evento is InputEventScreenTouch and not tactil:
 		tactil = true
 		ajusta()
@@ -150,7 +155,7 @@ func lee(clave: String, por_defecto: Variant) -> Variant:
 ## Malla de la utilería por su nombre
 func malla(nombre: String) -> Mesh:
 	if _utileria.is_empty():
-		for ruta in ["res://escenario/utileria.glb", "res://escenario/rocas.glb"]:
+		for ruta in ["res://escenario/utileria.glb", "res://escenario/rocas.glb", "res://escenario/polyhaven.glb"]:
 			var escena: Node = load(ruta).instantiate()
 			for m: MeshInstance3D in escena.find_children("*", "MeshInstance3D", true, false):
 				_utileria[str(m.name)] = m.mesh

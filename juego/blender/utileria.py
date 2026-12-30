@@ -1,5 +1,5 @@
 """Armas, campamento, refugio y ruinas. Uso: python utileria.py carpeta_texturas_pbr salida.glb
-Cada pieza es un nodo raíz con su nombre; las texturas (Poly Haven CC0, de Mundos-2.0) se comparten."""
+Cada pieza es un nodo raíz con su nombre; las texturas (Poly Haven CC0: las de Mundos-2.0 y otras bajadas con el mismo nombre) se comparten."""
 import bpy, bmesh, sys, math, random
 from mathutils import Vector as V, Matrix
 TEX, SAL = sys.argv[1:3]
@@ -23,11 +23,11 @@ def mat(n, tex=None, color=(1, 1, 1), metal=0, rug=.85, emite=0, escala=2.0):
     MATS[n] = (m, escala)
 
 
-mat('oxido', 'rust_coarse_01', rug=.9); mat('chapa', 'metal_plate', (.8, .74, .68), .2, .75); mat('madera', 'weathered_brown_planks', escala=1.6); mat('hormigon', 'concrete_wall_008', (.9, .84, .78), escala=3)
-mat('ladrillo', 'red_brick', (.85, .76, .7), escala=2.4); mat('chapa_roja', 'rust_coarse_01', (1, .45, .32)); mat('chapa_azul', 'rust_coarse_01', (.62, .78, .95)); mat('chapa_crema', 'plastered_wall', (.86, .78, .62))
-mat('negro', color=(.1, .1, .105), metal=.5, rug=.5); mat('acero', color=(.45, .44, .43), metal=.7, rug=.45); mat('goma', color=(.09, .085, .08), rug=.95); mat('cuero', color=(.27, .17, .1)); mat('cachas', color=(.33, .19, .1), rug=.6)
-mat('lona', color=(.52, .42, .29)); mat('trapo_rojo', color=(.5, .1, .07)); mat('blanco', color=(.85, .82, .75)); mat('dinamita', color=(.52, .11, .07)); mat('hueso', color=(.8, .74, .6)); mat('vidrio', color=(.2, .32, .2), rug=.15)
-mat('luz', color=(1, .55, .2), emite=4); mat('luz_roja', color=(1, .12, .05), emite=5); mat('laton', color=(.8, .6, .25), metal=.8, rug=.35); mat('verde_militar', color=(.27, .3, .18)); mat('hollin', color=(.12, .1, .09), rug=1)
+mat('oxido', 'rust_coarse_01', rug=.9); mat('chapa', 'rusty_metal_sheet', (.78, .74, .7), .1, .75, escala=2.4); mat('madera', 'weathered_planks', (1, .9, .8), escala=1.8); mat('hormigon', 'concrete_wall_007', (.86, .78, .7), escala=3)
+mat('ladrillo', 'broken_brick_wall', (.9, .82, .76), escala=2.6); mat('chapa_roja', 'rusty_painted_metal', (.92, .8, .74), escala=2.4); mat('chapa_azul', 'blue_metal_plate', (1.0, .95, .9), escala=2.4); mat('chapa_crema', 'cracked_concrete_wall', (.86, .78, .66), escala=3)
+mat('negro', 'metal_plate', (.2, .2, .21), .3, .5, escala=.35); mat('acero', 'metal_plate', (.6, .58, .55), .45, .45, escala=.35); mat('goma', color=(.09, .085, .08), rug=.95); mat('cuero', 'dark_wood', (.5, .4, .32), escala=.5); mat('cachas', 'dark_wood', (1, .72, .5), rug=.6, escala=.35)
+mat('lona', 'hessian_230', (.92, .8, .62), escala=1.2); mat('trapo_rojo', 'hessian_230', (.75, .2, .13), escala=1.2); mat('blanco', color=(.85, .82, .75)); mat('dinamita', color=(.52, .11, .07)); mat('hueso', color=(.8, .74, .6)); mat('vidrio', color=(.2, .32, .2), rug=.15)
+mat('luz', color=(1, .55, .2), emite=4); mat('luz_roja', color=(1, .12, .05), emite=5); mat('laton', color=(.8, .6, .25), metal=.8, rug=.35); mat('verde_militar', 'green_metal_rust', escala=.8); mat('hollin', color=(.12, .1, .09), rug=1)
 
 
 class P:
@@ -80,10 +80,6 @@ class P:
 
 
 # ---------- ARMAS: empuñadura en el origen, cañón hacia -Y (delante), Z arriba ----------
-p = P('arma_pistola'); p.caja((0, -.075, .055), (.028, .2, .036), 'acero', bis=.004); p.caja((0, -.06, .028), (.026, .16, .022), 'negro', bis=.003); p.caja((0, .012, -.03), (.028, .046, .1), 'cachas', (-.22, 0, 0), .005)
-p.cil((0, -.17, .057), (0, -.19, .057), .009, 'negro'); p.caja((0, -.165, .077), (.005, .012, .01), 'negro'); p.caja((0, .016, .077), (.018, .01, .01), 'negro'); p.rueda((0, -.035, .003), .02, .003, 'negro', (1, 0, 0), 8)
-for i in range(5): p.caja((0, .004 - i * .008, .06), (.0295, .003, .024), 'negro')
-p.fin()
 p = P('arma_subfusil'); p.caja((0, -.09, .06), (.042, .27, .06), 'negro', bis=.005); p.caja((0, .0, -.03), (.03, .045, .11), 'negro', (-.12, 0, 0), .004); p.caja((0, -.005, -.14), (.024, .036, .16), 'acero', (-.06, 0, 0), .003)
 p.cil((0, -.22, .06), (0, -.34, .06), .013, 'acero'); p.cil((0, -.34, .06), (0, -.44, .06), .024, 'oxido', 10); p.caja((0, -.17, .1), (.012, .06, .018), 'acero'); p.cil((-.012, .04, .06), (-.012, .23, .05), .006, 'acero', 6); p.cil((.012, .04, .06), (.012, .23, .05), .006, 'acero', 6); p.caja((0, .235, .03), (.04, .012, .09), 'acero')
 p.caja((0, -.16, .015), (.03, .05, .05), 'cachas', bis=.006); p.caja((.0, -.09, .06), (.046, .05, .02), 'trapo_rojo'); p.fin()
@@ -98,25 +94,6 @@ for i in range(6): a = i * math.tau / 6; p.cil((0, 0, 0), (math.cos(a) * .09, -.
 p.cil((0, 0, 0), (0, -.24, 0), .035, 'luz', 6, .001); p.fin()
 
 # ---------- OBJETOS ----------
-def barril(n, m, extra=False):
-    p = P(n); p.cil((0, 0, 0), (0, 0, .9), .29, m, 16)
-    for z in (.02, .3, .6, .88): p.cil((0, 0, z - .014), (0, 0, z + .014), .303, m, 16)
-    p.cil((.14, 0, .9), (.14, 0, .925), .035, 'negro', 8)
-    if extra: p.caja((0, -.297, .45), (.2, .012, .2), 'blanco', (0, .785, 0)); p.caja((0, -.304, .47), (.03, .01, .11), 'hollin'); p.caja((0, -.304, .39), (.03, .01, .03), 'hollin')
-    p.fin()
-barril('barril', 'oxido'); barril('barril_azul', 'chapa_azul'); barril('barril_explosivo', 'chapa_roja', True)
-p = P('hoguera'); p.cil((0, 0, 0), (0, 0, .8), .29, 'hollin', 14, tapas=False); p.cil((0, 0, .6), (0, 0, .66), .27, 'luz', 12)
-for i in range(6): a = i * 1.1; p.cil((math.cos(a) * .1, math.sin(a) * .1, .5), (math.cos(a) * .2, math.sin(a) * .22, 1.0 + .1 * (i % 3)), .025, 'madera', 5)
-p.fin()
-p = P('neumaticos')
-for i, (x, y, z) in enumerate(((0, 0, .11), (.03, .02, .33), (-.02, .04, .55), (.64, .1, .11), (.6, .14, .33), (.3, -.55, .11))): p.rueda((x, y, z), .25, .105, n=14)
-p.fin()
-p = P('barrera'); prof = ((-.3, 0), (-.3, .08), (-.17, .3), (-.1, .85), (.1, .85), (.17, .3), (.3, .08), (.3, 0))
-def f(b):
-    A = [b.verts.new((-1.1, y, z)) for y, z in prof]; B = [b.verts.new((1.1, y, z)) for y, z in prof]
-    for i in range(8): b.faces.new((A[i], B[i], B[(i + 1) % 8], A[(i + 1) % 8]))
-    b.faces.new(A); b.faces.new(B[::-1]); bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
-p.haz(f, Matrix(), 'hormigon'); p.caja((0, -.13, .62), (1.6, .02, .13), 'trapo_rojo', (.13, 0, 0)); p.fin()
 def valla(n, m1, m2, roto):
     p = P(n); p.ondulada((-.98, 0, 0), 1.0, 2.6, m1, .03, 6, roto); p.ondulada((-.02, .04, 0), 1.02, 2.4, m2, -.03, 6, roto * 1.4); p.ondulada((.96, 0, 0), 1.0, 2.7, m1, .02, 6, roto)
     for x in (-1.4, 0, 1.4): p.cil((x, .1, 0), (x, .1, 2.8), .045, 'oxido', 6)
@@ -147,15 +124,6 @@ for s in (-1, 1): p.bola((s * .08, -.23, 3.47), .055, 'luz_roja', 8)
 p.bola((0, -.26, 3.37), (.022, .02, .03), 'hollin', 6)
 for i in range(-2, 3): p.caja((i * .034, -.255, 3.24), (.006, .01, .08), 'hollin')
 p.caja((0, .03, 2.1), (.9, .02, 1.5), 'trapo_rojo', (0, .04, 0)); p.fin()
-p = P('caja_municion'); p.caja((0, 0, .16), (.62, .36, .3), 'verde_militar', bis=.015); p.caja((0, 0, .32), (.65, .39, .05), 'verde_militar', bis=.01); p.caja((0, -.187, .18), (.22, .01, .1), 'laton')
-for s in (-1, 1): p.caja((s * .22, -.19, .28), (.04, .02, .09), 'acero')
-p.fin()
-p = P('botiquin'); p.caja((0, 0, .13), (.42, .2, .26), 'blanco', bis=.02); p.caja((0, -.103, .13), (.16, .01, .05), 'trapo_rojo'); p.caja((0, -.103, .13), (.05, .01, .16), 'trapo_rojo'); p.rueda((0, 0, .27), .06, .01, 'negro', (0, 1, 0), 10); p.fin()
-p = P('bidon'); p.caja((0, 0, .22), (.32, .16, .42), 'chapa_roja', bis=.03); p.cil((.1, 0, .42), (.17, 0, .52), .025, 'negro', 8); p.caja((-.04, 0, .47), (.18, .03, .03), 'chapa_roja'); p.caja((0, -.083, .22), (.2, .01, .05), 'blanco', (0, .9, 0)); p.caja((0, -.083, .22), (.2, .01, .05), 'blanco', (0, -.9, 0)); p.fin()
-p = P('caja_madera'); p.caja((0, 0, .45), (.86, .86, .86), 'madera')
-for x in (-.41, .41):
-    for y in (-.41, .41): p.caja((x, y, .45), (.1, .1, .92), 'madera')
-p.fin()
 def contenedor(n, m):
     p = P(n)
     for s in (-1, 1): p.ondulada((0, s * 1.2, .12), 6, 2.4, m, 0, 26, 0)

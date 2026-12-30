@@ -80,39 +80,36 @@ func rumbo(i: int) -> Vector3:
 
 func _cielo() -> void:
 	var e := Environment.new()
-	var cielo := ProceduralSkyMaterial.new()
-	cielo.sky_top_color = Color(0.3, 0.33, 0.42)
-	cielo.sky_horizon_color = Color(0.95, 0.52, 0.27)
-	cielo.sky_curve = 0.13
-	cielo.ground_bottom_color = Color(0.2, 0.1, 0.07)
-	cielo.ground_horizon_color = Color(0.86, 0.47, 0.26)
-	cielo.sun_angle_max = 22.0
-	cielo.sun_curve = 0.08
+	var cielo := ShaderMaterial.new()
+	cielo.shader = load("res://sombreadores/cielo.gdshader")
+	cielo.set_shader_parameter("foto", load("res://texturas/cielo.webp"))
 	var s := Sky.new()
 	s.sky_material = cielo
 	s.radiance_size = Sky.RADIANCE_SIZE_128
 	e.background_mode = Environment.BG_SKY
 	e.sky = s
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.62, 0.62, 0.74)
-	e.ambient_light_energy = 0.62
+	s.process_mode = Sky.PROCESS_MODE_QUALITY
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_sky_contribution = 0.45
+	e.ambient_light_color = Color(0.6, 0.58, 0.68)
+	e.ambient_light_energy = 1.0
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure = 1.05
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.82, 0.47, 0.29)
-	e.fog_density = 0.0021
-	e.fog_sky_affect = 0.25
+	e.fog_light_color = Color(0.72, 0.42, 0.29)
+	e.fog_density = 0.0019
+	e.fog_sky_affect = 0.1
 	e.fog_sun_scatter = 0.25
 	e.adjustment_enabled = true
-	e.adjustment_contrast = 1.07
+	e.adjustment_contrast = 1.03
 	e.adjustment_saturation = 0.92
 	var we := WorldEnvironment.new()
 	we.environment = e
 	add_child(we)
 	sol = DirectionalLight3D.new()
-	sol.light_color = Color(1.0, 0.8, 0.6)
-	sol.light_energy = 1.45
-	sol.rotation = Vector3(deg_to_rad(-27), deg_to_rad(138), 0)
+	sol.light_color = Color(1.0, 0.82, 0.64)
+	sol.light_energy = 1.35
+	sol.rotation = Vector3(deg_to_rad(-21), deg_to_rad(138), 0)
 	sol.shadow_enabled = true
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if Juego.tactil else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sol.directional_shadow_max_distance = 45.0 if Juego.tactil else 90.0
@@ -127,7 +124,7 @@ func _terreno() -> void:
 	var tonos := f.get_buffer(n * n * 4)
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://sombreadores/terreno.gdshader")
-	for t in ["suelo", "roca", "grava"]:
+	for t in ["suelo", "suelo_n", "roca", "roca_n", "grava"]:
 		mat.set_shader_parameter(t, load("res://texturas/%s.jpg" % t))
 	var q := (n - 1) / TROZOS
 	for cj in TROZOS:
@@ -200,7 +197,8 @@ func _malla_de(v: PackedVector3Array, nor: PackedVector3Array, ind: PackedInt32A
 func _carretera() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://sombreadores/carretera.gdshader")
-	mat.set_shader_parameter("grava", load("res://texturas/grava.jpg"))
+	mat.set_shader_parameter("asfalto", load("res://texturas/asfalto.jpg"))
+	mat.set_shader_parameter("asfalto_n", load("res://texturas/asfalto_n.jpg"))
 	mat.set_shader_parameter("suelo", load("res://texturas/suelo.jpg"))
 	for tramo in [[0, puente[0] / 2], [puente[0] / 2, puente[0]], [puente[1], ruta.size() - 1]]:
 		var v := PackedVector3Array()
@@ -311,7 +309,7 @@ func _campamento() -> void:
 			caja(t * Transform3D(Basis(), Vector3(0, 0.8, 0)), Vector3(1.8, 1.6, 3.6))
 		else:
 			solido(q[0], t)
-	for q in [["hoguera", -10, 6], ["hoguera", 11, 7], ["totem", -6.5, 31], ["totem", 6.5, 31], ["totem", 0, -9.5], ["neumaticos", 8, 14], ["neumaticos", -22, 12], ["neumaticos", 22, 5], ["caja_madera", -7, 12], ["caja_madera", -6.1, 12.4], ["caja_madera", -6.6, 13.2], ["caja_madera", 9, 2], ["caja_madera", 15, 9], ["caja_madera", -13, -4], ["barril", -14, 3], ["barril_azul", -14.8, 3.4], ["barril", 12, -8], ["barril_azul", 21, 10], ["barrera", 5, 17], ["barrera", -4, 23], ["barrera", 12, 13], ["barrera", -12, 14], ["cartel", 12, 36]]:
+	for q in [["hoguera", -10, 6], ["hoguera", 11, 7], ["totem", -6.5, 31], ["totem", 6.5, 31], ["totem", 0, -9.5], ["neumaticos", 8, 14], ["neumaticos", -22, 12], ["neumaticos", 22, 5], ["caja_madera", -7, 12], ["caja_madera", -6.1, 12.4], ["caja_madera", -6.6, 13.2], ["caja_madera", 9, 2], ["caja_madera", 15, 9], ["caja_madera", -13, -4], ["barril", -14, 3], ["barril_azul", -14.8, 3.4], ["barril", 12, -8], ["barril_azul", 21, 10], ["barrera", 5, 17], ["barrera", -4, 23], ["barrera", 12, 13], ["barrera", -12, 14], ["cartel", 12, 36], ["cajon_militar", 12.5, 4], ["cajon_militar", -15, 6], ["generador", 3.2, 6.5], ["generador", -19, 3], ["bombona", 4.4, 6.9], ["bombona", -7.8, 11.2], ["sofa", -8.6, 7.6], ["sofa", 12.8, 8.6], ["basura", -5.2, 6], ["basura", -5.8, 6.7], ["basura", 17, -11], ["basura", 9.5, 15], ["llanta", 8.9, 13], ["llanta", -20.6, 12.9], ["llanta", 6, 9.5]]:
 		var t := _en(c, q[1], q[2], _azar.randf() * TAU if not q[0] in ["totem", "cartel", "barrera"] else (_azar.randf_range(-0.4, 0.4)))
 		pon(q[0], t, z)
 		match q[0]:
@@ -319,7 +317,14 @@ func _campamento() -> void:
 				caja(t * Transform3D(Basis(), Vector3(0, 0.4, 0)), Vector3(0.55, 0.9, 0.55))
 				_fuego(t.origin + Vector3.UP * 0.75)
 			"barril", "barril_azul": caja(t * Transform3D(Basis(), Vector3(0, 0.45, 0)), Vector3(0.52, 0.9, 0.52))
-			"caja_madera": caja(t * Transform3D(Basis(), Vector3(0, 0.45, 0)), Vector3(0.9, 0.9, 0.9))
+			"caja_madera":
+				# De dos en dos, una encima de otra
+				pon(q[0], t * Transform3D(Basis(Vector3.UP, _azar.randf_range(-0.35, 0.35)), Vector3(0.05, 0.47, 0.02)), z)
+				caja(t * Transform3D(Basis(), Vector3(0, 0.47, 0)), Vector3(1.2, 0.94, 0.56))
+			"cajon_militar": caja(t * Transform3D(Basis(), Vector3(0, 0.15, -0.15)), Vector3(1.8, 0.3, 0.6))
+			"generador": caja(t * Transform3D(Basis(), Vector3(0, 0.3, 0)), Vector3(0.8, 0.6, 0.55))
+			"sofa": caja(t * Transform3D(Basis(), Vector3(0, 0.35, 0)), Vector3(1.8, 0.7, 0.75))
+			"bombona", "basura", "llanta": pass
 			"barrera": caja(t * Transform3D(Basis(), Vector3(0, 0.42, 0)), Vector3(2.2, 0.85, 0.42))
 			"neumaticos": caja(t * Transform3D(Basis(), Vector3(0.2, 0.3, -0.1)), Vector3(1.1, 0.7, 1.0))
 			_: caja(t * Transform3D(Basis(), Vector3(0, 1.5, 0)), Vector3(0.3, 3, 0.3))
@@ -383,15 +388,15 @@ func _refugio() -> void:
 		pon("contenedor_c", puerta * Transform3D(Basis(), Vector3(s * 9.6, -0.1, -0.4)), z)
 		pon("contenedor_a", puerta * Transform3D(Basis(), Vector3(s * 9.6, 2.5, -0.4)), z)
 	var dentro := Transform3D(puerta.basis, refugio)
-	for q in [["taller", 0, -16, 0.0], ["taller", -20, 0, 1.4], ["torre", 13, 27, 0.0], ["torre", -14, 26, 0.0], ["tienda", 18, 8, -1.2], ["tienda", 22, 0, -1.5], ["tienda", 20, -9, -1.9], ["hoguera", 9, 2, 0.0], ["castillete", 14, -27, 0.6], ["caja_madera", 7, -11, 0.2], ["caja_madera", 7.9, -11.6, 0.9], ["barril", 6, -20, 0.0], ["neumaticos", -8, -11, 0.4], ["barrera", 12, 14, 0.7]]:
+	for q in [["taller", 0, -16, 0.0], ["taller", -20, 0, 1.4], ["torre", 13, 27, 0.0], ["torre", -14, 26, 0.0], ["tienda", 18, 8, -1.2], ["tienda", 22, 0, -1.5], ["tienda", 20, -9, -1.9], ["hoguera", 9, 2, 0.0], ["castillete", 14, -27, 0.6], ["caja_madera", 7, -11, 0.2], ["caja_madera", 7.9, -11.6, 0.9], ["generador", -6, -11.5, 0.3], ["sofa", 11.2, 3, -1.6], ["sofa", 8.6, 4.8, 2.9], ["cajon_militar", 16, 11, 0.4], ["bombona", 5, -11, 0.0], ["llanta", -9.6, -10.2, 0.0], ["basura", 15, -7, 1.0], ["barril", 6, -20, 0.0], ["neumaticos", -8, -11, 0.4], ["barrera", 12, 14, 0.7]]:
 		var t := _en(dentro, q[1], q[2], q[3])
 		pon(q[0], t, z)
 		if q[0] in ["taller", "torre", "castillete"]:
 			solido(q[0], t)
 		elif q[0] == "hoguera":
 			_fuego(t.origin + Vector3.UP * 0.75)
-		else:
-			caja(t * Transform3D(Basis(), Vector3(0, 0.6, 0)), Vector3(1.2, 1.2, 1.2))
+		elif not q[0] in ["bombona", "llanta", "basura"]:
+			caja(t * Transform3D(Basis(), Vector3(0, 0.4, 0)), Vector3(1.2, 0.8, 1.0))
 
 
 func abre_puerta(abrir: bool) -> void:
@@ -406,8 +411,7 @@ func abre_puerta(abrir: bool) -> void:
 func _camino() -> void:
 	var z := "ruta"
 	var quemado := StandardMaterial3D.new()
-	quemado.albedo_texture = load("res://texturas/roca.jpg")
-	quemado.albedo_color = Color(0.42, 0.25, 0.18)
+	quemado.albedo_texture = load("res://texturas/quemado.jpg")
 	quemado.roughness = 1.0
 	quemado.uv1_triplanar = true
 	quemado.uv1_scale = Vector3.ONE * 0.5
@@ -460,14 +464,16 @@ func _camino() -> void:
 
 func _naturaleza() -> void:
 	# Rocas de GeoloJS (Mundos 2.0) teñidas de mineral
-	for q in [["torre_3", 34, 0.35, 0.9], ["columnas_3", 14, 0.6, 1.5], ["farallon_3", 12, 0.7, 1.6], ["mesa_3", 12, 0.8, 1.8], ["columnas_8", 10, 0.5, 1.4]]:
+	for q in [["torre_3", 26, 0.35, 0.9], ["columnas_3", 14, 0.6, 1.5], ["farallon_3", 12, 0.7, 1.6], ["mesa_3", 12, 0.8, 1.8], ["columnas_8", 10, 0.5, 1.4]]:
 		var malla: Mesh = Juego.malla(q[0]).duplicate()
 		var mat := StandardMaterial3D.new()
 		mat.albedo_texture = load("res://texturas/roca.jpg")
 		mat.uv1_triplanar = true
 		mat.uv1_world_triplanar = true
-		mat.uv1_scale = Vector3.ONE * 0.16
-		mat.albedo_color = Color(0.95, 0.6, 0.45)
+		mat.uv1_scale = Vector3.ONE * 0.1
+		mat.normal_enabled = true
+		mat.normal_texture = load("res://texturas/roca_n.jpg")
+		mat.albedo_color = Color(0.92, 0.74, 0.66)
 		mat.roughness = 1.0
 		malla.surface_set_material(0, mat)
 		var l: Array[Transform3D] = []
@@ -484,6 +490,7 @@ func _naturaleza() -> void:
 			l.append(t)
 			solido(q[0], t, true)
 		_muchos(malla, l, 520.0)
+	_escaneadas()
 	# Matorral seco y pitas
 	var atlas := StandardMaterial3D.new()
 	atlas.albedo_texture = load("res://texturas/plantas.webp")
@@ -527,6 +534,50 @@ func _naturaleza() -> void:
 			trozos[clave].append(Transform3D(Basis(Vector3.UP, _azar.randf() * TAU).scaled(Vector3.ONE * _azar.randf_range(0.8, 1.9)), Vector3(x, h - 0.05, y)))
 		for clave in trozos:
 			_muchos(m, trozos[clave], 170.0, false)
+
+
+## Cantiles, peñas y árboles escaneados de Poly Haven
+func _escaneadas() -> void:
+	# nombre, cuántos, tamaño mínimo y máximo, distancia a la carretera, desnivel máximo, hundido, sólido
+	for q in [["cantil_b", 14, 1.0, 1.9, 24.0, 4.5, 0.9, true], ["cantil_a", 18, 0.8, 1.7, 17.0, 4.0, 0.8, true], ["roca_a", 60, 0.9, 2.6, 8.6, 5.0, 0.12, true], ["roca_b", 46, 0.8, 2.2, 8.8, 5.0, 0.2, true], ["roca_c", 150, 0.7, 2.4, 7.2, 4.0, 0.08, false], ["aloe", 34, 0.8, 1.5, 9.0, 2.6, 0.05, false], ["arbol_seco", 26, 0.8, 1.4, 9.0, 2.6, 0.1, false], ["tronco", 24, 0.7, 1.3, 8.0, 2.0, 0.05, false]]:
+		var malla: Mesh = Juego.malla(q[0])
+		if q[0].begins_with("cantil") or q[0].begins_with("roca"):
+			# El mismo mineral rojo del terreno
+			(malla.surface_get_material(0) as BaseMaterial3D).albedo_color = Color(1.0, 0.7, 0.54)
+		var trozos := {}
+		var puestos := 0
+		var intentos := 0
+		while puestos < q[1] and intentos < 2500:
+			intentos += 1
+			# La mitad, a la vista desde la carretera
+			var x := _azar.randf_range(-470, 470)
+			var y := _azar.randf_range(-470, 470)
+			if puestos % 3 > 0:
+				var i := _azar.randi_range(4, ruta.size() - 8)
+				var r := rumbo(i)
+				var a: float = (q[4] + _azar.randf() * _azar.randf() * 45.0) * (1.0 if _azar.randf() < 0.5 else -1.0)
+				x = ruta[i].x - r.z * a
+				y = ruta[i].z + r.x * a
+			var e := _azar.randf_range(q[2], q[3])
+			var h := altura(x, y)
+			var dx := altura(x + 4, y) - altura(x - 4, y)
+			var dz := altura(x, y + 4) - altura(x, y - 4)
+			if absf(x) > 480.0 or absf(y) > 480.0 or h < 3.6 or _lejos_de_todo(x, y) < q[4] - 0.6 or absf(dx) + absf(dz) > q[5]:
+				continue
+			puestos += 1
+			# Los cantiles dan la cara cuesta abajo
+			var gira: float = atan2(-dx, -dz) + _azar.randf_range(-0.3, 0.3) if q[0].begins_with("cantil") else _azar.randf() * TAU
+			var t := Transform3D(Basis(Vector3.UP, gira).scaled(Vector3.ONE * e), Vector3(x, h - q[6] * e, y))
+			if q[7]:
+				solido(q[0], t, true)
+			elif q[0] in ["aloe", "arbol_seco"]:
+				caja(Transform3D(Basis(), Vector3(x, h + 1.2, y)), Vector3(0.35, 2.4, 0.35))
+			var clave := Vector2i(floori(x / 320.0), floori(y / 320.0))
+			if not trozos.has(clave):
+				trozos[clave] = [] as Array[Transform3D]
+			trozos[clave].append(t)
+		for clave in trozos:
+			_muchos(malla, trozos[clave], 520.0 if q[7] else 230.0, q[7] or q[0] == "aloe")
 
 
 func _lejos_de_todo(x: float, z: float) -> float:

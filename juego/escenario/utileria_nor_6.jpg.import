@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "acd348345ab800788ecb57a05db756f4"
+"md5": "0c50a42120c05257d78debac2c70cd31"
 }
 
 [deps]
@@ -21,7 +21,7 @@ dest_files=["res://.godot/imported/utileria_nor_6.jpg-46569566cd660baafac7f109c1
 compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.72
+compress/lossy_quality=0.78
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
