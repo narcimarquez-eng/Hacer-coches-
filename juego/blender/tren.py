@@ -1,15 +1,18 @@
 """El tren minero, el puente y la estación. Uso: python tren.py carpeta_texturas_pbr salida.glb
 Locomotora de tres ejes acoplados y vía de 1,067 m, inspirada en la n.º 14 de Riotinto (Beyer Peacock, 1875)."""
 from taller import *
-pintura('negro_tren', (.075, .075, .08), .035, .42, 2.5, .10, .3); pintura('rojo_tren', (.62, .06, .04), .05, .5, 2.5, .12); pintura('coche', (.70, .76, .78), .035, .55, 3.0, .2); pintura('verde_puerta', (.12, .26, .18), .05, .6, 2.5, .2); pintura('blanco_puente', (.74, .74, .71), .13, .7, 2.6, .3); pintura('techo', (.44, .39, .33), .06, .85, 3.0, .4); pintura('cal', (.86, .83, .76), .02, .9, 4.0, .35)
-mat('mineral', 'terrain_red_01', escala=1.5); mat('vagoneta', 'rusty_metal_sheet', (.85, .55, .45), .1, .8, escala=2.0); mat('piedra', 'quarry_wall', (.95, .84, .72), escala=3.0); mat('teja', 'terracotta_tiles_02', escala=2.2); mat('asiento', 'weathered_planks', (.85, .62, .42), escala=1.4); mat('traviesa', 'weathered_planks', (.5, .42, .36), escala=1.6); mat('carril', 'rust_coarse_01', (.62, .52, .48), .3, .6, escala=1.0); mat('brillo', color=(.62, .60, .58), metal=.9, rug=.25)
-mat('oro', color=(.86, .66, .28), metal=.9, rug=.25); mat('cristal', color=(.10, .14, .16), rug=.1); mat('letra', color=(.93, .90, .80)); mat('panel', color=(.10, .16, .30), rug=.6); mat('carbon', 'terrain_red_01', (.18, .18, .2), escala=.8); mat('luz_faro', color=(1, .86, .6), emite=3); mat('ladrillo_e', 'red_brick', escala=2.2)
+gastada('negro_tren', (.085, .085, .09), .075, .40, 1.7, lado=1024, chorreo=.45); gastada('rojo_tren', (.50, .055, .035), .16, .5, 1.5, 'rusty_metal_05', acero=(.42, .36, .33)); gastada('coche', (.66, .73, .75), .055, .55, 2.6, polvo=.3); gastada('coche_viejo', (.44, .50, .50), .42, .75, 2.4, polvo=.5, chorreo=.6)
+gastada('verde_puerta', (.12, .26, .18), .10, .6, 2.2); gastada('blanco_puente', (.74, .74, .71), .17, .65, 2.4, chorreo=.5); pintura('techo', (.44, .39, .33), .06, .85, 3.0, .4); pintura('cal', (.86, .83, .76), .02, .9, 4.0, .35)
+gastada('brillo', (.46, .45, .44), .06, .30, .9, metal=.95, chorreo=.5, polvo=.35, acero=(.66, .65, .63)); gastada('oro', (.66, .46, .17), .05, .33, .8, 'rusty_metal_03', metal=.9, polvo=.5, chorreo=.5, acero=(.78, .60, .28)); gastada('canto', (.44, .42, .40), .30, .42, .5, metal=.8, polvo=.3)
+CANTO.update({'negro_tren': 'canto', 'rojo_tren': 'canto', 'blanco_puente': 'oxido'})
+mat('mineral', 'terrain_red_01', escala=1.5); mat('vagoneta', 'rusty_metal_sheet', (.85, .55, .45), .1, .8, escala=2.0); mat('piedra', 'quarry_wall', (.95, .84, .72), escala=3.0); mat('teja', 'terracotta_tiles_02', escala=2.2); mat('asiento', 'weathered_planks', (.85, .62, .42), escala=1.4); mat('traviesa', 'weathered_planks', (.5, .42, .36), escala=1.6); mat('carril', 'rust_coarse_01', (.62, .52, .48), .3, .6, escala=1.0)
+mat('cristal', color=(.10, .14, .16), rug=.1); mat('letra', color=(.93, .90, .80)); mat('panel', color=(.10, .16, .30), rug=.6); mat('carbon', 'terrain_red_01', (.18, .18, .2), escala=.8); mat('luz_faro', color=(1, .86, .6), emite=3); mat('ladrillo_e', 'red_brick', escala=2.2)
 M, R1 = 'negro_tren', 'rojo_tren'
 # ---------- Locomotora, sin ruedas ni bielas: el frente mira a -Y y el carril está en z = 0 ----------
 p = P('loco')
 for s in (-1, 1):
-    p.perfil([(-3.75, .62), (3.75, .62), (3.75, 1.12), (-3.75, 1.12)], s * .40, s * .45, R1)                                     # bastidor
-    p.caja((s * .86, .15, 1.17), (.56, 7.5, .07), M, bis=.01); p.caja((s * 1.13, .15, 1.10), (.03, 7.5, .16), R1)
+    p.perfil([(-3.75, .62), (3.75, .62), (3.75, 1.12), (-3.75, 1.12)], s * .40, s * .45, R1, bis=.012)                                     # bastidor
+    p.caja((s * .86, .15, 1.17), (.56, 7.5, .07), M, bis=.014); p.caja((s * 1.13, .15, 1.10), (.03, 7.5, .16), R1, bis=.007)
     for y in (-1.45, 0, 1.45):                                                                                                   # guardabarros
         def f(b, y=y):
             v = [[b.verts.new((s * x, y + math.cos(a) * r, .53 + math.sin(a) * r)) for x in (.60, .98)] for r in (.66,) for a in [math.radians(20 + i * 14) for i in range(11)]]
@@ -19,14 +22,14 @@ for s in (-1, 1):
     p.cil((s * .86, -3.05, .60), (s * .86, -2.25, .60), .245, M, 18); p.cil((s * .86, -3.12, .60), (s * .86, -3.05, .60), .20, 'brillo', 14); p.cil((s * .86, -2.25, .60), (s * .86, -2.18, .60), .20, 'brillo', 14); p.caja((s * .86, -2.65, .93), (.38, .62, .30), M, bis=.03)
     for z in (.70, .50): p.caja((s * .86, -1.78, z), (.07, .85, .045), 'brillo')                                                 # guías de la cruceta
     p.caja((s * .86, -1.35, .60), (.10, .06, .34), M)
-    p.caja((s * .83, .62, 1.72), (.56, 2.5, 1.05), M, bis=.05)                                                                   # depósito lateral
+    p.caja((s * .83, .62, 1.72), (.56, 2.5, 1.05), M, bis=.016)                                                                   # depósito lateral
     for q in (.52, -.52): p.caja((s * 1.115, .62, 1.72 + q * .88), (.012, 2.3, .022), 'oro')
     for y in (-.50, 1.74): p.caja((s * 1.115, y, 1.72), (.012, .022, .92), 'oro')
     p.cil((s * .80, -.35, 2.24), (s * .80, -.35, 2.31), .13, M, 12); p.cil((s * .66, -2.2, 1.21), (s * .66, -2.2, 1.70), .15, M, 12); p.bola((s * .66, -2.2, 1.70), (.15, .15, .08), 'oro', 12)
     for y in (-3.3, -2.4, -1.3, -.4): p.cil((s * .60, y, 2.12), (s * .69, y, 2.12), .018, 'oro', 6)
     p.cil((s * .69, -3.35, 2.12), (s * .69, 1.75, 2.12), .022, 'brillo', 8); p.cil((s * .50, -2.9, 1.5), (s * .74, -2.35, .95), .055, M, 8)
-    for y, z0 in ((1.98, .30), (3.35, .30)): p.caja((s * 1.10, y + .2, .42), (.20, .34, .03), M); p.caja((s * 1.10, y + .2, .75), (.20, .34, .03), M); p.caja((s * 1.10, y + .03, .75), (.03, .03, .8), M); p.caja((s * 1.10, y + .37, .75), (.03, .03, .8), M)
-    p.perfil([(1.9, 1.2), (3.85, 1.2), (3.85, 2.05), (3.45, 2.05), (3.32, 2.35), (3.30, 3.02), (3.05, 3.02), (3.05, 2.35), (2.92, 2.12), (2.32, 2.12), (2.18, 2.35), (2.18, 3.02), (1.9, 3.02)], s * 1.10, s * 1.14, M)  # cabina
+    for y, z0 in ((1.98, .30), (3.35, .30)): p.caja((s * 1.10, y + .2, .42), (.20, .34, .03), 'canto'); p.caja((s * 1.10, y + .2, .75), (.20, .34, .03), 'canto'); p.caja((s * 1.10, y + .03, .75), (.03, .03, .8), M); p.caja((s * 1.10, y + .37, .75), (.03, .03, .8), M)
+    p.perfil([(1.9, 1.2), (3.85, 1.2), (3.85, 2.05), (3.45, 2.05), (3.32, 2.35), (3.30, 3.02), (3.05, 3.02), (3.05, 2.35), (2.92, 2.12), (2.32, 2.12), (2.18, 2.35), (2.18, 3.02), (1.9, 3.02)], s * 1.10, s * 1.14, M, bis=.009)  # cabina
     p.cil((s * 1.17, 2.20, 1.35), (s * 1.17, 2.20, 2.5), .016, 'oro', 6); p.cil((s * 1.17, 3.10, 1.35), (s * 1.17, 3.10, 2.5), .016, 'oro', 6)
     p.cil((s * .70, -3.86, .98), (s * .70, -4.12, .98), .09, M, 10); p.cil((s * .70, -4.12, .98), (s * .70, -4.17, .98), .19, 'brillo', 16); p.cil((s * .70, 3.86, .98), (s * .70, 4.12, .98), .09, M, 10); p.cil((s * .70, 4.12, .98), (s * .70, 4.17, .98), .19, 'brillo', 16)
     p.cil((s * .55, 1.86, 2.62), (s * .55, 1.90, 2.62), .19, 'oro', 16); p.cil((s * .55, 1.85, 2.62), (s * .55, 1.91, 2.62), .155, 'cristal', 16)
@@ -48,7 +51,18 @@ def techo(b, y0, y1, w, z0, alto, n=10, gr=.05):
     for i in range(n): b.faces.new((v[0][i], v[0][i + 1], v[1][i + 1], v[1][i]))
     bmesh.ops.solidify(b, geom=b.faces[:], thickness=gr)
 p.haz(lambda b: techo(b, 1.72, 3.55, 1.22, 3.02, .17), Matrix(), M, True)
-o = p.fin()
+for y in (-3.58, -2.80, -1.50, -.35):
+    for i in range(22):
+        t = math.radians(-35 + i * 250 / 21); r = .605 if y < -2.75 else .575; p.cil((math.cos(t) * r, y, 1.88 + math.sin(t) * r), (math.cos(t) * (r + .012), y, 1.88 + math.sin(t) * (r + .012)), .016, M, 5, .010)
+for s in (-1, 1):
+    for i in range(14): p.cil((s * 1.110, -.56 + i * .182, 1.25), (s * 1.122, -.56 + i * .182, 1.25), .014, M, 5, .009)
+    for i in range(16): p.cil((s * 1.143, -3.6 + i * .48, 1.12), (s * 1.155, -3.6 + i * .48, 1.12), .016, 'canto', 5, .010)
+def mugre_loco(v, n):                                                                            # polvo rojo abajo, hollín en la chimenea y el techo, grasa en los cilindros
+    c = V((1, 1, 1)); c = c.lerp(V((.86, .66, .50)), max(0, min(1, (1.15 - v.z) / .8)) * .8)
+    if v.y < -2.6 and v.z > 2.35 or v.z > 2.98: c *= .62
+    if v.z < .95 and v.y < -2.0: c *= .72
+    return c
+o = p.fin(mugre=mugre_loco)
 for s in (-1, 1):                                                                                                                # el 14, en los dos costados
     q = P('n'); q.caja((0, 0, 0), (.01, .01, .01), 'oro'); k = q.fin(); k = letras(k, [('14', 0, 0, 0, .62)], 'letra'); k.data.transform(Matrix.Translation((s * 1.146, 3.47 if s > 0 else 3.47, 1.36)) @ Matrix.Rotation(s * math.pi / 2, 4, 'Z')); bpy.ops.object.select_all(action='DESELECT'); k.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join()
 # ---------- Eje acoplado (radio .53), bielas y ejes menores ----------
@@ -68,28 +82,30 @@ p = P('eje_menor'); p.cil((-.56, 0, 0), (.56, 0, 0), .05, 'oxido', 8)
 for s in (-1, 1): p.cil((s * .50, 0, 0), (s * .60, 0, 0), .36, 'oxido', 20); p.cil((s * .47, 0, 0), (s * .50, 0, 0), .40, 'brillo', 20); p.cil((s * .60, 0, 0), (s * .66, 0, 0), .10, M, 10)
 p.fin()
 # ---------- Coche de viajeros abierto, 8,6 m ----------
-p = P('coche'); L = 4.0
-p.caja((0, 0, .92), (2.2, 8.6, .14), 'negro_tren', bis=.01); p.caja((0, 0, 1.02), (2.2, 8.6, .06), 'asiento')
-for s in (-1, 1):
-    p.caja((s * .95, 0, .80), (.10, 8.6, .20), M); p.caja((s * 1.08, 0, 1.40), (.05, 2 * L, .74), 'coche'); p.caja((s * 1.10, 0, 1.79), (.10, 2 * L, .06), 'coche', bis=.01); p.caja((s * 1.10, 0, 1.10), (.06, 2 * L, .05), M); p.caja((s * 1.08, 0, 2.66), (.06, 2 * L, .26), 'coche')
-    for i in range(33): p.caja((s * 1.112, -L + .125 + i * .2425, 1.43), (.012, .016, .62), 'negro_tren')                         # juntas de las tablas
-    for i in range(12): p.caja((s * 1.08, -L + .03 + i * (2 * L - .06) / 11, 2.20), (.07, .075, .80), 'coche')
-    for i in range(11): p.caja((s * 1.08, -L + .03 + (i + .5) * (2 * L - .06) / 11, 2.50), (.05, .64, .07), 'coche', bis=.01)
-    for y in (-1, 1):
-        p.cil((s * 1.02, y * 4.24, 1.0), (s * 1.02, y * 4.24, 2.78), .025, M, 6)
-        for z in (1.45, 1.9): p.cil((s * 1.02, y * 4.02, z), (s * 1.02, y * 4.24, z), .018, M, 6); p.cil((s * 1.02, y * 4.24, z), (s * .35, y * 4.24, z), .018, M, 6)
-        p.cil((s * .62, y * 4.30, .84), (s * .62, y * 4.46, .84), .15, 'brillo', 14); p.caja((s * 1.0, y * 4.15, .55), (.24, .30, .03), M); p.caja((s * 1.0, y * 4.15, .74), (.03, .3, .36), M)
-        for yy in (-.62, .62): p.caja((s * .68, y * 2.75 + yy, .46), (.09, .30, .34), M, bis=.02)
-        p.caja((s * .68, y * 2.75, .60), (.07, 1.9, .09), M)
-for y in (-L, L):
-    for s in (-1, 1): p.caja((s * .72, y, 1.85), (.72, .05, 1.66), 'coche'); p.caja((s * .72, y + math.copysign(.028, y), 2.2), (.42, .012, .55), 'cristal')
-    p.caja((0, y, 2.62), (2.2, .05, .34), 'coche')
-for i in range(8):
-    y = -3.4 + i * .97
-    for s in (-1, 1): p.caja((s * .66, y, 1.47), (.76, .40, .05), 'asiento', bis=.01); p.caja((s * .66, y + .21, 1.78), (.76, .04, .60), 'asiento', (.12, 0, 0), .01); p.caja((s * .32, y, 1.24), (.05, .34, .44), M)
-p.haz(lambda b: techo(b, -4.4, 4.4, 1.24, 2.77, .30, 12), Matrix(), 'techo', True)
-for y in (-2.4, 0, 2.4): p.caja((0, y, 2.78), (2.1, .06, .08), 'coche'); p.cil((0, y, 3.05), (0, y, 3.20), .09, M, 10); p.cil((0, y, 3.20), (0, y, 3.24), .14, M, 10)
-p.fin()
+for nombre, C, viejo in (('coche', 'coche', False), ('coche_viejo', 'coche_viejo', True)):
+    p = P(nombre); L = 4.0
+    p.caja((0, 0, .92), (2.2, 8.6, .14), 'negro_tren', bis=.01); p.caja((0, 0, 1.02), (2.2, 8.6, .06), 'asiento')
+    for s in (-1, 1):
+        p.caja((s * .95, 0, .80), (.10, 8.6, .20), M); p.caja((s * 1.08, 0, 1.40), (.05, 2 * L, .74), C); p.caja((s * 1.10, 0, 1.79), (.10, 2 * L, .06), C, bis=.01); p.caja((s * 1.10, 0, 1.10), (.06, 2 * L, .05), M); p.caja((s * 1.08, 0, 2.66), (.06, 2 * L, .26), C)
+        for i in range(33): p.caja((s * 1.112, -L + .125 + i * .2425, 1.43), (.012, .016, .62), 'negro_tren')                         # juntas de las tablas
+        for i in range(12): p.caja((s * 1.08, -L + .03 + i * (2 * L - .06) / 11, 2.20), (.07, .075, .80), C)
+        for i in range(11): p.caja((s * 1.08, -L + .03 + (i + .5) * (2 * L - .06) / 11, 2.50), (.05, .64, .07), C, bis=.01)
+        for y in (-1, 1):
+            p.cil((s * 1.02, y * 4.24, 1.0), (s * 1.02, y * 4.24, 2.78), .025, M, 6)
+            for z in (1.45, 1.9): p.cil((s * 1.02, y * 4.02, z), (s * 1.02, y * 4.24, z), .018, M, 6); p.cil((s * 1.02, y * 4.24, z), (s * .35, y * 4.24, z), .018, M, 6)
+            p.cil((s * .62, y * 4.30, .84), (s * .62, y * 4.46, .84), .15, 'brillo', 14); p.caja((s * 1.0, y * 4.15, .55), (.24, .30, .03), M); p.caja((s * 1.0, y * 4.15, .74), (.03, .3, .36), M)
+            for yy in (-.62, .62): p.caja((s * .68, y * 2.75 + yy, .46), (.09, .30, .34), M, bis=.02)
+            p.caja((s * .68, y * 2.75, .60), (.07, 1.9, .09), M)
+    for y in (-L, L):
+        for s in (-1, 1): p.caja((s * .72, y, 1.85), (.72, .05, 1.66), C); p.caja((s * .72, y + math.copysign(.028, y), 2.2), (.42, .012, .55), 'cristal')
+        p.caja((0, y, 2.62), (2.2, .05, .34), C)
+    for i in range(8):
+        y = -3.4 + i * .97
+        if viejo and i in (2, 5): continue
+        for s in (-1, 1): p.caja((s * .66, y, 1.47), (.76, .40, .05), 'asiento', bis=.01); p.caja((s * .66, y + .21, 1.78), (.76, .04, .60), 'asiento', (.12, 0, 0), .01); p.caja((s * .32, y, 1.24), (.05, .34, .44), M)
+    p.haz(lambda b: techo(b, -4.4, 4.4, 1.24, 2.77, .30, 12), Matrix(), 'techo', True)
+    for y in (-2.4, 0, 2.4): p.caja((0, y, 2.78), (2.1, .06, .08), C); p.cil((0, y, 3.05), (0, y, 3.20), .09, M, 10); p.cil((0, y, 3.20), (0, y, 3.24), .14, M, 10)
+    p.fin(mugre=lambda v, n: V((1, 1, 1)).lerp(V((.80, .64, .50)), max(0, min(1, (1.6 - v.z) / .8)) * (.75 if viejo else .5)) * (.72 if v.z > 2.95 else 1))
 # ---------- Vagoneta de mineral, vacía y cargada ----------
 for n in ('vagoneta', 'vagoneta_llena'):
     p = P(n); H = [(-.52, .72), (.52, .72), (1.02, 1.55), (.96, 1.55), (.48, .80), (-.48, .80), (-.96, 1.55), (-1.02, 1.55)]
@@ -140,6 +156,7 @@ p.caja((3.9, 0, 3.25), (2.7, 10, .09), 'techo', (0, .12, 0))
 for y in (-4.6, -1.6, 1.6, 4.6): p.cil((5.0, y, 0), (5.0, y, 3.1), .06, 'verde_puerta', 8); p.caja((4.4, y, 2.9), (1.2, .06, .08), 'verde_puerta')
 p.cil((2.75, -5.0, 3.35), (2.9, -5.0, 3.35), .34, 'negro_tren', 20); p.cil((2.9, -5.0, 3.35), (2.91, -5.0, 3.35), .29, 'letra', 20); p.caja((2.92, -5.0, 3.44), (.01, .03, .2), 'negro_tren'); p.caja((2.92, -4.93, 3.35), (.01, .16, .03), 'negro_tren'); p.fin()
 p = P('anden'); p.caja((0, 0, .1), (3.0, 34, .9), 'piedra'); p.caja((0, 0, .58), (3.1, 34.1, .08), 'hormigon', bis=.02); p.fin()
+p = P('rampa'); p.perfil([(-2.2, -.6), (2.2, -.6), (2.2, .62), (-2.2, -.12)], -1.5, 1.5, 'piedra'); p.fin()
 p = P('banco'); p.caja((0, 0, .45), (.42, 1.6, .05), 'asiento'); p.caja((-.2, 0, .78), (.05, 1.6, .3), 'asiento')
 for y in (-.65, .65): p.caja((0, y, .22), (.4, .06, .44), M)
 p.fin()
@@ -151,5 +168,5 @@ for z in (5.4, 5.9): p.caja((0, 0, z), (1.5, .08, .1), 'traviesa')
 for z in (5.4, 5.9):
     for x in (-.65, -.25, .25, .65): p.cil((x, 0, z + .05), (x, 0, z + .17), .035, 'letra', 6)
 p.fin()
-bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=SAL, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=82, export_yup=True, export_animations=False)
+bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=SAL, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=82, export_yup=True, export_animations=False, export_vertex_color='ACTIVE')
 print('OK', {o.name: sum(len(f.vertices) - 2 for f in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH'})

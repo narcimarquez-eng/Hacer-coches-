@@ -29,6 +29,10 @@ var intacto := false ## aparcado y sin nadie: no le hacen daño
 var mando := Vector2.ZERO ## x: giro (derecha +), y: gas (+) o freno y marcha atrás (-)
 var freno_de_mano := false
 var velocidad := 0.0 ## m/s hacia delante
+var rotulo := "CENIZA Z" ## su nombre en pantalla
+var asiento := Vector3(0.36, 0.1, -0.12)
+var vista := Vector2(1.75, 6.4) ## alto y distancia de la cámara
+var deja_bajar := true
 
 var _ruedas: Array[VehicleWheel3D] = []
 var _motrices := 0
@@ -121,6 +125,16 @@ func danar(cuanto: float, _desde: Vector3, _quien: Node) -> void:
 		vida = 0.0
 		roto = true
 		revienta.emit()
+
+
+## El punto del vehículo más próximo a otro: un tren es muy largo
+func cerca(_p: Vector3) -> Vector3:
+	return global_position
+
+
+## Lo que no deben tocar las balas de quien va dentro
+func propios() -> Array[RID]:
+	return [get_rid()]
 
 
 ## Vuelve a poner el vehículo sobre las ruedas, mirando hacia donde miraba

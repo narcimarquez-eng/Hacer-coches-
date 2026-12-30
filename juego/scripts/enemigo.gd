@@ -80,6 +80,12 @@ func _mecha() -> void:
 	s.play()
 
 
+var _parado := 0.0
+var _ancla := Vector3.ZERO
+var _desvio := 0.0
+var _por := 1.0
+
+
 func _physics_process(delta: float) -> void:
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 19.0 * delta
 	if muerto:
@@ -145,6 +151,17 @@ func _physics_process(delta: float) -> void:
 			_tira(delta, ve, j, lejos)
 	if quiere.length() > 0.1:
 		quiere = _rodea(quiere)
+		# Si en unos segundos no avanza, rodea lo que sea por un lado; la próxima vez, por el otro
+		_parado = 0.0 if apunta or rapidez < 2.0 or global_position.distance_to(_ancla) > 1.6 else _parado + delta
+		if _parado == 0.0:
+			_ancla = global_position
+		if _parado > 3.2:
+			_parado = 0.0
+			_desvio = randf_range(1.8, 3.6)
+			_por = -_por
+		_desvio -= delta
+		if _desvio > 0.0 and not apunta:
+			quiere = _rodea(quiere.rotated(Vector3.UP, 1.75 * _por))
 		if not apunta and not (alerta and tipo != "bomba" and rapidez == 0.0):
 			rotation.y = lerp_angle(rotation.y, atan2(quiere.x, quiere.z), 1.0 - exp(-8.0 * delta))
 	var v := Vector3(velocity.x, 0, velocity.z).lerp(quiere * rapidez, 1.0 - exp(-8.0 * delta))
@@ -182,7 +199,8 @@ func _rodea(q: Vector3) -> Vector3:
 	_esquiva -= get_physics_process_delta_time()
 	for a: float in ([0.0, 0.7, -0.7, 1.4, -1.4] if _esquiva <= 0.0 or _lado >= 0.0 else [0.0, -0.7, 0.7, -1.4, 1.4]):
 		var d := q.rotated(Vector3.UP, a)
-		if Juego.rayo(o, o + d * 1.7, Juego.CAPA_MUNDO).is_empty():
+		var p := global_position + d * 1.7
+		if Juego.rayo(o, o + d * 1.7, Juego.CAPA_MUNDO).is_empty() and (global_position.y < 2.0 or Juego.mundo.altura(p.x, p.z) > Juego.mundo.nivel_acido + 0.8):
 			if a != 0.0 and _esquiva <= 0.0:
 				_esquiva = 1.2
 			return d

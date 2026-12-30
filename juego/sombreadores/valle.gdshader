@@ -7,6 +7,7 @@ uniform sampler2D monte : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D corte : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D corte_n : filter_linear_mipmap, repeat_enable;
 uniform sampler2D balasto : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float ceniza = 0.0; // 0 antes, 1 once años después
 varying vec3 mundo;
 varying vec3 nor;
 void vertex() { mundo = VERTEX; nor = NORMAL; }
@@ -41,6 +42,9 @@ void fragment() {
 	c = mix(c, r * vec3(0.68, 0.62, 0.56), smoothstep(0.25, 0.7, k.b));
 	vec3 bal = texture(balasto, mundo.xz * 0.55).rgb * vec3(1.25, 1.2, 1.18);
 	c = mix(c, bal, smoothstep(0.25, 0.65, k.a + (lo - 1.0) * 0.12));
+	float gris = dot(c, vec3(0.34));
+	c = mix(c, vec3(gris) * vec3(1.18, 0.86, 0.66), ceniza * 0.6 * (1.0 - k.r * 0.5));
+	c *= mix(1.0, 0.55 + 0.75 * man2, ceniza);
 	// Mojado junto al agua
 	float humedo = smoothstep(0.28, 0.02, mundo.y) * step(0.05, k.r);
 	c *= 1.0 - 0.45 * humedo;

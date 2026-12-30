@@ -4,6 +4,7 @@ extends Node3D
 
 const TROZOS := 8
 var n := 257
+var nivel_acido := 1.2 ## por debajo, el agua quema
 var lado := 1024.0
 var paso := 4.0
 var alturas: PackedFloat32Array

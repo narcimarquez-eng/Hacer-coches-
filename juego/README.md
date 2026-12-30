@@ -31,8 +31,9 @@ También admite mando.
 - **2. Lo que quedó abajo** (`mision_corta.gd`, puntos 20 y 21): once años después, la misma corta en manos de Los Últimos.
 
 `corta.gd` levanta la corta en sus dos versiones; el relieve lo genera `blender/corta_relieve.py` y las piezas `blender/corta.py` (materiales comunes en `blender/taller.py`).
+- **3. El último tren** (`mision_ultimo_tren.gd`, puntos 30 a 32): once años después, Los Últimos cargan de dinamita la locomotora 14. Asalto a Talleres Mina, rescate de Marta, defensa de la caldera y viaje en tren hasta volar el puente del Tinto. `tren.gd` es la locomotora como vehículo (gas y freno; la vía manda) y `barricada.gd`, lo que hay que volar de lejos.
 
-`rio.gd` monta el valle del Tinto: relieve y plantas de `blender/rio_relieve.py`, tren, puente y estación de `blender/tren.py`, tarjetas de plantas escaneadas de `blender/plantas.py`. `blender/coches.py` modela el todoterreno minero, su versión tomada por Los Últimos y la rueda de tacos de los rivales.
+`rio.gd` monta el valle del Tinto, antes o `despues` (quemado, con colisiones y la vía al revés): relieve y plantas de `blender/rio_relieve.py`, tren, puente y estación de `blender/tren.py`, tarjetas de plantas escaneadas de `blender/plantas.py`. `blender/coches.py` modela el todoterreno minero, su versión tomada por Los Últimos y la rueda de tacos de los rivales.
 
 ## Riotinto de verdad
 
@@ -52,6 +53,7 @@ El tren:
 - El tren, el puente, la estación y el valle del juego son recreaciones inspiradas en los reales, no réplicas a escala.
 
 ## Pruebas
+- `bot_tren.tscn -- <carpeta> 30|31|32 tactil <semilla>`: juega sola la tercera misión; mide la estación con las colisiones reales y busca camino.
 - `presentacion.tscn`: pasa la presentación entera (o la salta con `salta`) y comprueba que enlaza con el prólogo. `fotos_tren.tscn` y `coche.tscn` sacan fotos.
 
 ```
@@ -64,6 +66,6 @@ godot --headless --path . --fixed-fps 60 res://pruebas/flujo.tscn             # 
 ```
 
 ## Procedencia
-- El valle, el tren y los coches nuevos usan fotos de [Poly Haven](https://polyhaven.com) (CC0): `cliff_side`, `dry_ground_rocks`, `forest_leaves_02`, `terrain_red_01`, `quarry_wall`, `terracotta_tiles_02`, `weathered_planks`, entre otras; y las plantas `pine_sapling_small`, `island_tree_02`, `searsia_lucida` y arbustos.
+- El valle, el tren y los coches nuevos usan fotos de [Poly Haven](https://polyhaven.com) (CC0): `cliff_side`, `dry_ground_rocks`, `forest_leaves_02`, `terrain_red_01`, `quarry_wall`, `terracotta_tiles_02`, `weathered_planks`, entre otras; el metal gastado del tren (`gastada` en `blender/taller.py`) sale de `rusty_metal_04`: forma, color y relieve del óxido; y las plantas `pine_sapling_small`, `island_tree_02`, `searsia_lucida` y arbustos.
 
 Coches: Vektor Fábrica (este repositorio). Relieve, rocas y muelle: Mundos 2.0; formaciones de GeoloJS (MIT, `LICENCIA-geolojs.txt`). Personajes: Armaduras GLB. Texturas, cielo, rocas escaneadas y objetos (barriles, neumáticos, pistola, generador…): Poly Haven (CC0), algunas a través de Mundos 2.0. Animaciones: Universal Animation Library de Quaternius (CC0). Letras: Black Ops One y Barlow Condensed (OFL, en `fuentes/`). Cielo de día: kloofendal_48d_partly_cloudy_puresky, de Poly Haven (CC0). Hojas de pino: Mundos 2.0.

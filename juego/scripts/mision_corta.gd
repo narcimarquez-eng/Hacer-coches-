@@ -137,6 +137,7 @@ func _prologo(punto: int) -> void:
 	if punto >= 11:
 		t = c.campo * Transform3D(Basis(), Vector3(0, 0, 2))
 	_coche("minero", t, "Subir al todoterreno")
+	ceniza.rotulo = "TODOTERRENO"
 	j.global_position = ceniza.global_position + ceniza.global_basis.x * 3.0 + Vector3.UP * 0.2
 	if punto >= 11:
 		ceniza.get_meta("puerta").activo = false

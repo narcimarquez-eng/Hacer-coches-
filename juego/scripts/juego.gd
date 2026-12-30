@@ -289,7 +289,7 @@ func explosion(donde: Vector3, radio := 6.0, dano := 90.0, quien: Node = null) -
 	for otro in get_tree().get_nodes_in_group("danable"):
 		if otro == quien or not is_instance_valid(otro):
 			continue
-		var d: float = otro.global_position.distance_to(donde)
+		var d: float = (otro.cerca(donde) if otro is Coche else otro.global_position).distance_to(donde)
 		if d < radio:
 			otro.danar(dano * (1.0 - pow(d / radio, 2.0) * 0.8), donde, quien)
 

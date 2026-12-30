@@ -212,8 +212,8 @@ func _process(delta: float) -> void:
 	var hombro := 0.8
 	var campo := 64.0
 	if coche:
-		ancla = coche.get_global_transform_interpolated().origin + Vector3.UP * 1.75
-		largo = 6.4 + clampf(coche.velocidad, 0.0, 45.0) * 0.045
+		ancla = coche.get_global_transform_interpolated().origin + Vector3.UP * coche.vista.x
+		largo = coche.vista.y + clampf(coche.velocidad, 0.0, 45.0) * 0.045
 		hombro = 0.0
 		campo = 68.0 + clampf(absf(coche.velocidad), 0.0, 45.0) * 0.28
 		var f := coche.global_basis.z
@@ -282,7 +282,7 @@ func _physics_process(delta: float) -> void:
 		_armas(delta)
 		if Input.is_action_just_pressed("usar"):
 			if coche:
-				if absf(coche.velocidad) < 4.0:
+				if coche.deja_bajar and absf(coche.velocidad) < 4.0:
 					baja()
 			elif cerca:
 				cerca.usa()
@@ -329,7 +329,7 @@ func _anda(delta: float) -> void:
 	if _rueda > 0.0:
 		encara = false
 	anima(delta, apunta and _rueda <= 0.0, _alza)
-	if global_position.y < 1.2 and global_position.y > -40.0: # la galería de la corta está más abajo
+	if global_position.y < (Juego.mundo as Mundo).nivel_acido and global_position.y > -40.0: # la galería de la corta está más abajo
 		danar(35.0 * delta, global_position, null)
 
 
@@ -362,7 +362,7 @@ func _meta() -> Vector3:
 		return meta
 	var ignora: Array[RID] = [get_rid()]
 	if coche:
-		ignora.append(coche.get_rid())
+		ignora.append_array(coche.propios())
 	var golpe := Juego.rayo(o + f * _lejos * 0.8, fin, Juego.CAPA_MUNDO | Juego.CAPA_ENEMIGO | Juego.CAPA_VEHICULO, ignora)
 	return golpe.position if golpe else fin
 
@@ -396,13 +396,13 @@ func _armas(_delta: float) -> void:
 	cargadores[arma] -= 1
 	var ignora: Array[RID] = []
 	if coche:
-		ignora.append(coche.get_rid())
+		ignora.append_array(coche.propios())
 	fogonazo()
 	var meta := _meta()
 	var desde := boca()
 	# Si algo tapa el cañón, la bala sale de la cámara para que dé donde apunta la mira
 	if coche or Juego.rayo(global_position + Vector3.UP * 1.4, desde, Juego.CAPA_MUNDO):
-		desde = (coche.global_position + Vector3.UP * 1.9) if coche else global_position + Vector3.UP * 1.45
+		desde = (coche.global_position + Vector3.UP * (coche.vista.x + 0.15)) if coche else global_position + Vector3.UP * 1.45
 	var dado := dispara_a(desde, meta, Juego.CAPA_MUNDO | Juego.CAPA_ENEMIGO | Juego.CAPA_VEHICULO, 0.45 if Input.is_action_pressed("apuntar") else 1.0, 1.0, ignora)
 	if dado:
 		Juego.hud.acierto()
@@ -488,8 +488,9 @@ func sube(c: Coche) -> void:
 		_derrape.unit_size = 10.0
 		_derrape.volume_db = -60.0
 		add_child(_derrape)
-	_motor.play()
-	_derrape.play()
+	if not c is Tren:
+		_motor.play()
+		_derrape.play()
 	if not c.danado.is_connected(_coche_danado):
 		c.danado.connect(_coche_danado)
 		c.revienta.connect(_coche_revienta)
@@ -516,7 +517,7 @@ func baja() -> void:
 
 func _conduce(delta: float) -> void:
 	var c := coche
-	global_transform = c.global_transform * Transform3D(Basis(), Vector3(0.36, 0.1, -0.12))
+	global_transform = c.global_transform * Transform3D(Basis(), c.asiento)
 	c.freno_de_mano = false
 	if Juego.control:
 		c.mando = Vector2(Input.get_axis("izquierda", "derecha"), Input.get_axis("atras", "adelante"))
@@ -543,7 +544,7 @@ func _conduce(delta: float) -> void:
 		_mira_quieta += delta
 		c.enderezar()
 	# Acelera y no se mueve: tras cuatro segundos vuelve al centro de la carretera
-	_atasco = _atasco + delta if v < 0.8 and absf(c.mando.y) > 0.5 else 0.0
+	_atasco = _atasco + delta if v < 0.8 and not c is Tren and absf(c.mando.y) > 0.5 else 0.0
 	if _atasco > 4.0:
 		_atasco = 0.0
 		var m: Mundo = Juego.mundo
@@ -556,7 +557,7 @@ func _conduce(delta: float) -> void:
 			c.angular_velocity = Vector3.ZERO
 			c.reset_physics_interpolation()
 			_golpe_v = Vector3.ZERO
-	if c.global_position.y < 1.5:
+	if c.global_position.y < 1.5 and not c is Tren:
 		c.danar(60.0 * delta, c.global_position, null)
 
 

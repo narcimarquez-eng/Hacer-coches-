@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://pruebas/bot_tren.gd" id="1"]
+
+[node name="Bot" type="Node"]
+script = ExtResource("1")

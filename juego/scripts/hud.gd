@@ -162,7 +162,7 @@ func _dibuja() -> void:
 	var vida := abajo if not Juego.tactil else 138.0
 	if j.coche:
 		var v := j.coche.vida / j.coche.vida_maxima
-		_texto(Vector2(izq, vida - 14), "CENIZA Z", 20)
+		_texto(Vector2(izq, vida - 14), j.coche.rotulo, 20)
 		_barra(Vector2(izq, vida - 6), Vector2(200, 12), v, NARANJA if v > 0.35 else ROJO)
 		_texto(Vector2(der, abajo - 22), "%d" % absf(j.coche.velocidad * 3.6), 52, HUESO, 2, titular)
 		_texto(Vector2(der, abajo + 4), "km/h", 20, NARANJA, 2)
@@ -274,7 +274,7 @@ func _botones(s: Vector2, j: Jugador) -> Array:
 	var l := []
 	if j.coche:
 		l = [["adelante", Vector2(s.x - 105, s.y - 130), 68, "GAS"], ["atras", Vector2(s.x - 255, s.y - 85), 52, "FRENO"], ["disparar", Vector2(s.x - 240, s.y - 225), 56, "FUEGO"], ["rodar", Vector2(s.x - 95, s.y - 275), 42, "MANO"]]
-		if absf(j.coche.velocidad) < 4.0:
+		if j.coche.deja_bajar and absf(j.coche.velocidad) < 4.0:
 			l.append(["usar", Vector2(s.x - 215, s.y - 335), 40, "BAJAR"])
 	else:
 		if j.arma != "":
@@ -487,7 +487,7 @@ func portada(empieza: Callable, sigue: Callable) -> void:
 func _misiones(vuelve: Callable) -> void:
 	var v := _pagina(0.75)
 	_rotulo(v, "MISIONES", 54, NARANJA, titular)
-	for q in [["Presentación: el tren del Tinto", 9], ["Prólogo: el Último Día", 10], ["1. Las llaves del infierno", 0], ["2. Lo que quedó abajo", 20], ["Carretera libre", 3]]:
+	for q in [["Presentación: el tren del Tinto", 9], ["Prólogo: el Último Día", 10], ["1. Las llaves del infierno", 0], ["2. Lo que quedó abajo", 20], ["3. El último tren", 30], ["Carretera libre", 3]]:
 		_boton(v, q[0], func() -> void:
 			Juego.guarda("punto", q[1])
 			Juego.mision.reintenta())
@@ -538,9 +538,10 @@ func victoria(lineas: Array, sigue: Callable, titulo := "Las llaves del infierno
 	_rotulo(v, titulo, 30)
 	for l in lineas:
 		_rotulo(v, l, 26)
-	if desde == 0:
-		_boton(v, "Siguiente misión: Lo que quedó abajo", func() -> void:
-			Juego.guarda("punto", 20)
+	var sigue_a: Array = {0: ["Lo que quedó abajo", 20], 20: ["El último tren", 30]}.get(desde, [])
+	if sigue_a:
+		_boton(v, "Siguiente misión: " + sigue_a[0], func() -> void:
+			Juego.guarda("punto", sigue_a[1])
 			Juego.mision.reintenta())
 	_boton(v, "Salir a la carretera", sigue)
 	_boton(v, "Repetir la misión", func() -> void:

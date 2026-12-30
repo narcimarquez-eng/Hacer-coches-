@@ -74,16 +74,16 @@ func _physics_process(delta: float) -> void:
 		coche.mando = Vector2(0, -1 if coche.velocidad > 1.0 else 0)
 		return
 	var m := Juego.mundo as Mundo
-	var objeto: Node3D = j.coche if j.coche else j
-	var d := objeto.global_position - coche.global_position
+	var sitio: Vector3 = j.coche.cerca(coche.global_position) if j.coche else j.global_position
+	var d := sitio - coche.global_position
 	var lejos := d.length()
 	var v := maxf(coche.velocidad, 0.0)
 	var suya: Vector3 = j.coche.linear_velocity if j.coche else j.velocity
-	var meta := objeto.global_position + suya * clampf(lejos / 40.0, 0.0, 0.7)
+	var meta := sitio + suya * clampf(lejos / 40.0, 0.0, 0.7)
 	if lejos > 26.0:
 		# Lejos, por la carretera
 		var yo := m.en_ruta(coche.global_position)
-		var el := m.en_ruta(objeto.global_position)
+		var el := m.en_ruta(sitio)
 		if absi(el - yo) > 5:
 			meta = m.ruta[clampi(yo + signi(el - yo) * (3 + int(v * 0.12)), 0, m.ruta.size() - 1)]
 	var hacia := coche.to_local(meta)

@@ -42,6 +42,34 @@ def pintura(n, color, desgaste=.06, rug=.5, escala=3.0, polvo=.25, metal=0):
     x = bpy.data.materials.new(n); x.use_nodes = True; t = x.node_tree; b = t.nodes['Principled BSDF']; i = t.nodes.new('ShaderNodeTexImage'); i.image = im; t.links.new(i.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rug; b.inputs['Metallic'].default_value = metal; MATS[n] = (x, escala)
 
 
+def gastada(n, color, desgaste=.1, rug=.45, escala=2.0, foto='rusty_metal_04', lado=512, metal=0, chorreo=.35, acero=(.50, .48, .46), polvo=.15):
+    """Metal trabajado: la forma del óxido, su color y su relieve salen de una foto de chapa desconchada.
+    Alrededor de cada desconchón queda acero desnudo, y por debajo, chorretones. Lleva mapa de brillo y de metal."""
+    import numpy as np
+    def lee(t, k='diff'):
+        im = bpy.data.images.load(f'{TEX}/{t}/{k}.jpg'); im.colorspace_settings.name = 'Non-Color'; im.scale(lado, lado); a = np.array(im.pixels[:], 'f4').reshape(lado, lado, 4)[..., :3]; bpy.data.images.remove(im); return a
+    def pon(k, a):
+        im = bpy.data.images.new(f'pint_{n}{k}', lado, lado); im.colorspace_settings.name = 'sRGB' if not k else 'Non-Color'; im.pixels = np.concatenate([np.clip(a, 0, 1), np.ones((lado, lado, 1), 'f4')], -1).astype('f4').ravel(); im.pack(); return im
+    f = lee(foto); r = lee('rust_coarse_01'); g = lee('metal_plate_02').mean(-1); y = lee('plastered_wall').mean(-1); g /= g.mean(); y /= y.mean()
+    t = (f[..., 0] - f[..., 2]) / (f.sum(-1) + .05) - f.mean(-1) * .35; t = np.argsort(np.argsort(t.ravel())).reshape(t.shape) / t.size      # 0 pintura sana, 1 óxido
+    s = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1)); u = 1 - desgaste
+    ox = s(u, min(u + .06, 1), t); pela = s(u - .035, u, t) * (1 - ox); baja = np.zeros_like(ox); a = np.zeros(lado, 'f4')
+    for v in range(2 * lado):                                                                     # las filas van de abajo arriba: chorrea hacia la 0
+        i = (lado - 1 - v) % lado; a = np.maximum(a * .975, ox[i]); baja[i] = a
+    baja = np.clip(baja - ox, 0, 1) * np.clip((y - .85) * 3, .2, 1) * chorreo
+    c = np.array(color, 'f4') * (1 + (g - 1) * .55 + (y - 1) * .8)[..., None]; c += (np.array([.45, .35, .26], 'f4') - c) * (np.clip((g - .95) * 1.6, 0, 1) * polvo)[..., None]
+    c += (np.array([.34, .17, .08], 'f4') - c) * baja[..., None]; c += (np.array(acero, 'f4') * g[..., None] - c) * pela[..., None]; c += ((f * .55 + r * .5) * .95 - c) * ox[..., None]
+    ru = np.clip(rug * (1 + (g - 1) * .8 + (1 - y) * .8) + baja * .3, .12, 1); ru = ru + (.34 - ru) * pela; ru = ru + (.92 - ru) * ox; me = metal * (1 - baja) ; me = me + (.9 - me) * pela; me = me * (1 - ox)
+    x = bpy.data.materials.new(n); x.use_nodes = True; e = x.node_tree; b = e.nodes['Principled BSDF']
+    def nodo(im): i = e.nodes.new('ShaderNodeTexImage'); i.image = im; return i
+    e.links.new(nodo(pon('', c)).outputs[0], b.inputs['Base Color']); q = e.nodes.new('ShaderNodeSeparateColor'); e.links.new(nodo(pon('_orm', np.stack([np.ones_like(ru), ru, me], -1))).outputs[0], q.inputs[0]); e.links.new(q.outputs[1], b.inputs['Roughness']); e.links.new(q.outputs[2], b.inputs['Metallic'])
+    h = -(ox * 1.0 + pela * .5) + (g - 1) * .25 + ox * (f.mean(-1) - f.mean()) * 1.6; dx = np.roll(h, 1, 1) - np.roll(h, -1, 1); dy = np.roll(h, 1, 0) - np.roll(h, -1, 0); nn = np.stack([dx * .9, dy * .9, np.ones_like(h)], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
+    k = e.nodes.new('ShaderNodeNormalMap'); e.links.new(nodo(pon('_nor', nn * .5 + .5)).outputs[0], k.inputs['Color']); e.links.new(k.outputs[0], b.inputs['Normal']); MATS[n] = (x, escala)
+
+
+CANTO = {}  # material -> el de sus aristas, donde el roce se lleva la pintura
+
+
 class P:
     def __init__(s, n): s.n = n; s.bm = bmesh.new(); s.m = []; s.uv = s.bm.loops.layers.uv.new('UVMap'); s.rnd = random.Random(n)
     def _pon(s, antes, m, suave=False):
@@ -58,7 +86,13 @@ class P:
         def f(b):
             bmesh.ops.create_cube(b, size=1); bmesh.ops.transform(b, matrix=Matrix.Diagonal((*t, 1)), verts=b.verts)
             if bis: bmesh.ops.bevel(b, geom=b.edges[:], offset=bis, segments=1, affect='EDGES')
-        return s.haz(f, Matrix.Translation(c) @ R, m)
+        k = len(s.bm.faces); s.haz(f, Matrix.Translation(c) @ R, m)
+        if bis and m in CANTO: s._cantea(k, m, R)
+        return s
+    def _cantea(s, k, m, R=Matrix()):
+        c = CANTO[m]; s.m += [c] if c not in s.m else []; R = R.to_3x3().inverted(); s.bm.faces.ensure_lookup_table(); s.bm.normal_update()
+        for f in s.bm.faces[k:]:
+            if max(abs(x) for x in R @ f.normal) < .985 and f.calc_area() < .25: f.material_index = s.m.index(c)
     def cil(s, a, b, r, m, n=10, r2=None, suave=True, tapas=True):
         a, b = V(a), V(b); d = b - a
         return s.haz(lambda k: bmesh.ops.create_cone(k, cap_ends=tapas, segments=n, radius1=r, radius2=r if r2 is None else r2, depth=d.length), Matrix.Translation((a + b) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4(), m, suave)
@@ -81,16 +115,23 @@ class P:
             for i in range(k): b.faces.new((aba[i], aba[i + 1], arr[i + 1], arr[i]))
             bmesh.ops.solidify(b, geom=b.faces[:], thickness=.02)
         return s.haz(f, Matrix.Translation(c) @ Matrix.Rotation(rot, 4, 'Z'), m)
-    def perfil(s, pts, a, b, m, eje='x', suave=False):
+    def perfil(s, pts, a, b, m, eje='x', suave=False, bis=0):
         """Silueta plana [(y, z)...] con grosor de a hasta b en x (o [(x, z)...] en y)"""
         def f(k):
             v = [[k.verts.new((e, p, z) if eje == 'x' else (p, e, z)) for p, z in pts] for e in (a, b)]; n = len(pts)
             k.faces.new(v[0]); k.faces.new(v[1][::-1])
             for i in range(n): k.faces.new((v[0][i], v[1][i], v[1][(i + 1) % n], v[0][(i + 1) % n]))
             bmesh.ops.recalc_face_normals(k, faces=k.faces[:])
-        return s.haz(f, Matrix(), m, suave)
-    def fin(s, uvm=None):
+            if bis: bmesh.ops.bevel(k, geom=[e for e in k.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > .5], offset=bis, segments=1, affect='EDGES')
+        k0 = len(s.bm.faces); s.haz(f, Matrix(), m, suave)
+        if bis and m in CANTO: s._cantea(k0, m)
+        return s
+    def fin(s, uvm=None, mugre=None):
         s.bm.normal_update()
+        if mugre:                                                                                # suciedad por zonas, en el color de los vértices
+            q = s.bm.loops.layers.color.new('Color')
+            for f in s.bm.faces:
+                for l in f.loops: k = s.rnd.uniform(.94, 1); l[q] = (*[max(0, min(1, x * k)) for x in mugre(l.vert.co, f.normal)], 1)
         for f in s.bm.faces:
             e = MATS[s.m[f.material_index]][1]; n = f.normal; a = max(range(3), key=lambda i: abs(n[i])); u, v = ((1, 2), (0, 2), (0, 1))[a]
             for l in f.loops: l[s.uv].uv = (l.vert.co[u] / e, l.vert.co[v] / e)
