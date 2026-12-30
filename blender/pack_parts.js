@@ -1,14 +1,14 @@
 /**
  * Quantizes blender/<name>.glb -> blender/<name>.q.glb offline using vendor/gltfpack.
- * Usage: node blender/pack_parts.js [car_parts] [detail_parts]   (both by default)
- * Matches the flags documented in blender/embed_parts.py: -kn -km -kv -vtf
+ * Usage: node blender/pack_parts.js [car_parts] [detail_parts] [modern_cars]   (all by default)
+ * Matches the flags documented in blender/embed_parts.py: -kn -km -kv -vtf -cc (meshopt)
  */
 const fs = require('fs');
 const path = require('path');
 const gltfpack = require('../vendor/gltfpack/library.js');
 
 const ROOT = path.resolve(__dirname, '..');
-const NAMES = process.argv.length > 2 ? process.argv.slice(2) : ['car_parts', 'detail_parts'];
+const NAMES = process.argv.length > 2 ? process.argv.slice(2) : ['car_parts', 'detail_parts', 'modern_cars'];
 
 async function pack(name) {
   const IN_FILE = path.join(ROOT, 'blender', `${name}.glb`);
@@ -16,7 +16,7 @@ async function pack(name) {
   const inputBytes = new Uint8Array(fs.readFileSync(IN_FILE));
   let outputBytes = null;
   const log = await gltfpack.pack(
-    ['-i', 'in.glb', '-o', 'out.glb', '-kn', '-km', '-kv', '-vtf'],
+    ['-i', 'in.glb', '-o', 'out.glb', '-kn', '-km', '-kv', '-vtf', '-cc'],
     {
       read: (p) => {
         if (p !== 'in.glb') throw new Error(`Missing input: ${p}`);

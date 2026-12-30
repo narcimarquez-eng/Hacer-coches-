@@ -23,7 +23,7 @@ node_script = (
     "(async()=>{"
     "const inp=new Uint8Array(fs.readFileSync('blender/modern_cars.glb'));"
     "let out=null;"
-    "await gp.pack(['-i','in.glb','-o','out.glb','-kn','-km','-kv','-vtf'],{"
+    "await gp.pack(['-i','in.glb','-o','out.glb','-kn','-km','-kv','-vtf','-cc'],{"
     "read:()=>inp,write:(_,d)=>{out=Buffer.from(d);}});"
     "if(!out||!out.length)process.exit(1);"
     "fs.writeFileSync('blender/modern_cars.q.glb',out);"
