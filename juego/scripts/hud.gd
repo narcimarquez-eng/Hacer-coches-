@@ -250,21 +250,21 @@ func _dibuja_marca(s: Vector2, j: Jugador) -> void:
 func _dibuja_voz(s: Vector2) -> void:
 	var quien: String = _voz.quien
 	var w := minf(s.x - 80, 760) if not Juego.tactil else minf(s.x - 560, 640)
-	var alto := 104.0
-	var o := Vector2((s.x - w) / 2, 102 if Juego.tactil else s.y - 134)
+	var x := 116.0 if _retratos.has(quien.to_lower()) else 22.0
+	# La caja crece con el texto: ninguna frase se corta
+	var alto := maxf(104.0, 50.0 + letra.get_multiline_string_size(_voz.texto, HORIZONTAL_ALIGNMENT_LEFT, w - x - 20, 25).y)
+	var o := Vector2((s.x - w) / 2, 102 if Juego.tactil else s.y - 30 - alto)
 	if Juego.control == false:
-		o.y = s.y - 170
+		o.y = s.y - 66 - alto
 	lienzo.draw_rect(Rect2(o, Vector2(w, alto)), Color(NOCHE, 0.84))
 	lienzo.draw_rect(Rect2(o, Vector2(4, alto)), NARANJA)
-	var x := 22.0
 	if _retratos.has(quien.to_lower()):
 		var t: Texture2D = _retratos[quien.to_lower()]
 		var k := t.get_size()
 		var l := minf(k.x, k.y * 0.9)
 		lienzo.draw_texture_rect_region(t, Rect2(o + Vector2(12, 8), Vector2(88, 88)), Rect2((k.x - l) / 2, 0, l, l))
-		x = 116.0
 	lienzo.draw_string(letra, o + Vector2(x, 28), quien.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, NARANJA)
-	lienzo.draw_multiline_string(letra, o + Vector2(x, 56), _voz.texto, HORIZONTAL_ALIGNMENT_LEFT, w - x - 20, 25, 2, HUESO)
+	lienzo.draw_multiline_string(letra, o + Vector2(x, 56), _voz.texto, HORIZONTAL_ALIGNMENT_LEFT, w - x - 20, 25, -1, HUESO)
 
 
 # ---------- Táctil ----------

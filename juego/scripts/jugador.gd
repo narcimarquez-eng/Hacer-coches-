@@ -12,6 +12,8 @@ var molotovs := 0
 var cerca: Node3D ## con qué se puede interactuar
 var _lejos := 3.7 ## distancia de la cámara, ya suavizada
 var _empuje := 0.0
+var _rumbo := 0.0 ## hacia dónde encara el cuerpo
+var _alza := 0.0
 var _ancla := Vector3.INF
 var _bola := SphereShape3D.new()
 var _dedo := Vector2.ZERO ## giro del dedo que falta por aplicar
@@ -298,8 +300,18 @@ func _anda(delta: float) -> void:
 		var v := Vector3(velocity.x, 0, velocity.z).lerp(quiere * rapidez, 1.0 - exp(-11.0 * delta))
 		velocity.x = v.x
 		velocity.z = v.z
+		# Con el arma en la mano el cuerpo mira siempre a la mira, salvo a la carrera
+		encara = Juego.control and arma != "" and (apunta or rapidez < 6.0)
+		_rumbo = giro
+		_alza = alto
 		if apunta:
-			rotation.y = lerp_angle(rotation.y, giro, 1.0 - exp(-22.0 * delta))
+			# La cámara va por encima del hombro: se apunta al sitio donde dará la bala
+			var d := _meta() - (global_position + Vector3.UP * 1.42)
+			if d.length() > 2.0:
+				_rumbo = atan2(d.x, d.z)
+				_alza = asin(clampf(d.normalized().y, -1.0, 1.0))
+		if encara:
+			rotation.y = lerp_angle(rotation.y, _rumbo, 1.0 - exp(-(26.0 if apunta else 14.0) * delta))
 		elif quiere.length() > 0.1:
 			rotation.y = lerp_angle(rotation.y, atan2(quiere.x, quiere.z), 1.0 - exp(-11.0 * delta))
 		if Juego.control and Input.is_action_just_pressed("rodar") and is_on_floor():
@@ -310,7 +322,9 @@ func _anda(delta: float) -> void:
 			gesto("rueda")
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 19.0 * delta
 	move_and_slide()
-	anima(delta, apunta and _rueda <= 0.0, alto)
+	if _rueda > 0.0:
+		encara = false
+	anima(delta, apunta and _rueda <= 0.0, _alza)
 	if global_position.y < 1.2:
 		danar(35.0 * delta, global_position, null)
 
@@ -372,7 +386,7 @@ func _armas(_delta: float) -> void:
 		_empieza_recarga()
 		return
 	_apunto = 0.9
-	if coche == null and absf(angle_difference(rotation.y, giro)) > 0.5:
+	if coche == null and absf(angle_difference(rotation.y, _rumbo)) > 0.2:
 		return
 	_espera = f.cadencia
 	cargadores[arma] -= 1

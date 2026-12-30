@@ -25,6 +25,8 @@ var _apunta := 0.0
 var _armado := 0.0
 var _paso := 0.0
 var _choque: CollisionShape3D
+var _atras := false
+var encara := false ## anda de lado o de espaldas sin dejar de mirar al frente
 
 
 func monta(quien: String) -> void:
@@ -172,9 +174,10 @@ func anima(delta: float, apuntando: bool, mira := 0.0) -> void:
 	var local := v * global_basis
 	var atras := false
 	var giro := 0.0
-	if rapidez > 0.3 and (apuntando or _apunta > 0.5):
+	if rapidez > 0.3 and (apuntando or encara or _apunta > 0.5):
 		giro = atan2(local.x, local.z)
-		if absf(giro) > 1.9:
+		_atras = absf(giro) > (1.75 if _atras else 2.05)
+		if _atras:
 			atras = true
 			giro = wrapf(giro + PI, -PI, PI)
 	torsion.piernas = lerp_angle(torsion.piernas, clampf(giro, -1.5, 1.5), 1.0 - exp(-12.0 * delta))

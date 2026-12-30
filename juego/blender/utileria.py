@@ -1,8 +1,8 @@
-"""Armas, campamento, refugio y ruinas. Uso: python utileria.py carpeta_texturas_pbr salida.glb
+"""Armas, campamento, refugio y ruinas. Uso: python utileria.py carpeta_texturas_pbr salida.glb calavera.blend old_tyre.gltf
 Cada pieza es un nodo raíz con su nombre; las texturas (Poly Haven CC0: las de Mundos-2.0 y otras bajadas con el mismo nombre) se comparten."""
 import bpy, bmesh, sys, math, random
 from mathutils import Vector as V, Matrix
-TEX, SAL = sys.argv[1:3]
+TEX, SAL, CAL, RUEDA = sys.argv[1:5]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = {}
 
@@ -79,6 +79,30 @@ class P:
         o = bpy.data.objects.new(s.n, me); bpy.context.scene.collection.objects.link(o); return o
 
 
+# ---------- Piezas ajenas al taller de cajas: calavera esculpida (calavera.py) y neumático escaneado ----------
+with bpy.data.libraries.load(CAL) as (de, a): a.objects = ['calavera']
+CALAVERA = a.objects[0]
+antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=RUEDA); NEUMA = next(o for o in bpy.data.objects if o not in antes and o.type == 'MESH')
+for m in NEUMA.data.materials:
+    for x in m.node_tree.nodes:
+        if x.type == 'TEX_IMAGE' and x.image.size[0] > 256: x.image.scale(256, 256)
+    b = m.node_tree.nodes['Principled BSDF']
+    for k in ('Roughness', 'Metallic'):
+        for l in list(b.inputs[k].links): m.node_tree.links.remove(l)
+    b.inputs['Metallic'].default_value = 0; b.inputs['Roughness'].default_value = .9
+
+
+def junta(o, piezas):
+    """Suma a la pieza o copias colocadas de otras mallas, cada una con sus texturas."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for fuente, M, caras in piezas:
+        c = fuente.copy(); c.data = fuente.data.copy(); bpy.context.scene.collection.objects.link(c); c.matrix_world = Matrix(); c.modifiers.clear(); c.select_set(True); bpy.context.view_layer.objects.active = c
+        if len(c.data.polygons) > caras: d = c.modifiers.new('d', 'DECIMATE'); d.ratio = caras / len(c.data.polygons); bpy.ops.object.modifier_apply(modifier='d')
+        c.data.transform(M)
+        if len(c.data.uv_layers): c.data.uv_layers[0].name = 'UVMap'
+    o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return o
+
+
 # ---------- ARMAS: empuñadura en el origen, cañón hacia -Y (delante), Z arriba ----------
 p = P('arma_subfusil'); p.caja((0, -.09, .06), (.042, .27, .06), 'negro', bis=.005); p.caja((0, .0, -.03), (.03, .045, .11), 'negro', (-.12, 0, 0), .004); p.caja((0, -.005, -.14), (.024, .036, .16), 'acero', (-.06, 0, 0), .003)
 p.cil((0, -.22, .06), (0, -.34, .06), .013, 'acero'); p.cil((0, -.34, .06), (0, -.44, .06), .024, 'oxido', 10); p.caja((0, -.17, .1), (.012, .06, .018), 'acero'); p.cil((-.012, .04, .06), (-.012, .23, .05), .006, 'acero', 6); p.cil((.012, .04, .06), (.012, .23, .05), .006, 'acero', 6); p.caja((0, .235, .03), (.04, .012, .09), 'acero')
@@ -117,13 +141,22 @@ def f(b):
     for c in ((0, 1, 5), (0, 5, 4), (1, 6, 5), (2, 4, 5), (2, 5, 3), (3, 5, 6), (1, 3, 6)): b.faces.new([q[i] for i in c])
     bmesh.ops.solidify(b, geom=b.faces[:], thickness=.03)
 p.haz(f, Matrix(), 'lona'); p.cil((0, -1.9, 0), (0, -1.9, 2.2), .04, 'madera', 6); p.cil((0, 1.9, 0), (0, 1.9, 2.2), .04, 'madera', 6); p.caja((.4, .5, .12), (.7, 1.8, .16), 'trapo_rojo'); p.fin()
-p = P('totem'); p.cil((0, 0, 0), (0, 0, 4.2), .07, 'oxido', 6); p.rueda((0, 0, 3.4), .55, .1, 'goma', (0, 1, 0), 16)
-for i in range(9): a = i * math.tau / 9; p.cil((math.cos(a) * .6, 0, 3.4 + math.sin(a) * .6), (math.cos(a) * 1.05, 0, 3.4 + math.sin(a) * 1.05), .035, 'acero', 5, .003)
-p.bola((0, -.05, 3.45), (.2, .22, .23), 'hueso', 12); p.caja((0, -.16, 3.24), (.2, .18, .12), 'hueso', bis=.02)
-for s in (-1, 1): p.bola((s * .08, -.23, 3.47), .055, 'luz_roja', 8)
-p.bola((0, -.26, 3.37), (.022, .02, .03), 'hollin', 6)
-for i in range(-2, 3): p.caja((i * .034, -.255, 3.24), (.006, .01, .08), 'hollin')
-p.caja((0, .03, 2.1), (.9, .02, 1.5), 'trapo_rojo', (0, .04, 0)); p.fin()
+p = P('totem'); p.cil((0, .05, -.4), (0, .05, 4.3), .075, 'oxido', 8); p.cil((-.62, .02, .1), (.5, .06, 2.75), .035, 'oxido', 6); p.cil((.62, .1, .1), (-.5, .06, 2.75), .035, 'oxido', 6)
+for i in range(11):   # ferralla soldada detrás del neumático
+    a = i * math.tau / 11 + .28; r = 1.0 + p.rnd.uniform(-.08, .2); c, z = math.cos(a), math.sin(a); p.cil((c * .3, .1, 3.35 + z * .3), (c * r, .06, 3.35 + z * r), .022, 'oxido', 6, .006)
+p.cil((-.72, -.02, 2.52), (.72, -.02, 2.5), .03, 'oxido', 6)
+def f(b):   # estandarte con pliegues y bajo rasgado
+    R = random.Random(8); n, h = 15, 9; g = []
+    for i in range(n):
+        x = (i / (n - 1) - .5) * 1.06; largo = 1.5 + (R.uniform(-.42, .1) if i % 2 else R.uniform(-.1, .18)); g.append([b.verts.new((x + math.sin(q * 5) * .02 * q, -.05 + math.sin(i * 1.15) * .045 * (.35 + q) + .03 * q, 2.5 - largo * q)) for q in [k / h for k in range(h + 1)]])
+    for i in range(n - 1):
+        for k in range(h):
+            if (i, k) not in ((4, 5), (10, 3), (10, 4)): b.faces.new((g[i][k], g[i][k + 1], g[i + 1][k + 1], g[i + 1][k]))
+    bmesh.ops.solidify(b, geom=b.faces[:], thickness=.012)
+p.haz(f, Matrix(), 'trapo_rojo', True)
+for s in (-1, 1):   # cadenas
+    for i in range(7): p.rueda((s * (.46 + .02 * math.sin(i)), -.06, 2.98 - i * .085), .028, .008, 'acero', (1, 0, 0) if i % 2 else (0, 1, 0), 8)
+o = p.fin(); junta(o, [(NEUMA, Matrix.Translation((0, 0, 3.35)) @ Matrix.Scale(2.05, 4), 1300), (CALAVERA, Matrix.Translation((0, -.1, 3.42)) @ Matrix.Rotation(.1, 4, 'X') @ Matrix.Scale(2.9, 4), 3600)])
 def contenedor(n, m):
     p = P(n)
     for s in (-1, 1): p.ondulada((0, s * 1.2, .12), 6, 2.4, m, 0, 26, 0)
@@ -142,8 +175,29 @@ p.caja((0, 0, 4.95), (11.6, 8, .5), 'chapa_crema', (0, .035, 0)); p.caja((0, 0, 
 for x in (-4.2, 4.2):
     p.caja((x, 0, .1), (1.3, 5.6, .2), 'hormigon', bis=.04)
     for y in (-1, 1): p.caja((x, y, .95), (.6, .42, 1.5), 'chapa_roja', bis=.05); p.caja((x, y, 1.82), (.7, .5, .26), 'chapa_crema', bis=.04); p.caja((x - .31, y, 1.35), (.02, .3, .3), 'hollin'); p.cil((x + .33, y, 1.4), (x + .42, y - .1, .5), .025, 'goma', 6)
-for x, y, t in ((0, 9, (9, .25, 3.2)), (-4.4, 11.4, (.25, 5, 3.2)), (4.4, 12, (.25, 3.6, 2.4)), (0, 14, (9, .25, 2.7))): p.caja((x, y, t[2] / 2), t, 'ladrillo' if y != 9 else 'chapa_crema')
-p.caja((-.3, 8.86, 1.5), (4.6, .06, 1.7), 'hollin'); p.caja((3, 8.86, 1.1), (1.2, .06, 2.2), 'hollin'); p.caja((-1, 11.4, 3.25), (7, 5.4, .16), 'oxido', (.04, .05, 0)); p.caja((0, 8.7, 3.3), (9.2, .5, .5), 'chapa_roja', bis=.03); p.fin()
+# Casa: 9 x 5.4 m, muros enteros que bajan bajo tierra; puerta y escaparate son huecos de verdad con su marco
+def muro(x0, y0, x1, y1, z0, z1, m='ladrillo', g=.28): p.caja(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (abs(x1 - x0) or g, abs(y1 - y0) or g, z1 - z0), m)
+F, D, S = 8.9, 14.3, -.7
+muro(-4.5, D, 4.5, D, S, 3.3); muro(-4.36, F, -4.36, D, S, 3.3); muro(4.36, F, 4.36, D, S, 3.3)
+c = 'chapa_crema'; muro(-4.5, F, -2.9, F, S, 3.3, c); muro(-2.9, F, 1.3, F, S, .85, c); muro(-2.9, F, 1.3, F, 2.35, 3.3, c); muro(1.3, F, 2.5, F, S, 3.3, c); muro(2.5, F, 3.6, F, 2.2, 3.3, c); muro(3.6, F, 4.5, F, S, 3.3, c)
+p.caja((0, (F + D) / 2, -.28), (8.6, D - F, .6), 'hormigon'); p.caja((3.05, F - .45, -.2), (1.5, .8, .5), 'hormigon', bis=.03)          # suelo y escalón
+p.caja((0, (F + D) / 2, 3.38), (9.5, D - F + .8, .2), 'hormigon', bis=.03)                                                          # forjado que tapa todos los muros
+for x, y, t in ((0, F - .3, (9.5, .16, .5)), (0, D + .3, (9.5, .16, .5)), (-4.67, (F + D) / 2, (.16, D - F + .5, .5)), (4.67, (F + D) / 2, (.16, D - F + .5, .5))): p.caja((x, y, 3.68), t, c)
+p.caja((0, F - .42, 3.62), (9.3, .1, .62), 'chapa_roja', bis=.02); p.ondulada((-.8, F - .62, 2.72), 4.7, .1, 'oxido', 0, 14); p.caja((-.8, F - .7, 2.62), (4.8, 1.1, .04), 'oxido', (.16, 0, 0))                    # rótulo y marquesina
+for x in (-2.9, 1.3, -.8): p.caja((x, F, 1.6), (.08, .34, 1.56), 'oxido')
+for z in (.86, 2.35): p.caja((-.8, F, z), (4.28, .36, .08), 'oxido')
+for x in (2.5, 3.6): p.caja((x, F, 1.1), (.09, .34, 2.24), 'oxido')
+p.caja((3.05, F, 2.22), (1.18, .34, .09), 'oxido'); p.caja((2.62, F + .56, 1.08), (.05, 1.02, 2.1), 'chapa_azul', (0, 0, -.12))              # puerta entornada hacia dentro
+for x, z, a, w in ((-2.0, 1.55, .5, 1.9), (-1.75, 1.6, -.42, 2.0), (.35, 1.95, .05, 1.8), (.3, 1.2, -.1, 1.85)): p.caja((x, F - .19, z), (w, .035, .17), 'madera', (0, a, 0))         # tablas clavadas
+def f(b):   # cristal roto
+    for q in (((-2.85, .9), (-2.0, .9), (-2.4, 1.3), (-2.85, 1.75)), ((-.75, .9), (.2, .9), (-.1, 1.15), (-.5, 1.6), (-.75, 1.7)), ((1.25, 2.3), (.5, 2.3), (.9, 1.95), (1.25, 1.5))): b.faces.new([b.verts.new((x, F, z)) for x, z in q])
+    bmesh.ops.solidify(b, geom=b.faces[:], thickness=.01)
+p.haz(f, Matrix(), 'vidrio'); p.caja((-1.2, 11, .5), (3.2, .6, 1), 'madera', bis=.02); p.caja((-1.2, 11, 1.03), (3.4, .75, .06), 'chapa')      # mostrador
+for z in (.35, .95, 1.55, 2.15): p.caja((-1.5, 13.9, z), (4.6, .45, .04), 'oxido')
+for x in (-3.75, -1.5, .75): p.caja((x, 13.9, 1.1), (.05, .45, 2.2), 'oxido')
+for i in range(9): R = p.rnd; p.caja((R.uniform(-3.5, .5), 13.85, (.37, .97, 1.57)[i % 3] + .1), (R.uniform(.15, .35), .25, .2), ('chapa_roja', 'madera', 'lona')[i % 3])
+p.caja((2.9, 13.6, .9), (.9, .8, 1.8), 'chapa_roja', bis=.05); p.cil((-3.3, 10.2, 3.4), (-3.3, 10.2, 4.3), .1, 'oxido', 8); p.caja((1.8, 12.2, 3.75), (1, .8, .55), 'chapa', bis=.03)      # nevera, chimenea y aire
+p.fin()
 p = P('cartel'); p.cil((-.9, 0, 0), (-.9, 0, 7), .12, 'oxido', 8); p.cil((.9, 0, 0), (.9, 0, 6.7), .12, 'oxido', 8); p.caja((0, 0, 6.2), (3.2, .3, 2.2), 'chapa_crema', (0, .1, 0)); p.caja((0, -.17, 6.5), (2.7, .02, .6), 'chapa_roja', (0, .1, 0)); p.caja((0, 0, 4.4), (2.4, .24, .9), 'hollin', (0, -.06, 0)); p.fin()
 def ruina(n, w, d, h, sem):
     p = P(n); R = random.Random(sem)
@@ -193,20 +247,22 @@ p = P('refugio_hoja'); p.caja((2.2, 0, 3.2), (4.4, .16, 6.2), 'chapa')
 for z in (.5, 2.3, 4.1, 5.9): p.caja((2.2, -.13, z), (4.4, .12, .24), 'oxido')
 p.caja((2.2, -.14, 3.2), (.24, .12, 6.9), 'oxido', (0, .62, 0)); p.caja((1.1, -.12, 1.4), (1.6, .05, 1.4), 'chapa_azul'); p.caja((3.2, -.12, 4.9), (1.5, .05, 1), 'chapa_roja', (0, .06, 0)); p.fin()
 p = P('taller')
-for x, t, m in ((-5, (.3, 9, 5), 'ladrillo'), (5, (.3, 9, 5), 'ladrillo')): p.caja((x, 0, 2.5), t, m)
-p.caja((0, 4.4, 2.5), (10, .3, 5), 'ladrillo'); p.caja((0, 0, 5.2), (11, 10, .2), 'oxido', (.06, 0, 0)); p.caja((0, -4.6, 4.6), (10.3, .2, 1), 'chapa_azul'); p.caja((-3.4, 3.4, .5), (2.8, 1, 1), 'madera'); p.caja((3.6, 3.6, 1), (1.4, .8, 2), 'chapa_roja', bis=.03); p.bola((0, 0, 4.4), .18, 'luz', 8); p.cil((0, 0, 4.5), (0, 0, 5.1), .015, 'negro', 4); p.fin()
+for x in (-5, 5): p.caja((x, 0, 2.2), (.3, 9.3, 6), 'ladrillo')
+p.caja((0, 4.5, 2.2), (10.3, .3, 6), 'ladrillo'); p.caja((0, 0, 5.3), (11, 10.2, .22), 'oxido'); p.caja((0, -4.6, 4.75), (10.3, .24, 1), 'chapa_azul'); p.caja((0, -.1, -.35), (9.8, 9, .8), 'hormigon')
+for x in (-4.9, 0, 4.9): p.caja((x, -4.55, 2.2), (.26, .26, 5.8), 'oxido')
+p.caja((-3.4, 3.4, .5), (2.8, 1, 1), 'madera'); p.caja((3.6, 3.6, 1), (1.4, .8, 2), 'chapa_roja', bis=.03); p.bola((0, 0, 4.4), .18, 'luz', 8); p.cil((0, 0, 4.5), (0, 0, 5.1), .015, 'negro', 4); p.fin()
 # ---------- Equipo de coche kamikaze (morro en -Y, centrado en el eje delantero) ----------
 p = P('kit_morro'); p.caja((0, 0, .45), (1.75, .12, .2), 'oxido', bis=.02); p.caja((0, .02, .2), (1.6, .08, .12), 'oxido')
 for i in range(7): x = -.78 + i * .26; p.cil((x, 0, .45), (x * 1.08, -.42, .4 + .05 * (i % 2)), .05, 'acero', 6, .004)
 for s in (-1, 1): p.cil((s * .6, .02, .2), (s * .6, .02, .8), .04, 'oxido', 6)
-p.bola((0, -.1, .72), (.17, .18, .2), 'hueso', 10); p.caja((0, -.2, .56), (.17, .14, .1), 'hueso', bis=.02)
-for s in (-1, 1): p.bola((s * .07, -.25, .74), .045, 'luz_roja', 6)
-p.fin()
+o = p.fin(); junta(o, [(CALAVERA, Matrix.Translation((0, -.1, .76)) @ Matrix.Rotation(-.08, 4, 'X') @ Matrix.Scale(1.75, 4), 1900)])
 p = P('kit_carga')
 for x in (-.42, 0, .42): p.cil((x, -.42, .2), (x, .42, .2), .19, 'chapa_roja', 12); p.cil((x, -.3, .2), (x, -.24, .2), .2, 'negro', 12); p.cil((x, .24, .2), (x, .3, .2), .2, 'negro', 12)
 for i in range(6): p.cil((-.5 + i * .2, .1, .43), (-.5 + i * .2, .38, .43), .035, 'dinamita', 7)
 p.caja((0, -.12, .44), (.3, .2, .12), 'negro', bis=.01); p.bola((.08, -.12, .53), .04, 'luz_roja', 8); p.caja((0, 0, .02), (1.3, .95, .05), 'oxido'); p.cil((.55, .4, .1), (.55, .5, 1.7), .015, 'negro', 5); p.caja((.55, .72, 1.45), (.02, .5, .36), 'trapo_rojo', (.1, 0, 0)); p.fin()
 p = P('metralla'); p.caja((0, 0, 0), (.5, .3, .04), 'oxido', (.3, .2, 0)); p.fin()
 
+for o in (NEUMA, CALAVERA): bpy.data.objects.remove(o)
+for o in [o for o in bpy.data.objects if o.type != 'MESH']: bpy.data.objects.remove(o)
 bpy.ops.export_scene.gltf(filepath=SAL, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=82, export_yup=True, export_animations=False, export_apply=True)
 print('OK', len(bpy.data.objects), sum(len(q.vertices) - 2 for o in bpy.data.objects for q in o.data.polygons))

@@ -20,7 +20,7 @@ También admite mando.
 - `scripts/mision.gd`: la misión, sus fases, diálogos y oleadas (tabla `OLEADAS`).
 - `scripts/enemigo.gd` y `scripts/armas.gd`: fichas de enemigos y armas; la dificultad se ajusta ahí.
 - `scripts/mundo.gd`: monta el mapa con el relieve y la ruta de `escenario/`.
-- `blender/`: `personajes.py` (aligera los personajes, les pone equipo y esqueleto común, traslada las animaciones) y `utileria.py` (modela armas, edificios y objetos), `polyhaven.py` (aligera los modelos escaneados de Poly Haven) y `cielo.py` (prepara el atardecer).
+- `blender/`: `personajes.py` (aligera los personajes, les pone equipo y esqueleto común, traslada las animaciones) y `utileria.py` (modela armas, edificios y objetos), `polyhaven.py` (aligera los modelos escaneados de Poly Haven), `cielo.py` (prepara el atardecer) y `calavera.py` (esculpe el cráneo de Los Últimos, que luego usa `utileria.py`).
 - `mundos/`: receta del relieve para Mundos 2.0. `sonidos/generar.py`: todos los sonidos y la música, sintetizados.
 
 ## Pruebas
