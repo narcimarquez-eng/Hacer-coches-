@@ -92,9 +92,9 @@ func _llegada() -> void:
 		Recogible.crea(q[0], _pisa(q[1], q[2]))
 	h.pon_objetivo("Llega a Talleres Mina siguiendo la vía", r.antiguo(570.0, 0.0, 2.5).origin)
 	h.habla([
-		["Darian", "Hay humo en Talleres Mina. Humo blanco, Soledad. Eso es vapor."],
+		["Narciso", "Hay humo en Talleres Mina. Humo blanco, Soledad. Eso es vapor."],
 		["Soledad", "Han encendido la 14. En los cuadernos del arcón hay un plano de la vía: baja derecha hasta nuestra puerta."],
-		["Darian", "¿Un tren, a estas alturas?"],
+		["Narciso", "¿Un tren, a estas alturas?"],
 		["Soledad", "Un tren cargado de dinamita. Quítaselo antes de que salga."],
 	], true)
 
@@ -123,16 +123,16 @@ func _limpia() -> void:
 	var i := _interactivo("Soltar a Marta", marta.global_position + Vector3.UP, func() -> void:
 		Juego.suena_plano("coger")
 		h.habla([
-			["Marta", "¿Darian? ¿Darian, el de los recados?"],
-			["Darian", "¡Marta! Te dábamos por muerta."],
+			["Marta", "¿Narciso? ¿Narciso, el de los recados?"],
+			["Narciso", "¡Marta! Te dábamos por muerta."],
 			["Marta", "Me querían viva: soy la única que sabe llevar esta caldera. Mañana al alba la lanzaban contra La Fundición."],
-			["Darian", "Pues hoy sale antes de hora. ¿Cuánto necesitas?"],
+			["Narciso", "Pues hoy sale antes de hora. ¿Cuánto necesitas?"],
 			["Marta", "Abre el tiro desde la cabina y dame menos de un minuto. En cuanto suba el vapor, nos van a ver desde Nerva."],
 		], true)
 		_a_la_caldera())
 	i.radio = 3.4
 	h.pon_objetivo("Suelta a Marta", marta.global_position + Vector3.UP * 2.1)
-	h.habla([["Darian", "Despejado. Hay alguien atado en el andén."]], true)
+	h.habla([["Narciso", "Despejado. Hay alguien atado en el andén."]], true)
 
 
 func _interactivo(texto: String, donde: Vector3, hace: Callable) -> Interactivo:
@@ -176,7 +176,7 @@ func _lista() -> void:
 	fase = "sube"
 	_punto(32)
 	h.pon_objetivo("Sube a la locomotora", _cabina() + Vector3.UP * 0.8)
-	h.habla([["Marta", "¡Hay presión! ¡Sube, Darian, que esto anda!"]], true)
+	h.habla([["Marta", "¡Hay presión! ¡Sube, Narciso, que esto anda!"]], true)
 	Juego.suena("silbato", r.loco.global_position + Vector3.UP * 3, 8.0)
 	var i := _interactivo("Subir a la locomotora 14", _cabina(), _arranca)
 	i.radio = 4.0
@@ -341,9 +341,12 @@ func _final() -> void:
 	Juego.suena_plano("silbato", -5.0)
 	await h.habla([
 		["Marta", "Once años cuidando ese puente en los planos, y lo vuelo yo."],
-		["Darian", "Seguro que te perdonan."],
+		["Narciso", "Seguro que te perdonan."],
 		["Soledad", "¿Marta? ¿Esa voz es la de Marta?"],
 		["Marta", "La misma. Pon agua a hervir, Soledad. Os llevo un tren."],
+		["???", "Bonito puente, Narciso. Yo lo habría cruzado a cuestas."],
+		["Narciso", "¿Quién habla? ¿De quién es esa voz?"],
+		["???", "Baja al lago y me ves. Ya casi no cojeo."],
 	], true)
 	Juego.guarda("tren", true)
 	Juego.guarda("punto", 3)

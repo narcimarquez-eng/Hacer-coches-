@@ -2,26 +2,26 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://be6i6ex16ibou"
-path="res://.godot/imported/darian_Image_5.png-32a0ed05da357c7b672dcace3cc76cd1.ctex"
+uid="uid://6v21yny7plnb"
+path="res://.godot/imported/lider_Image_6.png-55cf0b4aa8b5d28ea58dc07b0b958399.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d954b82c39d7f817024a991d324d1e44"
+"md5": "ac75cd0c226f95a1f3038dfa38fe575c"
 }
 
 [deps]
 
-source_file="res://personajes/darian_Image_5.png"
-dest_files=["res://.godot/imported/darian_Image_5.png-32a0ed05da357c7b672dcace3cc76cd1.ctex"]
+source_file="res://personajes/lider_Image_6.png"
+dest_files=["res://.godot/imported/lider_Image_6.png-55cf0b4aa8b5d28ea58dc07b0b958399.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.72
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -43,4 +43,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

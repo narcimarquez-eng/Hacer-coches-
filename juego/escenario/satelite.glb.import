@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cbsv4d4q3e86c"
-path="res://.godot/imported/darian.glb-8667a33cde7f6aa25ebc68bd047f36ba.scn"
+uid="uid://b11qxo50w8ul1"
+path="res://.godot/imported/satelite.glb-dc6030ac6f8bd58f6f9e9bd1f21c1261.scn"
 
 [deps]
 
-source_file="res://personajes/darian.glb"
-dest_files=["res://.godot/imported/darian.glb-8667a33cde7f6aa25ebc68bd047f36ba.scn"]
+source_file="res://escenario/satelite.glb"
+dest_files=["res://.godot/imported/satelite.glb-dc6030ac6f8bd58f6f9e9bd1f21c1261.scn"]
 
 [params]
 

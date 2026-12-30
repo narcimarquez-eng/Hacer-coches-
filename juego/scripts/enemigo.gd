@@ -7,6 +7,7 @@ const FICHAS := {
 	"subfusil": {"modelo": "mecha3", "vida": 58.0, "arma": "subfusil", "corre": 4.4, "cerca": 6.0, "lejos": 14.0, "rafaga": 6, "pausa": 1.5, "error": 2.6, "dano": 0.4},
 	"bomba": {"modelo": "mecha1", "vida": 46.0, "arma": "", "corre": 6.1, "cerca": 0.0, "lejos": 0.0, "rafaga": 0, "pausa": 9.0, "error": 0.0, "dano": 0.0},
 	"jefe": {"modelo": "jefe", "vida": 290.0, "arma": "escopeta", "corre": 4.7, "cerca": 4.0, "lejos": 9.0, "rafaga": 1, "pausa": 1.7, "error": 2.0, "dano": 0.3},
+	"lider": {"modelo": "lider", "vida": 1100.0, "arma": "subfusil", "corre": 3.0, "cerca": 7.0, "lejos": 15.0, "rafaga": 7, "pausa": 2.3, "error": 3.6, "dano": 0.24},
 }
 static var _turno := 0.0 ## cuándo puede empezar a disparar el siguiente: no tiran todos a la vez
 var tipo := "pistola"

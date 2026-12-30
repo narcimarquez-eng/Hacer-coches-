@@ -1,5 +1,5 @@
 extends "res://pruebas/bot.gd"
-## Juega solo el prólogo (10) o la segunda misión (20): godot --headless --path . --fixed-fps 60 res://pruebas/bot_corta.tscn -- <carpeta> 10|20 [tactil] [semilla]
+## Juega solo el prólogo (10) , la segunda misión (20) o la cuarta (40 a 42): godot --headless --path . --fixed-fps 60 res://pruebas/bot_corta.tscn -- <carpeta> 10|20|40 [tactil] [semilla]
 static var vuelta := 0
 var _u := 0
 
@@ -114,6 +114,14 @@ func _anda(j: Jugador, mi: MisionCorta, delta: float) -> void:
 		meta = Corta.SOTANO + Vector3(4.6 if j.global_position.z < -22.0 and j.global_position.z > -24.0 else 7.5, 0, -23.0)
 	elif mi.c.dentro and meta.z > -2.0 and j.global_position.z < -18.5:
 		meta = Corta.SOTANO + Vector3(0, 0, -17.5)
+	if j.vida < 70.0 and fase in ["guardia", "lider"]: # a por el botiquín, como haría cualquiera
+		for r in get_tree().root.find_children("*", "Recogible", true, false):
+			if r.que == "botiquin" and r.global_position.distance_to(j.global_position) < cerca:
+				cerca = r.global_position.distance_to(j.global_position)
+				meta = r.global_position
+				presa = null
+	if not meta.is_finite():
+		meta = j.global_position
 	var r := meta - j.global_position
 	r.y = 0
 	gira = lerpf(gira, 0.0, delta * 0.5)
@@ -121,7 +129,7 @@ func _anda(j: Jugador, mi: MisionCorta, delta: float) -> void:
 	if presa and j.arma != "":
 		if j.fijado is Personaje:
 			presa = j.fijado
-		var q := presa.global_position + Vector3.UP * 1.2 - Juego.camara.global_position
+		var q := j._pecho(presa) - Juego.camara.global_position
 		if j.fijado == null:
 			j.giro = lerp_angle(j.giro, atan2(q.x, q.z), 0.16)
 			j.alto = lerpf(j.alto, atan2(q.y, Vector2(q.x, q.z).length()), 0.16)

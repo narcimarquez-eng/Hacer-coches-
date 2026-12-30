@@ -96,16 +96,16 @@ func _naufragio() -> void:
 	var r := Recogible.crea("arma_pistola", m.suelo(m.inicio + Vector3(3.2, 0, -1.5)))
 	Recogible.crea("botiquin", m.suelo(m.inicio + Vector3(-3.2, 0, -3.0)))
 	h.habla([
-		["Darian", "La furgoneta... Tres semanas de medicinas ardiendo por culpa de esos chalados."],
-		["Soledad", "¿Darian? Dime que respiras. He visto la columna de humo desde La Fundición."],
+		["Narciso", "La furgoneta... Tres semanas de medicinas ardiendo por culpa de esos chalados."],
+		["Soledad", "¿Narciso? Dime que respiras. He visto la columna de humo desde La Fundición."],
 	])
 	await r.cogido
 	h.pon_objetivo("Llega al campamento de Los Últimos", m.suelo(m.campo * Vector3(16, 0, 42)) + Vector3.UP * 2)
 	h.habla([
-		["Darian", "Respiro. Un coche me ha embestido a propósito y ha reventado conmigo delante. El conductor iba riéndose."],
+		["Narciso", "Respiro. Un coche me ha embestido a propósito y ha reventado conmigo delante. El conductor iba riéndose."],
 		["Soledad", "Los Últimos. Creen que el mundo no terminó de arder y se han propuesto acabar el trabajo."],
 		["Soledad", "Tienen un campamento en la gasolinera, ahí al lado. Y guardan un coche bueno: el Ceniza Z."],
-		["Darian", "Pues vengo sin coche. Se lo voy a pedir prestado."],
+		["Narciso", "Pues vengo sin coche. Se lo voy a pedir prestado."],
 	])
 	_puebla()
 	fase = "camino"
@@ -141,7 +141,7 @@ func _asalto() -> void:
 	h.pon_objetivo("Quítale las llaves al Mechas", jefe.global_position + Vector3.UP * 2.2)
 	h.habla([
 		["Soledad", "El de la máscara con dientes es el Mechas, el que reparte la dinamita. Las llaves las lleva siempre encima."],
-		["Darian", "Tienen barriles por todas partes. Gente cuidadosa."],
+		["Narciso", "Tienen barriles por todas partes. Gente cuidadosa."],
 		["Soledad", "Hay un boquete en la valla de atrás, por si no quieres llamar a la puerta. Ojo con los que llevan chaleco: corren hacia ti y no vuelven."],
 	])
 	await jefe.muere
@@ -157,7 +157,7 @@ func _asalto() -> void:
 	llaves.activo = false
 	Juego.suena_plano("coger")
 	h.aviso("Llaves del Ceniza Z")
-	h.habla([["Darian", "Gracias por el coche, Mechas. Lo cuidaré mejor que tú."]], true)
+	h.habla([["Narciso", "Gracias por el coche, Mechas. Lo cuidaré mejor que tú."]], true)
 	h.pon_objetivo("Súbete al Ceniza Z", ceniza.global_position + Vector3.UP * 1.6)
 	fase = "coche"
 	ceniza.get_meta("puerta").activo = true
@@ -182,7 +182,7 @@ func _huida() -> void:
 	Juego.musica("accion")
 	h.pon_objetivo("Escapa por la carretera hasta La Fundición", _delante())
 	h.habla([
-		["Darian", "Arranca, arranca... ¡Eso es! Soledad, voy para allá con visita."],
+		["Narciso", "Arranca, arranca... ¡Eso es! Soledad, voy para allá con visita."],
 		["Soledad", "¡Te siguen! Sus coches van cargados: si te tocan, revientan. Dispárales antes de que lleguen."],
 	], true)
 
@@ -227,7 +227,7 @@ func _persecucion() -> void:
 		if o[1] == "camion":
 			h.habla([["Soledad", "¡Ese es el camión! Lleva dinamita para medio valle. ¡No dejes que cruce el puente contigo!"]], true)
 		elif _ola == 5:
-			h.habla([["Darian", "Pero ¿cuántos quedan?"], ["Soledad", "Menos que esta mañana. Sigue."]])
+			h.habla([["Narciso", "Pero ¿cuántos quedan?"], ["Soledad", "Menos que esta mañana. Sigue."]])
 	if not _abierta and falta < 300:
 		_abierta = true
 		m.abre_puerta(true)
@@ -281,9 +281,9 @@ func _llega() -> void:
 	await h.funde(0.0)
 	await h.habla([
 		["Soledad", "Sales con una furgoneta de medicinas y vuelves con el coche de un asesino. Lo tuyo no es el reparto."],
-		["Darian", "Las medicinas ardieron, Soledad. Todas."],
+		["Narciso", "Las medicinas ardieron, Soledad. Todas."],
 		["Soledad", "Lo sé. Pero ellos han perdido su mejor coche y al que hacía las bombas. Eso también salva gente."],
-		["Darian", "¿Y ahora?"],
+		["Narciso", "¿Y ahora?"],
 		["Soledad", "Ahora saben tu cara. Y tú sabes por dónde vienen. Bienvenido a la guerra."],
 	], true)
 	j.empuna(j.cargadores.keys()[-1])

@@ -8,6 +8,7 @@ const TIEMPO_MECHA := 125.0
 var c: Corta
 var soledad: Civil
 var gente: Array[Civil] = []
+var grinyolo: Civil
 var salvados := 0
 var _reloj := 0.0
 var _cae := 0.0
@@ -67,6 +68,33 @@ func _monta() -> void:
 		"huye": _subida()
 
 
+## Conversación de cerca, con su plano; al acabar devuelve los mandos
+func _charla(v: Personaje, frases: Array) -> void:
+	Juego.manda(false)
+	j.velocity = Vector3.ZERO
+	var d := j.global_position - v.global_position
+	d.y = 0.0
+	d = d.normalized() if d.length() > 0.2 else v.global_basis.z
+	j.global_position = m.suelo(v.global_position + d * 1.7) + Vector3.UP * 0.1
+	v.rotation.y = atan2(d.x, d.z)
+	j.mira_a(v.global_position)
+	var medio := (j.global_position + v.global_position) / 2 + Vector3.UP * 1.38
+	var lado := d.cross(Vector3.UP)
+	if Juego.rayo(medio, medio + lado * 3.8, Juego.CAPA_MUNDO):
+		lado = -lado
+	var cam := Camera3D.new()
+	cam.fov = 40
+	cam.far = 1500
+	m.add_child(cam)
+	cam.look_at_from_position(medio + lado * 3.3 + d * 0.7 + Vector3.UP * 0.12, medio)
+	cam.make_current()
+	Juego.camara = cam
+	await h.habla(frases, true)
+	j.activa_camara()
+	cam.queue_free()
+	Juego.manda(true)
+
+
 func _persona(quien: String, donde: Vector3, mira: Vector3) -> Civil:
 	var v := Civil.new()
 	v.quien = quien
@@ -91,6 +119,8 @@ func _punto(texto: String, donde: Vector3, hace: Callable) -> Interactivo:
 func _usa_puerta() -> void:
 	_puerta.activo = false
 	Juego.manda(false)
+	if fase == "fuego" and not c.dentro:
+		await _cae_el_cielo()
 	await h.funde(1.0, 0.4)
 	if c.dentro:
 		c.entra(false)
@@ -133,6 +163,11 @@ func _prologo(punto: int) -> void:
 	h._avisos.clear()
 	soledad = _persona("soledad", c.campo * Vector3(9, 0, -7), c.campo * Vector3(0, 0, 0))
 	gente = [_persona("quino", c.campo * Vector3(5, 0, 17), c.campo * Vector3(8, 0, 30)), _persona("marta", c.campo * Vector3(-11, 0, -6), c.campo * Vector3(-4, 0, -10))]
+	grinyolo = _persona("grinyolo", c.campo * Vector3(4.5, 0, 10), c.campo * Vector3(0, 0, 2))
+	grinyolo.rapidez = 1.7
+	grinyolo.cojea = true
+	if punto == 12:
+		grinyolo.global_position = c.suelo(c.campo * Vector3(11, 0, 26)) + Vector3.UP * 0.1
 	var t := c._en_ruta(9, -1.5)
 	if punto >= 11:
 		t = c.campo * Transform3D(Basis(), Vector3(0, 0, 2))
@@ -160,8 +195,8 @@ func _prologo(punto: int) -> void:
 		h.funde(0.0, 0.6)
 		h.pon_objetivo("Sube al todoterreno", ceniza.global_position + Vector3.UP * 1.6)
 		h.habla([
-			["Soledad", "Darian, ¿estás ya arriba? Baja con las cajas, que se me acaban las bolsas para las muestras."],
-			["Darian", "Estoy en el borde. Dame un segundo, que esto no se ve todos los días."],
+			["Soledad", "Narciso, ¿estás ya arriba? Baja con las cajas, que se me acaban las bolsas para las muestras."],
+			["Narciso", "Estoy en el borde. Dame un segundo, que esto no se ve todos los días."],
 		], true)
 
 
@@ -200,7 +235,7 @@ func _baja_a_la_obra() -> void:
 	h.pon_objetivo("Baja por la rampa hasta la excavación", c.campo.origin + Vector3.UP * 2)
 	h.habla([
 		["Soledad", "Por la pista de los volquetes, y despacio. El agua del fondo es ácido con metales: ahí no se baña ni un tornillo."],
-		["Darian", "¿Y qué se os ha perdido ahí abajo?"],
+		["Narciso", "¿Y qué se os ha perdido ahí abajo?"],
 		["Soledad", "Roma. Se cayó un talud y apareció una galería. Entre 2014 y 2016 salieron otras en las masas de Salomón, Lago y Dehesa."],
 		["Soledad", "Aquí al lado, en Corta del Lago, estaba el poblado. Creemos que las fuentes antiguas lo llamaban Urium."],
 	], true)
@@ -211,12 +246,28 @@ func _llega_obra() -> void:
 	_anota(11)
 	if j.coche:
 		j.baja()
+	h.pon_objetivo("Habla con Grinyolo", grinyolo.global_position + Vector3.UP * 2)
+	h.habla([["Grinyolo", "¡Narciso! ¡Aquí, hombre, que yo no estoy para paseos!"]], true)
+	_punto("Hablar con Grinyolo", grinyolo.global_position + Vector3.UP, _con_grinyolo)
+
+
+func _con_grinyolo() -> void:
+	await _charla(grinyolo, [
+		["Grinyolo", "Siempre bajando con las cajas y nunca con un café. Veinte años de tajo juntos para esto."],
+		["Narciso", "¿Y esa pierna? Te he visto cojear desde lo alto de la rampa."],
+		["Grinyolo", "La rodilla, que ya no dobla. El lunes me operan. Hasta entonces, la bomba no se va a mirar sola."],
+		["Narciso", "Pide la baja, cabezón. ¿Y si un día hay que salir corriendo?"],
+		["Grinyolo", "Pues corres tú, y me mandas una postal."],
+		["Narciso", "Te llevo a cuestas. Palabra."],
+		["Grinyolo", "Mira que me lo apunto, ¿eh? Anda, sube las cajas, que Soledad está de los nervios. Yo voy a la bomba."],
+	])
+	grinyolo.corre(c.suelo(c.campo * Vector3(11, 0, 26)))
 	h.pon_objetivo("Habla con Soledad", soledad.global_position + Vector3.UP * 2)
 	_punto("Entregar las cajas", soledad.global_position + Vector3.UP, func() -> void:
 		h.habla([
 			["Soledad", "¡Por fin! Marta está con los muros y Quino con la bomba, que el lago sube y nos moja la obra."],
 			["Soledad", "Entra y míralo. Hemos puesto literas y una puerta de hierro para dormir ahí cuando llueve. Aguanta lo que le echen."],
-			["Darian", "Suena a frase que luego te persigue."],
+			["Narciso", "Suena a frase que luego te persigue."],
 		], true)
 		fase = "obra"
 		_puerta.texto = "Entrar en la galería"
@@ -249,8 +300,8 @@ func _temblor() -> void:
 	_retumba = 5.0
 	Juego.musica("")
 	h.habla([
-		["Darian", "¿Eso ha sido un barreno?"],
-		["Soledad", "Aquí no se vuela nada desde hace años. Darian... sal. Sal y mira el cielo."],
+		["Narciso", "¿Eso ha sido un barreno?"],
+		["Soledad", "Aquí no se vuela nada desde hace años. Narciso... sal. Sal y mira el cielo."],
 	], true)
 	_puerta.texto = "Salir"
 	_puerta.activo = true
@@ -269,7 +320,8 @@ func _ultimo_dia() -> void:
 	soledad.corre(c.boca * Vector3(2.6, 0, 5.0))
 	h.habla([
 		["Soledad", "¡El cielo está ardiendo! ¡A la galería, todos a la galería!"],
-		["Darian", "¡Quino y Marta no se enteran! ¡Voy a por ellos!"],
+		["Narciso", "¡Quino y Marta no se enteran! ¡Voy a por ellos!"],
+		["Grinyolo", "¡Saca a los chavales, Narciso! ¡Paro la bomba y voy detrás!"],
 	], true)
 	for i in gente.size():
 		var g := gente[i]
@@ -339,21 +391,107 @@ func _a_salvo() -> void:
 	_retumba = 9.0
 	await h.habla([
 		["Soledad", "La puerta... ¡Echa el cerrojo!"],
-		["Darian", ["¿Estamos todos?", "Falta uno. Soledad, falta uno.", "Quino. Marta. No los he traído..."][clampi(faltan, 0, 2)]],
-		["Soledad", ["Todos. Dos mil años después, esta mina vuelve a esconder gente.", "Ya no hay nadie a quien abrir, Darian. Lo siento.", "Has traído lo que has podido. Siéntate. Respira."][clampi(faltan, 0, 2)]],
+		["Narciso", ["¿Estamos todos?", "Falta uno. Soledad, falta uno.", "Quino. Marta. No los he traído..."][clampi(faltan, 0, 2)]],
+		["Soledad", ["Todos. Dos mil años después, esta mina vuelve a esconder gente.", "Ya no hay nadie a quien abrir, Narciso. Lo siento.", "Has traído lo que has podido. Siéntate. Respira."][clampi(faltan, 0, 2)]],
 	], true)
 	_retumba = 0.0
 	await h.funde(1.0, 1.0)
 	h._velo.color.a = 0.0
-	for t in ["Estuvimos once días ahí abajo, a la luz de las lucernas.\nCuando abrimos la puerta, el lago era rojo y no quedaba un pino en pie.",
+	for t in ["A Grinyolo le dimos por muerto.\nNadie volvió al lago a buscarlo.",
+			"Estuvimos once días ahí abajo, a la luz de las lucernas.\nCuando abrimos la puerta, el lago era rojo y no quedaba un pino en pie.",
 			"Las minas de Riotinto siguieron ardiendo por dentro.\nA aquello lo llamaron el Último Día.",
 			"No fue el último. Quedó gente, y quedaron coches.\nEn La Fundición, un puñado de vecinos volvió a encender los hornos.",
 			"Pero hay quien cree que el mundo debió arder entero.\nSe llaman Los Últimos. Cargan sus coches de dinamita y se estrellan contra lo que siga en pie.",
-			"Once años después, esta mañana,\nse han estrellado contra Darian."]:
+			"Once años después, esta mañana,\nse han estrellado contra Narciso."]:
 		await h.cartela(t)
 	h._velo.color.a = 1.0
 	Juego.guarda("punto", 0)
 	reintenta()
+
+
+## El satélite que cae sobre Grinyolo: le dan por muerto y cierran la puerta
+func _cae_el_cielo() -> void:
+	fase = "cielo"
+	h.habla([], true)
+	h.pon_objetivo("")
+	await h.funde(1.0, 0.3)
+	var g := c.campo
+	var en := func(x: float, y: float, z: float) -> Vector3: return c.suelo(g * Vector3(x, 0, z)) + Vector3.UP * y
+	j.visible = true
+	j.global_position = en.call(15.4, 0.1, -9.5)
+	j.velocity = Vector3.ZERO
+	j.mira_a(en.call(11, 0, 24))
+	soledad.meta = Vector3.INF
+	soledad.global_position = en.call(17.2, 0.1, -10.2)
+	soledad.estado("normal")
+	soledad.rotation.y = j.rotation.y
+	grinyolo.meta = Vector3.INF
+	grinyolo.global_position = en.call(10.5, 0.1, 25)
+	grinyolo.corre(en.call(15, 0, -9))
+	var cam := Camera3D.new()
+	cam.far = 1500
+	cam.fov = 34
+	m.add_child(cam)
+	cam.make_current()
+	Juego.camara = cam
+	cam.look_at_from_position(en.call(13.8, 1.5, 16), en.call(11.2, 1.45, 24))
+	h.funde(0.0, 0.3)
+	await h.habla([["Grinyolo", "¡Narciso! ¡Esperadme, que esta rodilla no da más!"]], true)
+	cam.fov = 40
+	cam.look_at_from_position(en.call(14.0, 1.5, -4.6), en.call(16.2, 1.45, -10))
+	await h.habla([["Narciso", "¡Aguanta, Grinyolo! ¡Voy a por ti!"], ["Soledad", "¡Narciso, arriba! ¡Eso viene hacia aquí!"]], true)
+	# Contrapicado desde detrás de Grinyolo: la cámara sigue lo que cae
+	grinyolo.global_position = en.call(12.5, 0.1, 19)
+	grinyolo.meta = Vector3.INF
+	grinyolo.rotation.y = g.basis.get_euler().y
+	cam.fov = 62
+	cam.global_position = en.call(14.6, 1.0, 12.5)
+	var s := c.una("satelite", Transform3D(Basis(), g * Vector3(-14, 62, 88)))
+	s.scale = Vector3.ONE * 2.2
+	var cola := Juego.particulas(s.global_position, 40, 1.6, Color(1, 0.6, 0.2, 0.95), 5.0, 1.0, {"una": false, "golpe": 0.0, "gravedad": Vector3.ZERO, "medio": Color(0.45, 0.16, 0.07, 0.8), "hasta": Color(0.12, 0.09, 0.09), "crece": [[0.0, 0.8], [1.0, 1.7]]})
+	cola.reparent(s)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1, 0.6, 0.3)
+	luz.light_energy = 6.0
+	luz.omni_range = 45.0
+	s.add_child(luz)
+	Juego.suena_plano("silbato", -8.0, 0.35)
+	var fin := g * Vector3(9, 0, 33)
+	fin.y = 4.4
+	var t := create_tween().set_parallel()
+	t.tween_property(s, "global_position", fin, 2.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(s, "rotation", Vector3(5, 3, 7), 2.6)
+	t.tween_method(func(_q: float) -> void: cam.look_at(s.global_position.lerp(grinyolo.global_position + Vector3.UP * 3.0, 0.25)), 0.0, 1.0, 2.6)
+	await t.finished
+	j.tiembla(1.0)
+	Juego.explosion(fin, 16.0, 0.0)
+	Juego.explosion(fin + Vector3.UP * 4, 11.0, 0.0)
+	Juego.suena_plano("explosion", 4.0, 0.5)
+	var agua := {"hacia": Vector3.UP, "abre": 24.0, "gravedad": Vector3(0, -15, 0), "hasta": Color(0.30, 0.10, 0.06, 0.7), "crece": [[0.0, 0.5], [1.0, 1.5]]}
+	Juego.particulas(fin, 60, 3.0, Color(0.55, 0.20, 0.13, 0.95), 7.0, 26.0, agua)
+	# La ola que barre la orilla
+	for i in 9:
+		Juego.particulas(g * Vector3(1.0 + i * 2.4, -1.0, 29), 14, 2.4, Color(0.48, 0.16, 0.10, 0.95), 5.0, 9.0, {"hacia": Vector3(0, 0.75, 0) + g.basis.z * -0.7, "abre": 25.0, "gravedad": Vector3(0, -8, 0), "hasta": Color(0.30, 0.10, 0.06, 0.6), "crece": [[0.0, 0.6], [1.0, 1.4]]})
+	await get_tree().create_timer(0.45, false).timeout
+	grinyolo.visible = false
+	grinyolo.meta = Vector3.INF
+	cola.emitting = false
+	t = create_tween().set_parallel()
+	t.tween_property(s, "global_position", fin - Vector3.UP * 1.6, 5.0)
+	t.tween_method(func(q: float) -> void: cam.h_offset = sin(q * 50.0) * (1.0 - q) * 0.25, 0.0, 1.0, 1.6)
+	await get_tree().create_timer(2.2, false).timeout
+	cam.fov = 36
+	cam.look_at_from_position(en.call(12.9, 1.6, -5.6), (j.global_position + soledad.global_position) / 2 + Vector3.UP * 1.35)
+	await h.habla([
+		["Narciso", "¡¡Grinyolo!!"],
+		["Soledad", "Narciso... no sale nadie de ahí abajo. Se lo ha llevado el lago."],
+		["Narciso", "Le dije que lo llevaría a cuestas. Se lo dije."],
+		["Soledad", "¡Adentro! ¡Adentro o nos quedamos todos!"],
+	], true)
+	await h.funde(1.0, 0.5)
+	j.activa_camara()
+	cam.queue_free()
+	fase = "fuego"
 
 
 # ==================== DESPUÉS ====================
@@ -378,7 +516,7 @@ func _regreso(punto: int) -> void:
 	_anota(20)
 	h.pon_objetivo("Súbete al Ceniza Z", ceniza.global_position + Vector3.UP * 1.6)
 	h.habla([
-		["Darian", "Once años sin asomarme aquí. El lago era azul, Soledad."],
+		["Narciso", "Once años sin asomarme aquí. El lago era azul, Soledad."],
 		["Soledad", "Los Últimos guardan la dinamita en nuestra galería. En la nuestra."],
 		["Soledad", "Y dentro sigue el arcón que dejamos: antibióticos, semillas y los cuadernos de la excavación. Tráelo. Y que no vuelvan a usar ese sitio."],
 	], true)
@@ -417,7 +555,7 @@ func _campamento() -> void:
 	if j.coche:
 		j.baja()
 	Juego.musica("accion")
-	h.habla([["Darian", "Ya estoy abajo. Han puesto su calavera en la puerta de la excavación."], ["Soledad", "Pues bájasela."]], true)
+	h.habla([["Narciso", "Ya estoy abajo. Han puesto su calavera en la puerta de la excavación."], ["Soledad", "Pues bájasela."]], true)
 	_cuenta()
 
 
@@ -436,7 +574,7 @@ func _cuenta() -> void:
 	_puerta.texto = "Entrar en la galería"
 	_puerta.activo = true
 	h.pon_objetivo("Entra en la galería romana", _puerta.global_position + Vector3.UP)
-	h.habla([["Darian", "No queda nadie. Voy a entrar."]], true)
+	h.habla([["Narciso", "No queda nadie. Voy a entrar."]], true)
 
 
 func _arcon() -> void:
@@ -450,11 +588,11 @@ func _arcon() -> void:
 	for q in [[-0.6, -19.4], [0.1, -19.9], [-1.0, -20.3], [1.6, -22.0]]:
 		c.una("kit_carga", Transform3D(Basis(Vector3.UP, q[0] * 3.0), s + Vector3(q[0], 0.02, q[1])))
 	h.pon_objetivo("Recupera el arcón del refugio", s + Vector3(9.3, 1.0, -20.9))
-	h.habla([["Darian", "Las lucernas siguen encendidas. Alguien las cuida. Y las literas están como las dejamos."]], true)
+	h.habla([["Narciso", "Las lucernas siguen encendidas. Alguien las cuida. Y en la pared han rayado una fecha: un lunes."]], true)
 	_punto("Coger el arcón", s + Vector3(9.3, 0.6, -21.2), func() -> void:
 		Juego.suena_plano("coger")
 		h.aviso("Antibióticos, semillas y cuadernos")
-		h.habla([["Soledad", "¿Está todo? ¿Los cuadernos también?"], ["Darian", "Todo. Hasta la lista de las guardias, con tu letra. Ahora, la dinamita."]], true)
+		h.habla([["Soledad", "¿Está todo? ¿Los cuadernos también?"], ["Narciso", "Todo. Hasta la lista de las guardias, con tu letra. Ahora, la dinamita."]], true)
 		h.pon_objetivo("Prende la mecha de la dinamita", s + Vector3(-0.4, 1.0, -19.8))
 		_punto("Prender la mecha", s + Vector3(-0.4, 0.6, -19.8), func() -> void:
 			fase = "mecha"
@@ -465,7 +603,7 @@ func _arcon() -> void:
 			_puerta.texto = "Salir"
 			_puerta.activo = true
 			h.pon_objetivo("¡Sal de la galería!", _puerta.global_position)
-			h.habla([["Darian", "Perdona, vieja mina. Mecha larga: dos minutos."], ["Soledad", "¡Sal de ahí y no pares hasta el borde!"]], true)))
+			h.habla([["Narciso", "Perdona, vieja mina. Mecha larga: dos minutos."], ["Soledad", "¡Sal de ahí y no pares hasta el borde!"]], true)))
 
 
 func _subida() -> void:
@@ -473,7 +611,7 @@ func _subida() -> void:
 	ceniza.get_meta("puerta").activo = false
 	_avance = m.ruta.size() - 1
 	_ola = 0
-	h.habla([["Soledad", "¡Bajan a por ti! ¡Rampa arriba, Darian, rampa arriba!"]], true)
+	h.habla([["Soledad", "¡Bajan a por ti! ¡Rampa arriba, Narciso, rampa arriba!"]], true)
 
 
 func _final() -> void:
@@ -498,10 +636,10 @@ func _final() -> void:
 		Juego.particulas(p, 16, 4.0, Color(0.5, 0.34, 0.24, 0.9), 14.0, 16.0, {"hasta": Color(0.35, 0.25, 0.2), "gravedad": Vector3(0, -2, 0), "crece": [[0.0, 0.3], [1.0, 1.5]]})
 		await get_tree().create_timer(0.35, false).timeout
 	await h.habla([
-		["Darian", "Ya está. El refugio ya no existe."],
+		["Narciso", "Ya está. El refugio ya no existe."],
 		["Soledad", "Existió once días, y aquí seguimos. Con lo de ese arcón pasamos el invierno, y quizá sembramos en primavera."],
-		["Darian", "Quino habría hecho un chiste malo."],
-		["Soledad", "Quino habría pedido un volquete para subirlo. Vuelve a casa, Darian."],
+		["Narciso", "Quino habría hecho un chiste malo."],
+		["Soledad", "Quino habría pedido un volquete para subirlo. Vuelve a casa, Narciso."],
 	], true)
 	Juego.guarda("corta", true)
 	Juego.guarda("punto", 3)

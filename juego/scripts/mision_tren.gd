@@ -36,7 +36,7 @@ func empieza(_punto: int) -> void:
 	add_child(agua)
 	agua.play()
 	agua.finished.connect(agua.play)
-	# Darian viaja asomado a la ventanilla del segundo coche
+	# Narciso viaja asomado a la ventanilla del segundo coche
 	j.visible = true
 	j.anima(0.05, false)
 	_siguiente()
@@ -58,8 +58,8 @@ func _siguiente() -> void:
 		1: h.habla([["Ferrocarril de Riotinto", "Lo abrieron en 1875 para llevar el mineral hasta el puerto de Huelva. Dejó de hacerlo en 1984."]], true)
 		2: h.habla([["Locomotora n.º 14", "Beyer Peacock, Mánchester, 1875. Lleva viajeros junto al río desde los noventa."]], true)
 		4: h.habla([
-			["Soledad", "Darian, ¿vienes en el tren? Te tengo un todoterreno esperando en Talleres Mina, con las cajas cargadas."],
-			["Darian", "Voy en la ventanilla. Si el mundo se acabara hoy, que me pille mirando esto."],
+			["Soledad", "Narciso, ¿vienes en el tren? Te tengo un todoterreno esperando en Talleres Mina, con las cajas cargadas."],
+			["Narciso", "Voy en la ventanilla. Si el mundo se acabara hoy, que me pille mirando esto."],
 		], true)
 		5: Juego.suena_plano("silbato", -4.0)
 
@@ -108,7 +108,7 @@ func _mira() -> void:
 		3: # el puente desde arriba
 			_pon(r.cruce * Vector3(lerpf(-21, -15, s), lerpf(25, 17, s), lerpf(-46, -36, s)), r.cruce * Vector3(0, 0, lerpf(-6, 8, s)))
 			cam.fov = 60
-		4: # Darian en la ventanilla, mirando al río
+		4: # Narciso en la ventanilla, mirando al río
 			_pon(c * Vector3(rio * lerpf(3.2, 2.1, s), lerpf(2.45, 2.32, s), lerpf(3.6, 0.28, s)), c * Vector3(rio * 0.6, 2.2, lerpf(-0.8, 0.05, s)))
 			cam.fov = lerpf(50.0, 34.0, s)
 		_: # llegada a la estación

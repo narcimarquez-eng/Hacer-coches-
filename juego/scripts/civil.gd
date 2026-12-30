@@ -5,6 +5,9 @@ extends Vecino
 signal llega
 var meta := Vector3.INF
 var _atasco := 0.0
+var rapidez := 5.4
+var cojea := false
+var _t := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -22,12 +25,16 @@ func _physics_process(delta: float) -> void:
 			if _atasco > 0.3:
 				q = q.rotated(Vector3.UP, 1.2)
 			rotation.y = lerp_angle(rotation.y, atan2(q.x, q.z), 1.0 - exp(-9.0 * delta))
-	velocity.x = q.x * 5.4
-	velocity.z = q.z * 5.4
+	_t += delta
+	var v := rapidez * (0.45 + 0.75 * absf(sin(_t * 4.6)) if cojea else 1.0)
+	if cojea: # carga el peso en la pierna buena
+		modelo.rotation.z = 0.07 * sin(_t * 9.2) if q != Vector3.ZERO else 0.0
+	velocity.x = q.x * v
+	velocity.z = q.z * v
 	var antes := global_position
 	move_and_slide()
 	if q != Vector3.ZERO:
-		_atasco = clampf(_atasco + (delta if global_position.distance_to(antes) < 2.0 * delta else -delta * 0.7), 0.0, 0.8)
+		_atasco = clampf(_atasco + (delta if global_position.distance_to(antes) < minf(2.0, rapidez * 0.2) * delta else -delta * 0.7), 0.0, 0.8)
 	anima(delta, false)
 
 

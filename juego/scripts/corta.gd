@@ -5,6 +5,9 @@ extends Mundo
 
 const SOTANO := Vector3(0, -80, 0) ## la galería está aparte, bajo el mapa
 var antes := true
+var noche := false ## el campamento de Grinyolo, con su trono en la orilla
+var trono := Transform3D()
+var trono_malla: MeshInstance3D
 var boca := Transform3D() ## entrada de la galería, mirando al lago (+Z)
 var material: ShaderMaterial
 var agua: ShaderMaterial
@@ -63,6 +66,16 @@ func _tinta() -> void:
 		entorno.fog_density = 0.0021
 		sol.light_energy = 1.5
 		sol.rotation = Vector3(deg_to_rad(-26), deg_to_rad(gira), 0)
+	if noche:
+		cielo.set_shader_parameter("fuerza", 0.34)
+		sol.light_energy = 0.55
+		sol.light_color = Color(0.62, 0.66, 0.92)
+		sol.rotation = Vector3(deg_to_rad(-38), deg_to_rad(150), 0)
+		entorno.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		entorno.ambient_light_color = Color(0.42, 0.40, 0.56)
+		entorno.ambient_light_energy = 0.55
+		entorno.fog_light_color = Color(0.20, 0.13, 0.15)
+		entorno.fog_density = 0.0036
 
 
 func _relieve(columnas: int, filas: int) -> void:
@@ -230,6 +243,8 @@ func _piezas() -> void:
 		var b := Explosivo.new()
 		add_child(b)
 		b.global_transform = _en(c, q[0], q[1])
+	if noche:
+		_orilla()
 	# La bajada, con restos del último atasco
 	for q in [[60, 3.9, "barrera"], [62, 3.8, "barrera"], [96, -3.9, "neumaticos"], [116, 3.9, "barrera"], [150, -3.8, "barrera"], [152, -4.0, "barrera"], [186, 4.0, "neumaticos"], [214, 3.9, "barrera"]]:
 		var t := _en_ruta(q[0], q[1], PI / 2 + 0.2)
@@ -238,6 +253,40 @@ func _piezas() -> void:
 	var humo := {"una": false, "golpe": 0.0, "abre": 12.0, "gravedad": Vector3(0.4, 0.5, 0.1), "roce": 0.1, "hasta": Color(0.3, 0.16, 0.12), "crece": [[0.0, 0.3], [1.0, 1.6]]}
 	for p in [Vector3(-150, 40, -90), Vector3(170, 60, -60), Vector3(120, 30, 70)]:
 		Juego.particulas.call_deferred(p, 14, 8.0, Color(0.10, 0.06, 0.05, 0.5), 16.0, 6.0, humo)
+
+
+## El trono de Grinyolo y su patio, entre la excavación y el lago
+func _orilla() -> void:
+	var z := "corta"
+	var c := campo
+	trono = _en(c, 15, 27, PI)
+	trono_malla = una("trono", trono)
+	caja(trono * Transform3D(Basis(), Vector3(0, 0.3, -0.35)), Vector3(3.7, 0.6, 2.7))
+	caja(trono * Transform3D(Basis(), Vector3(0, 1.7, -0.95)), Vector3(1.6, 2.4, 0.7))
+	for q in [["totem", 9, 24, PI], ["totem", 21, 24, PI], ["totem", 8, 6, 0.0], ["totem", 22, 6, 0.0], ["hoguera", 6, 17, 0.0], ["hoguera", 24, 17, 0.0], ["hoguera", 13, 31, 0.0], ["barrera", 10, 14, 0.3], ["barrera", 20, 13, -0.4], ["barrera", 15, 8.5, 0.0], ["barrera", 5, 11, 1.1], ["barrera", 25, 10, 1.8], ["neumaticos", 12, 20, 0.0], ["neumaticos", 19, 19, 0.0], ["cajon_militar", 2, 18, 0.7], ["cajon_militar", 28, 14, 0.2], ["contenedor_a", -3, 22, 1.2], ["contenedor_a", 32, 21, 1.8], ["sofa", 26, 24, 2.4]]:
+		var t := _en(c, q[1], q[2], q[3])
+		pon(q[0], t, z)
+		match q[0]:
+			"hoguera":
+				caja(t * Transform3D(Basis(), Vector3(0, 0.4, 0)), Vector3(0.55, 0.9, 0.55))
+				_fuego(t.origin + Vector3.UP * 0.75)
+			"contenedor_a": solido(q[0], t)
+			"barrera": caja(t * Transform3D(Basis(), Vector3(0, 0.42, 0)), Vector3(2.2, 0.85, 0.42))
+			_: caja(t * Transform3D(Basis(), Vector3(0, 0.4, 0)), Vector3(0.9, 0.8, 0.8))
+	for s in [-1, 1]:
+		_fuego(trono * Vector3(s * 2.0, 1.8, 1.1))
+	for q in [[15, 25, 3.4, 13.0, 3.2], [15, 12, 3.0, 17.0, 2.4]]:
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.56, 0.26)
+		l.light_energy = q[4]
+		l.omni_range = q[3]
+		add_child(l)
+		l.position = suelo(c * Vector3(q[0], 0, q[1])) + Vector3.UP * q[2]
+	# La galería se hundió con la dinamita
+	var g := boca * Transform3D(Basis(), Vector3(0, 0, 2.4))
+	for i in 9:
+		pon("roca_%s" % ["a", "b", "c"][i % 3], g * Transform3D(Basis(Vector3.UP, i * 1.7).scaled(Vector3.ONE * _azar.randf_range(0.5, 0.95)), Vector3((i % 3 - 1) * 1.3, 0.2 + (i / 3) * 0.9, (i / 3) * -0.5 + _azar.randf() * 0.5)), z)
+	caja(g * Transform3D(Basis(), Vector3(0, 1.4, 0)), Vector3(4.6, 3.0, 2.4))
 
 
 func _pinos(columnas: int) -> void:

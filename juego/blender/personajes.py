@@ -129,6 +129,53 @@ def kamikaze(e, pos, tipo):
         else: e.caja(h + V((s * .02, 0, .055)), (.13, .17, .02), oxido, 'Hombro_' + l, Matrix.Rotation(s * .5, 3, 'Y'))
 
 
+def lider(e, pos):
+    """Grinyolo once años después: lleva puesto el satélite que le cayó encima."""
+    metal = material('eq_metal', (.42, .38, .34), .6, .55); oxido = material('eq_oxido', (.42, .22, .12), .3, .85); cuero = material('eq_cuero', (.16, .11, .08), rug=.85)
+    celda = material('eq_celda', (.05, .09, .26), .3, .25); oro = material('eq_oro_foil', (.80, .56, .16), .7, .35); hueso = material('eq_hueso', (.78, .72, .58), rug=.8); rojo = material('eq_rojo', (.62, .10, .06), rug=.6)
+    # La rodilla mala (derecha): bisagras, dos bandas y barras del satélite
+    r, m, p = pos['Pierna_R'], pos['Muslo_R'], pos['Pie_R']
+    ar, ab = r.lerp(m, .42), r.lerp(p, .42)
+    for c, R, h in ((ar, .098, 'Muslo_R'), (r.lerp(m, .2), .088, 'Muslo_R'), (r.lerp(p, .2), .076, 'Pierna_R'), (ab, .072, 'Pierna_R')): e.aro(c, R, .015, metal, h, (m - p).normalized(), 16, 6, (1, 1.12, 1))
+    for s in (-1, 1):
+        q = r + V((s * .092, 0, 0)); e.cil(q - V((s * .012, 0, 0)), q + V((s * .022, 0, 0)), .046, oxido, 'Pierna_R', 14); e.cil(q + V((s * .02, 0, 0)), q + V((s * .032, 0, 0)), .018, oro, 'Pierna_R', 8)
+        for dy in (-.018, .018):
+            e.cil(q + V((s * .004, dy, 0)), V((ar.x + s * .108, ar.y + dy, ar.z)), .010, metal, 'Muslo_R', 6); e.cil(q + V((s * .004, dy, 0)), V((ab.x + s * .082, ab.y + dy, ab.z)), .010, metal, 'Pierna_R', 6)
+    e.bola(r + V((0, -.074, .0)), (.062, .03, .07), rojo, 'Pierna_R', 12); e.cil(r + V((0, -.096, 0)), r + V((0, -.108, 0)), .024, oro, 'Pierna_R', 10)
+    e.cil(r.lerp(m, .40) + V((-.10, .05, 0)), r.lerp(p, .38) + V((-.085, .05, 0)), .017, oro, 'Pierna_R', 8)      # amortiguador
+    # Hombrera: trozo de panel solar con su bastidor
+    h = pos['Brazo_L']; giro = Matrix.Rotation(.62, 3, 'Y') @ Matrix.Rotation(-.12, 3, 'X'); c = h + V((.055, 0, .075))
+    e.caja(c, (.25, .30, .014), metal, 'Hombro_L', giro)
+    for i in range(3):
+        for j in range(4): e.caja(c + giro @ V(((i - 1) * .077, (j - 1.5) * .069, .009)), (.069, .061, .008), celda, 'Hombro_L', giro)
+    for dy in (-.10, .02, .12): e.cil(c + giro @ V((.11, dy, 0)), c + giro @ V((.24 + abs(dy) * .3, dy * 1.2, .03)), .010, oxido, 'Hombro_L', 6, .002)
+    # Manta dorada del satélite cruzada al pecho, y antena rota a la espalda
+    ch = pos['Pecho']; tir = []
+    for f in range(9):
+        q = f / 8; tir.append(e.toca(.85 - 1.6 * q, pos['Cuello'].z - .06 - q * (pos['Cuello'].z - pos['Columna'].z - .02), ch))
+    e.cinta(tir, .085, .012, oro, 'Pecho'); e.cinta([(a + b * .010, b) for a, b in tir], .022, .012, cuero, 'Pecho')
+    pt, d = e.toca(math.pi, ch.z + .10, ch); a = pt + d * .03
+    e.caja(a, (.20, .07, .24), metal, 'Pecho'); e.caja(a + d * .04, (.15, .012, .18), oro, 'Pecho')
+    e.cil(a + V((.07, 0, .10)), a + V((.13, .03, .56)), .008, metal, 'Pecho', 6); e.cil(a + V((-.06, 0, .10)), a + V((-.07, .04, .36)), .008, metal, 'Pecho', 6)
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=False, segments=18, radius1=.13, radius2=.025, depth=.05)
+    bm.transform(Matrix.Translation(a + V((-.07, .06, .38))) @ V((.3, -.9, -.4)).to_track_quat('Z', 'Y').to_matrix().to_4x4()); o = e.pieza(bm, metal, 'Pecho'); s = o.modifiers.new('g', 'SOLIDIFY'); s.thickness = .006; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='g')
+    for i in range(-3, 4):                    # collar de tornillos
+        pt, d = e.toca(i * .16, pos['Cuello'].z - .07 - .012 * (9 - i * i) / 3, ch); e.cil(pt + d * .02, pt + d * .024 - V((0, 0, .045)), .007, hueso if i % 2 else metal, 'Pecho', 6, .003)
+
+
+def quema(m):
+    """Piel comida por el lago ácido: manchas rojas en media cara."""
+    t = m.node_tree; pr = next((n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if not pr: return
+    b = pr.inputs['Base Color']; co = t.nodes.new('ShaderNodeNewGeometry'); ru = t.nodes.new('ShaderNodeTexNoise'); ru.inputs['Scale'].default_value = 26; ru.inputs['Detail'].default_value = 6; t.links.new(co.outputs['Position'], ru.inputs['Vector'])
+    se = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(co.outputs['Position'], se.inputs[0]); s = t.nodes.new('ShaderNodeMath'); s.operation = 'MULTIPLY_ADD'; s.inputs[1].default_value = -4.5; t.links.new(se.outputs['X'], s.inputs[0]); t.links.new(ru.outputs['Fac'], s.inputs[2])
+    ra = t.nodes.new('ShaderNodeValToRGB'); ra.color_ramp.elements[0].position = .50; ra.color_ramp.elements[1].position = .66; t.links.new(s.outputs[0], ra.inputs[0])
+    mx = t.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; t.links.new(ra.outputs[0], mx.inputs[0]); mx.inputs[7].default_value = (.74, .32, .25, 1) if 'Rostro' in m.name else (.84, .46, .38, 1)
+    if b.is_linked: t.links.new(b.links[0].from_socket, mx.inputs[6])
+    else: mx.inputs[6].default_value = b.default_value
+    t.links.new(mx.outputs[2], b)
+
+
 def prepara(ent, sal, tipo, tris, lado):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=ent); sc = bpy.context.scene
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
@@ -162,7 +209,7 @@ def prepara(ent, sal, tipo, tris, lado):
     # La córnea es un velo transparente: al hornear taparía el iris. Las cuentas de la melena, lejos, parecen ruido
     for o in list(cuerpo):
         n = o.data.materials[0].name; pr = next((x for x in o.data.materials[0].node_tree.nodes if x.type == 'BSDF_PRINCIPLED'), None)
-        if pr and not pr.inputs['Alpha'].is_linked and pr.inputs['Alpha'].default_value < .5 or tipo == 'darian' and 'Oro' in n: cuerpo.remove(o); bpy.data.objects.remove(o)
+        if pr and not pr.inputs['Alpha'].is_linked and pr.inputs['Alpha'].default_value < .5 or tipo == 'narciso' and 'Oro' in n: cuerpo.remove(o); bpy.data.objects.remove(o)
     iris = [v.co for o in cuerpo if o.data.materials[0].name.startswith('Material_') and 100 < len(o.data.polygons) < 200 for v in o.data.vertices]
     if iris: pos['Ojos'] = sum(iris, V((0, 0, 0))) / len(iris)
     # El torso bajo la ropa no se ve
@@ -175,6 +222,15 @@ def prepara(ent, sal, tipo, tris, lado):
         if 'Camisa' in o.data.materials[0].name: bm.from_mesh(o.data)
     eq = Equipo(bvh, BVHTree.FromBMesh(bm)); bm.free()
     if tipo.startswith('mecha') or tipo == 'jefe': kamikaze(eq, pos, tipo)
+    if tipo == 'lider':
+        lider(eq, pos)
+        for o in cuerpo:                      # la gabardina, hecha jirones por encima de la rodilla
+            if 'Falda' in o.data.materials[0].name:
+                bm = bmesh.new(); bm.from_mesh(o.data); zr = pos['Pierna_R'].z
+                bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < zr + .15 + .06 * math.sin(f.calc_center_median().x * 47) + .05 * math.sin(f.calc_center_median().y * 61 + 1)], context='FACES'); bm.to_mesh(o.data); bm.free()
+        for m in {o.data.materials[0] for o in cuerpo}:
+            if any(k in m.name for k in ('Rostro', 'Piel', 'Manos', 'Cuello')): quema(m)
+    print('materiales', sorted({o.data.materials[0].name for o in cuerpo}))
     n_eq = sum(len(p.vertices) - 2 for o in eq.obs for p in o.data.polygons)
     def cuenta(l): return sum(len(p.vertices) - 2 for o in l for p in o.data.polygons)
     def reduce(o, r):

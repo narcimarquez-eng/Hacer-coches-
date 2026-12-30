@@ -2,26 +2,26 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7o5t2vsurr5o"
-path="res://.godot/imported/darian_darian_normal.jpg-21dcfb73657ec1028c7384247433aa7b.ctex"
+uid="uid://dc8v3ufmrfbud"
+path="res://.godot/imported/narciso_Image_5.png-e54efec893c5e07afccb3d22fa4a1f9f.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "cd9958f790bbb44213b2a9d878d62688"
+"md5": "d954b82c39d7f817024a991d324d1e44"
 }
 
 [deps]
 
-source_file="res://personajes/darian_darian_normal.jpg"
-dest_files=["res://.godot/imported/darian_darian_normal.jpg-21dcfb73657ec1028c7384247433aa7b.ctex"]
+source_file="res://personajes/narciso_Image_5.png"
+dest_files=["res://.godot/imported/narciso_Image_5.png-e54efec893c5e07afccb3d22fa4a1f9f.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.72
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -42,5 +42,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=512
-detect_3d/compress_to=0
+process/size_limit=0
+detect_3d/compress_to=1

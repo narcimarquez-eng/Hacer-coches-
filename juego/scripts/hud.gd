@@ -25,6 +25,9 @@ var _acierto := 0.0
 var _golpe := 0.0
 var _obj_t := 0.0
 var _retratos := {}
+var _presentado := ["", ""]
+var _rotulo_t := 0.0
+var jefe: Enemigo ## su vida, en grande, arriba
 # Táctil
 var _donde := {} ## índice -> última posición del dedo
 var _dedos := {} ## índice -> botón, "palanca" o "mirada"
@@ -34,7 +37,7 @@ var _palanca := Vector2.ZERO
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for r in ["darian", "soledad"]:
+	for r in ["narciso", "soledad", "marta", "grinyolo", "lider"]:
 		_retratos[r] = load("res://retratos/%s.png" % r)
 	lienzo = Control.new()
 	lienzo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -49,6 +52,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_rotulo_t = maxf(_rotulo_t - delta, 0.0)
 	_acierto = move_toward(_acierto, 0.0, delta * 4.0)
 	_golpe = move_toward(_golpe, 0.0, delta * 1.6)
 	if not get_tree().paused:
@@ -111,6 +115,12 @@ func habla(frases: Array, ya := false) -> void:
 	pasa.emit()
 
 
+## Nombre y título en grande, para quien entra en escena
+func presenta(nombre: String, titulo: String) -> void:
+	_presentado = [nombre, titulo]
+	_rotulo_t = 4.5
+
+
 func calla() -> void:
 	_voz_t = 0.0
 
@@ -143,6 +153,11 @@ func _dibuja() -> void:
 			lienzo.draw_rect(Rect2(Vector2.ONE * i * 9.0, s - Vector2.ONE * i * 18.0), Color(0.7, 0.05, 0.0, _golpe * (0.5 - i * 0.065)), false, 9.0)
 	if not _voz.is_empty():
 		_dibuja_voz(s)
+	if _rotulo_t > 0.0: # presentación de un personaje
+		var a := clampf(_rotulo_t, 0.0, 1.0) * clampf((4.5 - _rotulo_t) * 2.0, 0.0, 1.0)
+		lienzo.draw_rect(Rect2(0, s.y * 0.62, s.x, 128), Color(NOCHE, 0.6 * a))
+		_texto(Vector2(s.x / 2, s.y * 0.62 + 74), _presentado[0], 76, Color(NARANJA, a), 1, titular)
+		_texto(Vector2(s.x / 2, s.y * 0.62 + 112), _presentado[1], 28, Color(HUESO, a), 1)
 	if j == null or _menu:
 		return
 	if not Juego.control:
@@ -154,6 +169,10 @@ func _dibuja() -> void:
 		_texto(Vector2(56, 50), "OBJETIVO", 17, NARANJA)
 		_texto(Vector2(56, 78), objetivo, 27, c)
 	_dibuja_marca(s, j)
+	if is_instance_valid(jefe) and not jefe.muerto:
+		var w := minf(s.x * 0.36, 460.0)
+		_texto(Vector2(s.x / 2, 40), "GRINYOLO", 22, NARANJA, 1)
+		_barra(Vector2((s.x - w) / 2, 50), Vector2(w, 10), jefe.vida / jefe.vida_maxima, ROJO.lightened(0.15))
 	# Vida
 	# En táctil la vida va arriba, bajo el objetivo, para dejar sitio a los pulgares
 	var abajo := s.y - 40.0
@@ -204,6 +223,9 @@ func _dibuja_blanco(j: Jugador) -> void:
 		for y: float in [-1.0, 1.0]:
 			var p := c + Vector2(x * w, y * h)
 			lienzo.draw_polyline(PackedVector2Array([p - Vector2(x * q, 0), p, p - Vector2(0, y * q)]), Color(ROJO.lightened(0.15), 0.95), 3.0)
+	if j.fijado.has_method("punto_debil"):
+		var r := Juego.camara.unproject_position(j.fijado.punto_debil())
+		lienzo.draw_arc(r, 13.0 + 3.0 * sin(Juego.reloj * 9.0), 0, TAU, 24, NARANJA, 3.0)
 	if "vida" in j.fijado and "vida_maxima" in j.fijado:
 		_barra(c + Vector2(-26, -h - 14), Vector2(52, 5), j.fijado.vida / j.fijado.vida_maxima, ROJO.lightened(0.15))
 
@@ -252,7 +274,8 @@ func _dibuja_marca(s: Vector2, j: Jugador) -> void:
 func _dibuja_voz(s: Vector2) -> void:
 	var quien: String = _voz.quien
 	var w := minf(s.x - 80, 760) if not Juego.tactil else minf(s.x - 560, 640)
-	var x := 116.0 if _retratos.has(quien.to_lower()) else 22.0
+	var cara := "lider" if quien == "Grinyolo" and Juego.punto >= 40 else quien.to_lower()
+	var x := 116.0 if _retratos.has(cara) else 22.0
 	# La caja crece con el texto: ninguna frase se corta
 	var alto := maxf(104.0, 50.0 + letra.get_multiline_string_size(_voz.texto, HORIZONTAL_ALIGNMENT_LEFT, w - x - 20, 25).y)
 	var o := Vector2((s.x - w) / 2, 102 if Juego.tactil else s.y - 30 - alto)
@@ -260,8 +283,8 @@ func _dibuja_voz(s: Vector2) -> void:
 		o.y = s.y - 66 - alto
 	lienzo.draw_rect(Rect2(o, Vector2(w, alto)), Color(NOCHE, 0.84))
 	lienzo.draw_rect(Rect2(o, Vector2(4, alto)), NARANJA)
-	if _retratos.has(quien.to_lower()):
-		var t: Texture2D = _retratos[quien.to_lower()]
+	if _retratos.has(cara):
+		var t: Texture2D = _retratos[cara]
 		var k := t.get_size()
 		var l := minf(k.x, k.y * 0.9)
 		lienzo.draw_texture_rect_region(t, Rect2(o + Vector2(12, 8), Vector2(88, 88)), Rect2((k.x - l) / 2, 0, l, l))
@@ -487,7 +510,7 @@ func portada(empieza: Callable, sigue: Callable) -> void:
 func _misiones(vuelve: Callable) -> void:
 	var v := _pagina(0.75)
 	_rotulo(v, "MISIONES", 54, NARANJA, titular)
-	for q in [["Presentación: el tren del Tinto", 9], ["Prólogo: el Último Día", 10], ["1. Las llaves del infierno", 0], ["2. Lo que quedó abajo", 20], ["3. El último tren", 30], ["Carretera libre", 3]]:
+	for q in [["Presentación: el tren del Tinto", 9], ["Prólogo: el Último Día", 10], ["1. Las llaves del infierno", 0], ["2. Lo que quedó abajo", 20], ["3. El último tren", 30], ["4. El hombre del lago", 40], ["Carretera libre", 3]]:
 		_boton(v, q[0], func() -> void:
 			Juego.guarda("punto", q[1])
 			Juego.mision.reintenta())
@@ -538,7 +561,7 @@ func victoria(lineas: Array, sigue: Callable, titulo := "Las llaves del infierno
 	_rotulo(v, titulo, 30)
 	for l in lineas:
 		_rotulo(v, l, 26)
-	var sigue_a: Array = {0: ["Lo que quedó abajo", 20], 20: ["El último tren", 30]}.get(desde, [])
+	var sigue_a: Array = {0: ["Lo que quedó abajo", 20], 20: ["El último tren", 30], 30: ["El hombre del lago", 40]}.get(desde, [])
 	if sigue_a:
 		_boton(v, "Siguiente misión: " + sigue_a[0], func() -> void:
 			Juego.guarda("punto", sigue_a[1])

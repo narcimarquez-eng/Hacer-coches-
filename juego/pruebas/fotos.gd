@@ -13,7 +13,7 @@ func _ready() -> void:
 	cam.make_current()
 	Engine.max_physics_steps_per_frame = 60
 	var x := 0
-	for q in ["darian", "mecha1", "mecha2", "mecha3", "jefe", "soledad"]:
+	for q in ["narciso", "mecha1", "mecha2", "mecha3", "jefe", "soledad"]:
 		var p := Personaje.new()
 		m.add_child(p)
 		p.monta(q)

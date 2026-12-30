@@ -22,7 +22,7 @@ func _ready() -> void:
 	cam.fov = 20
 	add_child(cam)
 	cam.make_current()
-	for q in ["darian", "soledad", "jefe", "mecha1", "mecha2", "mecha3"]:
+	for q in (["narciso", "soledad", "marta", "grinyolo", "lider"] if a.size() > 1 else ["narciso", "soledad", "marta", "grinyolo", "lider", "jefe", "mecha1", "mecha2", "mecha3"]):
 		var p := Personaje.new()
 		add_child(p)
 		p.monta(q)
@@ -37,7 +37,7 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			var i := get_viewport().get_texture().get_image()
 			i = i.get_region(Rect2i(280, 0, 720, 720))
-			if a.size() > 1 and g == 0.0 and q in ["darian", "soledad"]:
+			if a.size() > 1 and g == 0.0 and q != "narciso":
 				var r: Image = i.duplicate()
 				r.resize(192, 192, Image.INTERPOLATE_LANCZOS)
 				r.save_png("res://retratos/%s.png" % q)

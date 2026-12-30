@@ -13,7 +13,7 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	var x := 0
-	for q in ["darian", "soledad", "quino", "marta"]:
+	for q in ["narciso", "soledad", "quino", "marta"]:
 		var p := Vecino.new()
 		p.quien = q
 		m.add_child(p)

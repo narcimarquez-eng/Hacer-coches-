@@ -1,8 +1,8 @@
 class_name Jugador
 extends Personaje
-## Darian: cámara al hombro, armas, voltereta, molotov y volante.
+## Narciso: cámara al hombro, armas, voltereta, molotov y volante.
 
-const NOMBRE := "darian"
+const NOMBRE := "narciso"
 var giro := 0.0 ## hacia donde mira la cámara
 var alto := -0.08
 var coche: Coche
@@ -99,6 +99,8 @@ func arrastra(rel: Vector2) -> void:
 
 
 func _pecho(e: Node3D) -> Vector3:
+	if e.has_method("punto_debil"):
+		return e.punto_debil()
 	return e.global_position + Vector3.UP * (1.22 if e is Personaje else 0.8)
 
 
@@ -348,7 +350,7 @@ func _meta() -> Vector3:
 	var mejor := ayuda
 	var meta := Vector3.ZERO
 	for e in get_tree().get_nodes_in_group("enemigo"):
-		var p: Vector3 = e.global_position + Vector3.UP * (1.25 if e is Personaje else 0.8)
+		var p := _pecho(e)
 		var d := p - o
 		var a := f.angle_to(d)
 		if a < mejor and d.length() < 95.0:

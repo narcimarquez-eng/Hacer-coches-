@@ -241,6 +241,8 @@ func dispara_a(desde: Vector3, meta: Vector3, capas: int, aumento := 1.0, dano_p
 			if golpe.collider.has_method("danar"):
 				dado = true
 				var cabeza: bool = golpe.collider is Personaje and golpe.position.y > golpe.collider.global_position.y + 1.52
+				if golpe.collider.has_method("tocado"):
+					golpe.collider.tocado(golpe.position)
 				golpe.collider.danar(f.dano * dano_por * (2.4 if cabeza else 1.0), global_position, self)
 	Juego.suena(f.sonido, boca(), 0.0)
 	return dado
