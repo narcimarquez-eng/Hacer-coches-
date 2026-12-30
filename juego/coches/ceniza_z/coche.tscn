@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="carroceria.glb" id="1"]
+[ext_resource type="PackedScene" path="rueda_fr.glb" id="2"]
+[ext_resource type="PackedScene" path="rueda_fl.glb" id="3"]
+[ext_resource type="Script" path="res://scripts/coche.gd" id="4"]
+
+[sub_resource type="ConvexPolygonShape3D" id="forma_1"]
+points = PackedVector3Array(-0.9338, 0.2245, -2.2484, -0.9338, 0.2245, 2.3399, 0.9338, 0.2245, -2.2484, 0.9338, 0.2245, 2.3399, -0.8949, 1.0261, -2.1784, -0.8949, 1.0261, 2.2399, 0.8949, 1.0261, -2.1784, 0.8949, 1.0261, 2.2399)
+
+[sub_resource type="ConvexPolygonShape3D" id="forma_2"]
+points = PackedVector3Array(-0.856, 1.0261, -1.4177, -0.856, 1.0261, 0.7561, 0.856, 1.0261, -1.4177, 0.856, 1.0261, 0.7561, -0.7003, 1.6149, -1.1233, -0.7003, 1.6149, 0.2262, 0.7003, 1.6149, -1.1233, 0.7003, 1.6149, 0.2262)
+
+[node name="Ceniza Z" type="VehicleBody3D"]
+mass = 1910.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.3265, 0.0029)
+script = ExtResource("4")
+potencia_cv = 420.0
+velocidad_maxima = 165.0
+aceleracion = 9.2667
+giro_maximo = 0.55
+frenada = 9.5
+agarre_en_curva = 7.82
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Carroceria" parent="Modelo" instance=ExtResource("1")]
+
+[node name="Colision1" type="CollisionShape3D" parent="."]
+shape = SubResource("forma_1")
+
+[node name="Colision2" type="CollisionShape3D" parent="."]
+shape = SubResource("forma_2")
+
+[node name="Rueda_FR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8566, 0.4782, 1.4411)
+use_as_traction = false
+use_as_steering = true
+wheel_roll_influence = 0.02
+wheel_radius = 0.4537
+wheel_rest_length = 0.1283
+wheel_friction_slip = 2.3
+suspension_travel = 0.2283
+suspension_stiffness = 42.0
+suspension_max_force = 57300.0
+damping_compression = 2.5923
+damping_relaxation = 3.5644
+
+[node name="Modelo" parent="Rueda_FR" instance=ExtResource("2")]
+
+[node name="Rueda_RR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8566, 0.4782, -1.4353)
+use_as_traction = true
+use_as_steering = false
+wheel_roll_influence = 0.02
+wheel_radius = 0.4537
+wheel_rest_length = 0.1283
+wheel_friction_slip = 2.438
+suspension_travel = 0.2283
+suspension_stiffness = 42.0
+suspension_max_force = 57300.0
+damping_compression = 2.5923
+damping_relaxation = 3.5644
+
+[node name="Modelo" parent="Rueda_RR" instance=ExtResource("2")]
+
+[node name="Rueda_FL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8566, 0.4782, 1.4411)
+use_as_traction = false
+use_as_steering = true
+wheel_roll_influence = 0.02
+wheel_radius = 0.4537
+wheel_rest_length = 0.1283
+wheel_friction_slip = 2.3
+suspension_travel = 0.2283
+suspension_stiffness = 42.0
+suspension_max_force = 57300.0
+damping_compression = 2.5923
+damping_relaxation = 3.5644
+
+[node name="Modelo" parent="Rueda_FL" instance=ExtResource("3")]
+
+[node name="Rueda_RL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8566, 0.4782, -1.4353)
+use_as_traction = true
+use_as_steering = false
+wheel_roll_influence = 0.02
+wheel_radius = 0.4537
+wheel_rest_length = 0.1283
+wheel_friction_slip = 2.438
+suspension_travel = 0.2283
+suspension_stiffness = 42.0
+suspension_max_force = 57300.0
+damping_compression = 2.5923
+damping_relaxation = 3.5644
+
+[node name="Modelo" parent="Rueda_RL" instance=ExtResource("3")]

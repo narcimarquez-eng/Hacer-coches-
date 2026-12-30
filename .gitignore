@@ -1,3 +1,5 @@
 node_modules/
 __pycache__/
 blender/car_bodies.glb
+juego/.godot/
+juego/build/

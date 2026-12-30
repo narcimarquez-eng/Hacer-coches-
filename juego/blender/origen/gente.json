@@ -1,0 +1,6 @@
+{"darian":{"persona":"darian","ropa":"mod_biker","prendas":{"head":"none","leatherColor":"#6b4a35","shirtColor":"#a39a88","pantsColor":"#5c5a52"}},
+"soledad":{"persona":"soledad","ropa":"mod_worker","prendas":{"head":"none"}},
+"mecha1":{"persona":"brann","ropa":"mod_streetwear","prendas":{"head":"none","belt":"mod_modern_belt","boots":"mod_combat_boots","shirtColor":"#7a3b2c","pantsColor":"#4a4438"}},
+"mecha2":{"persona":"hagen","ropa":"mod_casual_denim","prendas":{"belt":"mod_modern_belt","boots":"mod_combat_boots","leatherColor":"#4b4037","shirtColor":"#8a7d66","pantsColor":"#3d3a36"}},
+"mecha3":{"persona":"itzel","ropa":"mod_biker","prendas":{"head":"none","leatherColor":"#5b1f18","shirtColor":"#3a342c","pantsColor":"#5a4f3c","lower":"mod_cargo_pants"}},
+"jefe":{"persona":"bastian","ropa":"mod_trench","prendas":{"head":"none","belt":"mod_modern_belt","boots":"mod_combat_boots","leatherColor":"#6a2a1d","shirtColor":"#2b2622","pantsColor":"#33302b"}}}

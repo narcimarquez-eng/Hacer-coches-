@@ -1,0 +1,4 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {weld,simplify,dequantize,textureCompress,prune,flatten,join,dedup} from '@gltf-transform/functions';import {MeshoptDecoder,MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';
+await MeshoptDecoder.ready;await MeshoptSimplifier.ready;const [,,a,o,r,e,tx]=process.argv;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});const d=await io.read(a);
+await d.transform(dequantize(),dedup(),weld(),simplify({simplifier:MeshoptSimplifier,ratio:+r,error:+e}),textureCompress({encoder:sharp,targetFormat:'jpeg',resize:[+tx,+tx]}),prune());
+for(const x of d.getRoot().listExtensionsUsed())if(/meshopt|quantization|clearcoat|ior/.test(x.extensionName))x.dispose();await io.write(o,d);

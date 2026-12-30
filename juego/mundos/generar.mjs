@@ -1,0 +1,12 @@
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';
+const {chromium}=createRequire(import.meta.url)('playwright');const repo='/home/user/narcimarquez-eng/mundos-2.0',S='/tmp/claude-0/s/372183264599/scratchpad/';
+const T={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.wasm':'application/wasm'};
+const srv=http.createServer((a,r)=>{const f=path.join(repo,decodeURIComponent(a.url.split('?')[0]));if(!f.startsWith(repo+path.sep)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':T[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
+await new Promise(k=>srv.listen(0,'127.0.0.1',k));const nav=await chromium.launch(),p=await nav.newPage({viewport:{width:900,height:560}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)));
+const fuera=new Set();await p.route(/^https:/,r=>{const u=r.request().url();const m=u.match(/npm\/three@[\d.]+\/(.*)$/);if(m)return r.fulfill({path:S+'th/node_modules/three/'+m[1],contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});fuera.add(u.slice(0,110));return r.abort()});
+await p.goto(`http://127.0.0.1:${srv.address().port}/editor.html`,{waitUntil:'domcontentloaded',timeout:90000});await p.waitForFunction(()=>window.WorldAPI&&window.MundoAPI,null,{timeout:80000});
+const bp=JSON.parse(fs.readFileSync(S+'mu/mina-quemada.blueprint.json'));
+const r=await p.evaluate(async bp=>{const o=await WorldAPI.loadBlueprint(bp);await new Promise(k=>setTimeout(k,3000));const rep=WorldAPI.getSceneReport();const e=MundoAPI.escenario.exportar?await MundoAPI.escenario.exportar({}):null;return{w:(rep.warnings||[]).map(w=>w.code+' '+w.message),e:typeof e==='string'?e:JSON.stringify(e),k:Object.keys(MundoAPI),sc:Object.keys(WorldAPI)}},bp);
+console.log(r.w.slice(0,20),r.e?.length,r.k.join(),r.sc.join());fs.writeFileSync(S+'mu/escenario.json',r.e||'null');
+await p.waitForTimeout(3000);
+await p.screenshot({path:S+'mu/ed.png'});await nav.close();srv.close();

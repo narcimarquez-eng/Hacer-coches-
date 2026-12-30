@@ -56,3 +56,7 @@ Añade una entrada a `THEMES`: carrocerías (`models`), ambientes (`envs`), nomb
 
 - `vendor/engine/`: empaqueta three.js dentro de la página (`npm install && npm run build`).
 - `vendor/gltfpack/`: compresor de GLB.
+
+## Ceniza Roja, el juego
+
+En `juego/` hay un juego de Godot 4.8 hecho con estos coches: acción postapocalíptica en las minas de Riotinto. Ver `juego/README.md`.

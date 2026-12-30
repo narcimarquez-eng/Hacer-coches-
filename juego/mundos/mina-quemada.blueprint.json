@@ -1,0 +1,20 @@
+{"name":"La Mina Quemada","size":1024,"res":257,"biome":"desierto",
+"atmosphere":{"timeOfDay":18.2,"sunAzimuth":235,"fogDensity":0.3},
+"water":{"active":true,"level":2,"color":"#7a1f0c"},
+"terrain":{"preset":"plains","seed":77,"zones":[
+{"mode":"heightmap","heights":[[34,30,16,14,26,34],[34,14,12,14,14,30],[30,12,11,12,12,28],[28,11,12,11,12,30],[20,10,10,11,14,32],[14,9,10,12,26,34]]},
+{"mode":"ridge","points":[[-60,30,40],[20,15,52],[110,20,44]],"width":70,"profile":"flat"},
+{"mode":"ridge","points":[[-60,-185,38],[40,-165,50],[170,-170,56],[300,-190,60]],"width":66,"profile":"flat"},
+{"mode":"ridge","points":[[-20,215,34],[80,225,50],[220,190,60],[290,80,66],[290,-60,62],[260,-110,56]],"width":84,"profile":"flat"},
+{"mode":"ridge","points":[[-260,120,36],[-190,60,50],[-180,-40,58],[-250,-150,64],[-270,-260,66],[-200,-390,58],[-60,-430,48]],"width":90,"profile":"flat"},
+{"mode":"ridge","points":[[130,-430,40],[260,-450,50],[420,-480,60]],"width":60,"profile":"flat"},
+{"mode":"valley","points":[[40,-512,-3],[36,-400,-3],[30,-320,-3],[45,-265,-3],[80,-245,-3]],"width":46}
+]},
+"paths":[{"name":"Carretera de la Mina","style":"asphalt","width":11,"points":[[-470,430],[-330,330],[-230,250],[-120,190],[-40,120],[60,130],[170,90],[190,-10],[110,-82],[0,-90],[-110,-130],[-160,-220],[-90,-310],[30,-320],[150,-300],[260,-330],[345,-385]]}],
+"pois":[
+{"id":"m1","type":"outcrop","style":"sandstone","form":"mesa","x":-250,"z":330,"props":{"size":2,"seed":8}},
+{"id":"a1","type":"outcrop","style":"sandstone","form":"pillar","x":0,"z":160,"props":{"size":2.4,"seed":3}},
+{"id":"a2","type":"outcrop","style":"sandstone","form":"alcove","x":120,"z":150,"props":{"size":2.2,"seed":5}},
+{"id":"a3","type":"outcrop","style":"sandstone","form":"tor","x":-40,"z":-60,"props":{"size":2.4,"seed":42}},
+{"id":"a4","type":"outcrop","style":"sandstone","form":"wall","x":-120,"z":-250,"props":{"size":2.2,"seed":7}},
+{"id":"a5","type":"outcrop","style":"sandstone","form":"shelf","x":200,"z":-250,"props":{"size":2.4,"seed":11}}]}
