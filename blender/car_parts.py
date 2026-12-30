@@ -1712,4 +1712,5 @@ def main():
     print(f'PARTS {len([o for o in bpy.data.objects if o.type == "EMPTY"])} meshes {len([o for o in bpy.data.objects if o.type == "MESH"])} -> {OUT}')
 
 
-main()
+if __name__ == '__main__':
+    main()
