@@ -158,8 +158,12 @@ func lee(clave: String, por_defecto: Variant) -> Variant:
 
 ## Malla de la utilería por su nombre
 func malla(nombre: String) -> Mesh:
-	if _utileria.is_empty():
-		for ruta in ["res://escenario/utileria.glb", "res://escenario/rocas.glb", "res://escenario/polyhaven.glb"]:
+	# Las piezas de la corta solo se cargan si hacen falta
+	for ruta in ["res://escenario/utileria.glb", "res://escenario/rocas.glb", "res://escenario/polyhaven.glb", "res://escenario/corta_piezas.glb"]:
+		if _utileria.has(nombre):
+			break
+		if not _utileria.has(ruta):
+			_utileria[ruta] = null
 			var escena: Node = load(ruta).instantiate()
 			for m: MeshInstance3D in escena.find_children("*", "MeshInstance3D", true, false):
 				_utileria[str(m.name)] = m.mesh

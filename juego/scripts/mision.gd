@@ -67,6 +67,7 @@ func _pon_coche(punto: int) -> void:
 	ceniza.usar_teclado = false
 	ceniza.vida = 260.0
 	ceniza.vida_maxima = 260.0
+	ceniza.intacto = true
 	ceniza.collision_layer = Juego.CAPA_VEHICULO
 	ceniza.collision_mask = Juego.CAPA_MUNDO | Juego.CAPA_VEHICULO
 	ceniza.freno_de_mano = true

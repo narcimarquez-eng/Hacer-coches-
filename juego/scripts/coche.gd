@@ -25,6 +25,7 @@ signal revienta
 var vida := 100.0
 var vida_maxima := 100.0
 var roto := false
+var intacto := false ## aparcado y sin nadie: no le hacen daño
 var mando := Vector2.ZERO ## x: giro (derecha +), y: gas (+) o freno y marcha atrás (-)
 var freno_de_mano := false
 var velocidad := 0.0 ## m/s hacia delante
@@ -108,6 +109,8 @@ func _process(delta: float) -> void:
 
 
 func danar(cuanto: float, _desde: Vector3, _quien: Node) -> void:
+	if intacto:
+		return
 	if roto:
 		return
 	vida -= cuanto

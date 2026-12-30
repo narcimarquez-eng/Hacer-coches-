@@ -5,6 +5,7 @@ extends Node3D
 signal usado
 var texto := ""
 var activo := true
+var radio := 3.0
 
 
 func _ready() -> void:

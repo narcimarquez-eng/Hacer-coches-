@@ -36,6 +36,7 @@ var _mira_quieta := 0.0
 var _motor: AudioStreamPlayer3D
 var _derrape: AudioStreamPlayer3D
 var _marcha := 0.0
+var _atasco := 0.0
 var _golpe_v := Vector3.ZERO
 var _humo: CPUParticles3D
 
@@ -225,6 +226,9 @@ func _process(delta: float) -> void:
 			largo = 2.5
 			hombro = 0.85
 			campo = 50.0
+		if global_position.y < -40.0: # galería: más cerca y casi centrada, que hay poca anchura
+			largo = 2.0 if apunta else 2.6
+			hombro = 0.4
 		# Junto a una pared el hombro se recoge para no meter la cámara dentro
 		var lado := Vector3(-cos(giro), 0, sin(giro))
 		var tope := Juego.rayo(ancla, ancla + lado * (hombro + 0.25), Juego.CAPA_CAMARA)
@@ -325,7 +329,7 @@ func _anda(delta: float) -> void:
 	if _rueda > 0.0:
 		encara = false
 	anima(delta, apunta and _rueda <= 0.0, _alza)
-	if global_position.y < 1.2:
+	if global_position.y < 1.2 and global_position.y > -40.0: # la galería de la corta está más abajo
 		danar(35.0 * delta, global_position, null)
 
 
@@ -445,10 +449,10 @@ func _busca_interaccion() -> void:
 	cerca = null
 	if not Juego.control or coche:
 		return
-	var d := 3.0
+	var d := INF
 	for i in get_tree().get_nodes_in_group("interactivo"):
 		var q: float = i.global_position.distance_to(global_position)
-		if q < d and i.puede():
+		if q < d and q < i.radio and i.puede():
 			d = q
 			cerca = i
 
@@ -464,6 +468,7 @@ func sube(c: Coche) -> void:
 	torsion.fuerza = 0.0
 	_malla_arma.visible = false
 	c.usar_teclado = false
+	c.intacto = false
 	var f := c.global_basis.z
 	giro = atan2(f.x, f.z)
 	_mira_quieta = 2.0
@@ -497,6 +502,7 @@ func baja() -> void:
 	coche = null
 	c.mando = Vector2.ZERO
 	c.freno_de_mano = true
+	c.intacto = true
 	c.remove_from_group("danable")
 	global_position = c.global_position + c.global_basis.x * 1.9 + Vector3.UP * 0.3
 	rotation = Vector3(0, giro, 0)
@@ -536,6 +542,20 @@ func _conduce(delta: float) -> void:
 	if c.global_basis.y.y < 0.3 and v < 3.0:
 		_mira_quieta += delta
 		c.enderezar()
+	# Acelera y no se mueve: tras cuatro segundos vuelve al centro de la carretera
+	_atasco = _atasco + delta if v < 0.8 and absf(c.mando.y) > 0.5 else 0.0
+	if _atasco > 4.0:
+		_atasco = 0.0
+		var m: Mundo = Juego.mundo
+		var i: int = m.en_ruta(c.global_position)
+		if m.ruta[i].distance_to(c.global_position) < 40.0:
+			var r: Vector3 = m.rumbo(i)
+			var s := signf(c.global_basis.z.dot(r))
+			c.global_transform = Transform3D(Basis(Vector3.UP, atan2(r.x * s, r.z * s)), m.ruta[i] + Vector3.UP * 0.7)
+			c.linear_velocity = Vector3.ZERO
+			c.angular_velocity = Vector3.ZERO
+			c.reset_physics_interpolation()
+			_golpe_v = Vector3.ZERO
 	if c.global_position.y < 1.5:
 		c.danar(60.0 * delta, c.global_position, null)
 

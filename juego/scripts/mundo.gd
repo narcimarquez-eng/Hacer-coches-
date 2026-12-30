@@ -14,6 +14,8 @@ var refugio := Vector3()
 var inicio := Vector3()
 var puerta := Transform3D() ## hueco de la muralla, mirando hacia fuera (+Z)
 var sol: DirectionalLight3D
+var entorno: Environment
+var cielo: ShaderMaterial
 var _hojas: Array[Node3D] = []
 var _montones := {}
 var _solido: StaticBody3D
@@ -84,7 +86,8 @@ func rumbo(i: int) -> Vector3:
 
 func _cielo() -> void:
 	var e := Environment.new()
-	var cielo := ShaderMaterial.new()
+	entorno = e
+	cielo = ShaderMaterial.new()
 	cielo.shader = load("res://sombreadores/cielo.gdshader")
 	cielo.set_shader_parameter("foto", load("res://texturas/cielo.webp"))
 	var s := Sky.new()
@@ -183,6 +186,14 @@ func _terreno() -> void:
 	add_child(agua)
 
 
+## El punto más bajo del suelo bajo una roca, para que ninguna enseñe la panza en una cuesta
+func _apoyo(x: float, z: float, radio: float) -> float:
+	var h := altura(x, z)
+	for k in 8:
+		h = minf(h, altura(x + sin(k * PI / 4) * radio, z + cos(k * PI / 4) * radio))
+	return h
+
+
 func _malla_de(v: PackedVector3Array, nor: PackedVector3Array, ind: PackedInt32Array, uv := PackedVector2Array(), col := PackedColorArray()) -> ArrayMesh:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
@@ -215,7 +226,8 @@ func _carretera() -> void:
 			for k in 5:
 				var x := (k / 4.0 - 0.5) * 12.5
 				var p := ruta[i] + l * x
-				p.y = maxf(ruta[i].y, altura(p.x, p.z)) + 0.05
+				# Los bordes bajan hasta la tierra: sin escalón
+				p.y = maxf(ruta[i].y, altura(p.x, p.z)) + 0.05 if k % 4 else altura(p.x, p.z) - 0.02
 				v.append(p)
 				uv.append(Vector2(k / 4.0, i * 4.0))
 				nor.append(Vector3.UP)
@@ -229,6 +241,11 @@ func _carretera() -> void:
 		mi.mesh = m
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+		# Se rueda sobre el mismo asfalto que se ve
+		var c := CollisionShape3D.new()
+		c.shape = m.create_trimesh_shape()
+		c.shape.backface_collision = true
+		_solido.add_child(c)
 	# Puente
 	for i in range(puente[0], puente[1], 2):
 		var a := ruta[i]
@@ -479,7 +496,9 @@ func _naturaleza() -> void:
 		mat.normal_texture = load("res://texturas/roca_n.jpg")
 		mat.albedo_color = Color(0.92, 0.74, 0.66)
 		mat.roughness = 1.0
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED # las columnas tienen rendijas entre piezas
 		malla.surface_set_material(0, mat)
+		var radio := maxf(malla.get_aabb().size.x, malla.get_aabb().size.z) * 0.45
 		var l: Array[Transform3D] = []
 		var intentos := 0
 		while l.size() < q[1] and intentos < 900:
@@ -490,7 +509,7 @@ func _naturaleza() -> void:
 			var h := altura(x, y)
 			if h < 4.0 or _lejos_de_todo(x, y) < 13.0 + 7.0 * e or absf(altura(x + 5, y) - h) + absf(altura(x, y + 5) - h) > 3.0:
 				continue
-			var t := Transform3D(Basis(Vector3.UP, _azar.randf() * TAU).scaled(Vector3.ONE * e), Vector3(x, h - 0.4 * e, y))
+			var t := Transform3D(Basis(Vector3.UP, _azar.randf() * TAU).scaled(Vector3.ONE * e), Vector3(x, minf(h - 0.4 * e, _apoyo(x, y, radio * e) + 0.35 * e), y))
 			l.append(t)
 			solido(q[0], t, true)
 		_muchos(malla, l, 520.0)
@@ -548,6 +567,7 @@ func _escaneadas() -> void:
 		if q[0].begins_with("cantil") or q[0].begins_with("roca"):
 			# El mismo mineral rojo del terreno
 			(malla.surface_get_material(0) as BaseMaterial3D).albedo_color = Color(1.0, 0.7, 0.54)
+		var radio := maxf(malla.get_aabb().size.x, malla.get_aabb().size.z) * 0.42
 		var trozos := {}
 		var puestos := 0
 		var intentos := 0
@@ -571,7 +591,7 @@ func _escaneadas() -> void:
 			puestos += 1
 			# Los cantiles dan la cara cuesta abajo
 			var gira: float = atan2(-dx, -dz) + _azar.randf_range(-0.3, 0.3) if q[0].begins_with("cantil") else _azar.randf() * TAU
-			var t := Transform3D(Basis(Vector3.UP, gira).scaled(Vector3.ONE * e), Vector3(x, h - q[6] * e, y))
+			var t := Transform3D(Basis(Vector3.UP, gira).scaled(Vector3.ONE * e), Vector3(x, (_apoyo(x, y, radio * e) if q[0].begins_with("roca") or q[0].begins_with("cantil") else h) - q[6] * e, y))
 			if q[7]:
 				solido(q[0], t, true)
 			elif q[0] in ["aloe", "arbol_seco"]:

@@ -33,6 +33,7 @@ button:focus-visible{outline:3px solid #f3e4cd;outline-offset:3px}
   // El motor y el juego van comprimidos: se descomprimen al vuelo y la barra cuenta los bytes recibidos
   const PESOS = /*PESOS*/;
   const total = Object.values(PESOS).reduce((a, p) => a + p.gz, 0), $ = (i) => document.getElementById(i);
+  $('texto').textContent = `Descarga ${Math.round(total / 1e6)} MB la primera vez`;
   let recibido = 0;
   const pedir = window.fetch.bind(window);
   window.fetch = async (url, op) => {

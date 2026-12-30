@@ -68,15 +68,53 @@ pieza('botiquin', trae('medical_box'), 800, 256); pieza('bidon', trae('metal_jer
 pieza('cajon_militar', trae('old_military_crate'), 1800); pieza('generador', trae('portable_generator'), 2200); pieza('bombona', trae('propane_tank'), 700, 256); pieza('sofa', trae('sofa_02'), 1100, 256); pieza('basura', trae('trashbag'), 600, 256)
 o = trae('rusted_wheel_rim_01'); pieza('llanta', o, 700, 256, Matrix.Translation((0, 0, .08)) @ R(90, 'X'))
 # Rocas y plantas
-# Los cantiles escaneados solo tienen cara delantera (-Y): se cierran juntando varias copias de espaldas
-def cierra(nombre, ident, n, giros, fondo):
+# Los cantiles escaneados son una cáscara abierta por detrás: se juntan varias copias, se envuelven
+# en un bulto cerrado (el punto más lejano en cada dirección) y se hornea encima el color y el relieve del escaneo.
+def cierra(nombre, ident, n, giros, fondo, lado=1024):
+    import bmesh, numpy as np
+    from mathutils.bvhtree import BVHTree
     o = trae(ident); c = [v.co for v in o.data.vertices]; cx = (min(p.x for p in c) + max(p.x for p in c)) / 2; y1 = max(p.y for p in c)
-    pieza(nombre, o, n, 1024, Matrix.Translation((-cx, fondo - y1, 0))); hechos.pop()
-    l = [copia(o, R(g, 'Z')) for g in giros]; bpy.data.objects.remove(o); o = une(l); o.name = o.data.name = nombre; hechos.append(o)
-cierra('cantil_a', 'namaqualand_cliff_01', 1700, (0, 120, 240), 1.2); cierra('cantil_b', 'namaqualand_cliff_02', 3000, (0, 180), 1.6)
+    pieza(nombre, o, 60000, 1024, Matrix.Translation((-cx, fondo - y1, 0)), False); hechos.pop()
+    l = [copia(o, R(g, 'Z')) for g in giros]; bpy.data.objects.remove(o); o = une(l); o.name = 'fuente'
+    b = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get()); alto = max(v.co.z for v in o.data.vertices); c0 = V((0, 0, alto * .3)); N, K = 112, 56; rad = np.full((K, N), np.nan)
+    for k in range(K):
+        el = math.radians(-62 + 151 * k / (K - 1))
+        for i in range(N):
+            a = i * math.tau / N; d = V((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el))); h = b.ray_cast(c0 + d * 60, -d, 60)
+            if h[0]: rad[k, i] = (h[0] - c0).length
+    med = np.nanmedian(rad, axis=1); med[np.isnan(med)] = np.nanmedian(rad)
+    for _ in range(40):                                                # donde no hay roca, se continúa la de al lado
+        hu = np.isnan(rad)
+        if not hu.any(): break
+        v = np.stack([np.roll(rad, 1, 1), np.roll(rad, -1, 1), np.vstack([rad[:1], rad[:-1]]), np.vstack([rad[1:], rad[-1:]])]); ok = ~np.isnan(v); m = np.where(ok, v, 0).sum(0) / np.maximum(ok.sum(0), 1); rad = np.where(hu & (ok.sum(0) > 0), m, rad)
+    p = np.stack([np.roll(rad, s, 1) for s in (-1, 0, 1)] + [np.vstack([rad[:1], rad[:-1]]), np.vstack([rad[1:], rad[-1:]])]); rad = np.where(np.abs(rad - np.median(p, 0)) > .5, np.median(p, 0), rad)
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); vs = []
+    for k in range(K):
+        el = math.radians(-62 + 151 * k / (K - 1)); vs.append([bm.verts.new(c0 + V((math.cos(i * math.tau / N) * math.cos(el), math.sin(i * math.tau / N) * math.cos(el), math.sin(el))) * rad[k, i]) for i in range(N)])
+    for k in range(K - 1):
+        for i in range(N):
+            f = bm.faces.new((vs[k][i], vs[k][(i + 1) % N], vs[k + 1][(i + 1) % N], vs[k + 1][i])); f.smooth = True
+            for l_, (u, w) in zip(f.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))): l_[uv].uv = (u / N, .01 + .98 * w / (K - 1))
+    for k, gira in ((0, -1), (K - 1, 1)): f = bm.faces.new(vs[k][::gira]); [setattr(l_[uv], 'uv', (.5, .003 if k == 0 else .997)) for l_ in f.loops]
+    me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free(); q = bpy.data.objects.new(nombre, me); bpy.context.scene.collection.objects.link(q)
+    bpy.context.view_layer.objects.active = q; d = q.modifiers.new('d', 'DECIMATE'); d.ratio = n / tris(q); bpy.ops.object.modifier_apply(modifier='d')
+    m = bpy.data.materials.new(nombre); m.use_nodes = True; t = m.node_tree; bs = t.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = .9; me.materials.append(m); e = bpy.context.scene; e.render.engine = 'CYCLES'; e.cycles.samples = 1; e.render.bake.use_selected_to_active = True; e.render.bake.cage_extrusion = .5; e.render.bake.max_ray_distance = 1.6; e.render.bake.use_pass_direct = e.render.bake.use_pass_indirect = False
+    ims = []
+    for tipo in ('DIFFUSE', 'NORMAL'):
+        im = bpy.data.images.new(f'{nombre}_{tipo[:3].lower()}', lado, lado // 2); im.generated_color = (.3, .17, .1, 1) if tipo == 'DIFFUSE' else (.5, .5, 1, 1)
+        if tipo == 'NORMAL': im.colorspace_settings.name = 'Non-Color'
+        x = t.nodes.new('ShaderNodeTexImage'); x.image = im; t.nodes.active = x; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); q.select_set(True); bpy.context.view_layer.objects.active = q
+        e.render.bake.use_clear = False; bpy.ops.object.bake(type=tipo, margin=8); im.pack(); ims.append(x)
+    t.links.new(ims[0].outputs[0], bs.inputs['Base Color']); nm = t.nodes.new('ShaderNodeNormalMap'); t.links.new(ims[1].outputs[0], nm.inputs['Color']); t.links.new(nm.outputs[0], bs.inputs['Normal'])
+    bpy.data.objects.remove(o); hechos.append(q); print('##', nombre, tris(q), 'cerrado')
+cierra('cantil_a', 'namaqualand_cliff_01', 3000, (0, 120, 240), 1.2); cierra('cantil_b', 'namaqualand_cliff_02', 3600, (0, 180), 1.6)
 pieza('roca_a', trae('namaqualand_boulder_02'), 1300, 512); pieza('roca_b', trae('namaqualand_boulder_03'), 800, 512); pieza('roca_c', trae('namaqualand_boulder_05'), 500, 512)
 pieza('arbol_seco', trae('dead_quiver_trunk'), 700, 256, Matrix.Scale(1.6, 4)); pieza('tronco', trae('dead_tree_trunk'), 700, 256)
 pieza('aloe', trae('quiver_tree_02'), 5200, 512, Matrix.Scale(2.1, 4), False)
+def tapa(o):
+    import bmesh
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=.002); bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0); b.to_mesh(o.data); b.free()
+tapa(next(o for o in hechos if o.name == 'roca_a'))
 for o in list(bpy.data.objects):
     if o not in hechos: bpy.data.objects.remove(o)
 bpy.ops.export_scene.gltf(filepath=SAL, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=84, export_yup=True, export_animations=False)

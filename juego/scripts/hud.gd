@@ -228,6 +228,8 @@ func _dibuja_marca(s: Vector2, j: Jugador) -> void:
 		return
 	var cam := Juego.camara
 	var p := cam.unproject_position(marca)
+	if not p.is_finite():
+		return
 	var c := s / 2
 	if cam.is_position_behind(marca):
 		p = c - (p - c)
@@ -475,10 +477,21 @@ func portada(empieza: Callable, sigue: Callable) -> void:
 	var hueco := Control.new()
 	hueco.custom_minimum_size.y = 40
 	v.add_child(hueco)
-	if Juego.lee("punto", 0) > 0:
+	if Juego.lee("punto", -1) >= 0:
 		_boton(v, "Continuar", sigue)
 	_boton(v, "Nueva partida", empieza)
+	_boton(v, "Elegir misión", func() -> void: _misiones(func() -> void: portada(empieza, sigue)))
 	_boton(v, "Controles", func() -> void: _controles(func() -> void: portada(empieza, sigue)))
+
+
+func _misiones(vuelve: Callable) -> void:
+	var v := _pagina(0.75)
+	_rotulo(v, "MISIONES", 54, NARANJA, titular)
+	for q in [["Prólogo: el Último Día", 10], ["1. Las llaves del infierno", 0], ["2. Lo que quedó abajo", 20], ["Carretera libre", 3]]:
+		_boton(v, q[0], func() -> void:
+			Juego.guarda("punto", q[1])
+			Juego.mision.reintenta())
+	_boton(v, "Volver", vuelve)
 
 
 func _controles(vuelve: Callable) -> void:
@@ -519,15 +532,19 @@ func muerte(motivo: String) -> void:
 	_boton(v, "Salir a la portada", func() -> void: Juego.mision.portada())
 
 
-func victoria(lineas: Array, sigue: Callable) -> void:
+func victoria(lineas: Array, sigue: Callable, titulo := "Las llaves del infierno", desde := 0) -> void:
 	var v := _pagina(0.7)
 	_rotulo(v, "MISIÓN CUMPLIDA", 70, NARANJA, titular)
-	_rotulo(v, "Las llaves del infierno", 30)
+	_rotulo(v, titulo, 30)
 	for l in lineas:
 		_rotulo(v, l, 26)
+	if desde == 0:
+		_boton(v, "Siguiente misión: Lo que quedó abajo", func() -> void:
+			Juego.guarda("punto", 20)
+			Juego.mision.reintenta())
 	_boton(v, "Salir a la carretera", sigue)
 	_boton(v, "Repetir la misión", func() -> void:
-		Juego.guarda("punto", 0)
+		Juego.guarda("punto", desde)
 		Juego.mision.reintenta())
 
 

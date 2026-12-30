@@ -8,7 +8,13 @@ var _t := 0.0
 func _ready() -> void:
 	Juego.limpia()
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # solo lo que se mueve con la física
-	Juego.mundo = Mundo.new()
+	var p: int = Juego.punto if Juego.saltar_menu else 0
+	if p >= 10:
+		var c := Corta.new()
+		c.antes = p < 20
+		Juego.mundo = c
+	else:
+		Juego.mundo = Mundo.new()
 	var h := Hud.new()
 	Juego.hud = h
 	add_child(h)
@@ -19,8 +25,9 @@ func _ready() -> void:
 	Juego.jugador = j
 	m.add_child(j)
 	j.global_position = m.suelo(m.inicio + Vector3(1.5, 0, 4.5)) + Vector3.UP * 0.1
-	_furgoneta(m)
-	var mi := Mision.new()
+	if p < 10:
+		_furgoneta(m)
+	var mi: Mision = Mision.new() if p < 10 else MisionCorta.new()
 	Juego.mision = mi
 	add_child(mi)
 	# Compila los sombreadores del combate antes de jugar, tras la pantalla negra
@@ -37,7 +44,7 @@ func _ready() -> void:
 		m.add_child(_vista)
 		_vista.make_current()
 		Juego.musica("calma")
-		h.portada(_nueva, func() -> void: _empieza(Juego.lee("punto", 0)))
+		h.portada(_nueva, func() -> void: Juego.mision.reintenta())
 	h.funde(0.0, 0.8)
 
 
@@ -49,19 +56,11 @@ func _process(delta: float) -> void:
 		_vista.look_at_from_position(m.campo * Vector3(sin(_t * 0.5 + 0.35) * 8.0, 1.5, 5.0 + cos(_t * 0.5 + 0.35) * 8.0), c + Vector3.UP * 1.5)
 
 
+## Partida nueva: el prólogo ocurre en otro mapa, once años antes
 func _nueva() -> void:
-	var h: Hud = Juego.hud
-	await h.funde(1.0, 0.5)
-	h._velo.color.a = 0.0
-	for t in ["Un día el cielo se encendió y las minas de Riotinto ardieron por dentro.\nA aquello lo llamaron el Último Día.",
-			"No fue el último. Quedó gente, y quedaron coches.\nEn La Fundición, un puñado de vecinos volvió a encender los hornos.",
-			"Pero hay quien cree que el mundo debió arder entero.\nSe llaman Los Últimos. Cargan sus coches de dinamita y se estrellan contra todo lo que siga en pie.",
-			"Esta mañana se han estrellado contra Darian, mensajero."]:
-		await h.cartela(t)
-	h._velo.color.a = 1.0
-	Juego.guarda("punto", 0)
-	_empieza(0)
-	h.funde(0.0, 1.2)
+	Juego.guarda("punto", 10)
+	Juego.guarda("tiempo", 0.0)
+	Juego.mision.reintenta()
 
 
 func _empieza(punto: int) -> void:
