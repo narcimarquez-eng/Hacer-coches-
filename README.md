@@ -48,6 +48,10 @@ Añade una entrada a `THEMES`: carrocerías (`models`), ambientes (`envs`), nomb
   python blender/detail_parts.py
   node blender/pack_parts.js detail_parts
   python3 blender/embed_parts.py
+
+  # carrocerías con carácter (compacto, berlina, todoterreno y clásico)
+  python blender/car_bodies.py
+  python3 blender/embed_bodies.py
   ```
 
 - `vendor/engine/`: empaqueta three.js dentro de la página (`npm install && npm run build`).
