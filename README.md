@@ -40,5 +40,12 @@ Añade una entrada a `THEMES`: carrocerías (`models`), ambientes (`envs`), nomb
 
 - `Parametric Car 3D Studio (2).html`: la aplicación, con los modelos de Blender incrustados.
 - `parametric_car.html`: versión antigua.
-- `blender/`: scripts que generan las piezas.
+- `blender/`: scripts que generan las piezas. `detail_parts.py` hace el compresor V8, los retrovisores y las ópticas; para rehacerlas (con Blender o con `pip install bpy`):
+
+  ```bash
+  python blender/detail_parts.py
+  node blender/pack_parts.js detail_parts
+  python3 blender/embed_parts.py
+  ```
+
 - `vendor/gltfpack/`: compresor de GLB.

@@ -1,5 +1,6 @@
 /**
- * Quantizes blender/car_parts.glb -> blender/car_parts.q.glb offline using vendor/gltfpack.
+ * Quantizes blender/<name>.glb -> blender/<name>.q.glb offline using vendor/gltfpack.
+ * Usage: node blender/pack_parts.js [car_parts] [detail_parts]   (both by default)
  * Matches the flags documented in blender/embed_parts.py: -kn -km -kv -vtf
  */
 const fs = require('fs');
@@ -7,10 +8,11 @@ const path = require('path');
 const gltfpack = require('../vendor/gltfpack/library.js');
 
 const ROOT = path.resolve(__dirname, '..');
-const IN_FILE = path.join(ROOT, 'blender', 'car_parts.glb');
-const OUT_FILE = path.join(ROOT, 'blender', 'car_parts.q.glb');
+const NAMES = process.argv.length > 2 ? process.argv.slice(2) : ['car_parts', 'detail_parts'];
 
-async function main() {
+async function pack(name) {
+  const IN_FILE = path.join(ROOT, 'blender', `${name}.glb`);
+  const OUT_FILE = path.join(ROOT, 'blender', `${name}.q.glb`);
   const inputBytes = new Uint8Array(fs.readFileSync(IN_FILE));
   let outputBytes = null;
   const log = await gltfpack.pack(
@@ -35,6 +37,10 @@ async function main() {
     `${path.basename(OUT_FILE)} (${(outputBytes.length / 1e6).toFixed(2)} MB, -${pct}%)`
   );
   if (log.trim()) console.log(log.trim());
+}
+
+async function main() {
+  for (const name of NAMES) await pack(name);
 }
 
 main().catch((err) => {
