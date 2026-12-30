@@ -9,7 +9,7 @@ npm install
 npm start        # http://localhost:3000
 ```
 
-También puedes abrir directamente `Parametric Car 3D Studio (2).html` en el navegador. Hace falta conexión a internet: three.js se descarga de unpkg.com.
+También puedes abrir directamente `Parametric Car 3D Studio (2).html` en el navegador. Funciona sin conexión: el motor 3D y los modelos van dentro del archivo.
 
 ## Qué se puede hacer
 
@@ -40,7 +40,7 @@ Añade una entrada a `THEMES`: carrocerías (`models`), ambientes (`envs`), nomb
 
 - `Parametric Car 3D Studio (2).html`: la aplicación, con los modelos de Blender incrustados.
 - `parametric_car.html`: versión antigua.
-- `blender/`: scripts que generan las piezas. `detail_parts.py` hace el compresor V8, los retrovisores y las ópticas; para rehacerlas (con Blender o con `pip install bpy`):
+- `blender/`: scripts que generan las piezas. `detail_parts.py` hace el compresor V8, los retrovisores y las ópticas, y `wheel_parts.py` las llantas y los frenos; para rehacer unas u otras (con Blender o con `pip install bpy`):
 
   ```bash
   python blender/detail_parts.py
@@ -48,4 +48,5 @@ Añade una entrada a `THEMES`: carrocerías (`models`), ambientes (`envs`), nomb
   python3 blender/embed_parts.py
   ```
 
+- `vendor/engine/`: empaqueta three.js dentro de la página (`npm install && npm run build`).
 - `vendor/gltfpack/`: compresor de GLB.

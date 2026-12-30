@@ -1,12 +1,11 @@
-"""Incrusta las piezas de Blender (car_parts y detail_parts) en la página como base64.
+"""Incrusta las piezas de Blender (car_parts, detail_parts y wheel_parts) en la página como base64.
 
 Uso (después de regenerar los GLB con Blender):
     node blender/pack_parts.js
     python3 blender/embed_parts.py
 
-gltfpack cuantiza los vértices (KHR_mesh_quantization, que three.js lee sin decodificadores); las UV
-quedan en coma flotante (-vtf) porque la app pone sus propios materiales, y el
-archivo queda en un tercio menos. Si no existe el .q.glb (o es más antiguo que el .glb)
+gltfpack cuantiza los vértices y los comprime con meshopt (-cc; el decodificador va en vendor/engine);
+las UV quedan en coma flotante (-vtf) porque la app pone sus propios materiales. Si no existe el .q.glb (o es más antiguo que el .glb)
 se incrusta el GLB original. La página sigue siendo un único archivo: funciona descargada en el
 móvil y en GitHub Pages.
 """
@@ -16,7 +15,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HTML = ROOT / 'Parametric Car 3D Studio (2).html'
-PARTS = {'carPartsGlb': 'car_parts', 'detailPartsGlb': 'detail_parts'}   # etiqueta de la página: archivo
+PARTS = {'carPartsGlb': 'car_parts', 'detailPartsGlb': 'detail_parts', 'wheelPartsGlb': 'wheel_parts'}   # etiqueta de la página: archivo
 
 src = HTML.read_text(encoding='utf-8')
 for tag, name in PARTS.items():

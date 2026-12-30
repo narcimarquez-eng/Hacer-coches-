@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": { "build": "node build.js" },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.160.0",
+    "three-bvh-csg": "0.0.16",
+    "three-mesh-bvh": "0.7.8"
+  }
+}
