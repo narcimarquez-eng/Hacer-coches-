@@ -1144,6 +1144,7 @@
   <div class="grp actions">
     <button id="btnExportLite" title="Comprimido con gltfpack: pesa mucho menos y lleva las animaciones">⬇ GLB ligero</button>
     <button id="btnExport" title="Sin comprimir, tal cual sale del editor, con las animaciones">⬇ GLB completo</button>
+    <button id="btnExportGodot" title="Zip con el coche listo para conducir en Godot 4: modelo ligero para móvil, física y mandos táctiles">🎮 Para Godot</button>
   </div>
 </div>
 
@@ -20674,6 +20675,7 @@ function bindUI(){
     })();
   });
   $('btnExport').addEventListener('click', () => exportGLB('full'));
+  $('btnExportGodot').addEventListener('click', exportGodot);
   $('btnExportLite').addEventListener('click', () => exportGLB('lite'));
 }
 
@@ -22446,28 +22448,15 @@ const downloadsCap = window.claude && typeof window.claude.use === 'function'
 
 // ZIP sin comprimir (método 0) con un solo archivo. El visor de Claude solo deja guardar ciertos
 // formatos y .glb no está entre ellos: ahí el GLB se entrega dentro de un .zip
-function zipOne(name, data){
-  const T = zipOne.table || (zipOne.table = Array.from({ length: 256 }, (_, n) => {
+function crc32(data){
+  const T = crc32.table || (crc32.table = Array.from({ length: 256 }, (_, n) => {
     let c = n;
     for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
     return c >>> 0;
   }));
   let crc = 0xFFFFFFFF;
   for (let i = 0; i < data.length; i++) crc = T[(crc ^ data[i]) & 0xFF] ^ (crc >>> 8);
-  crc = (crc ^ 0xFFFFFFFF) >>> 0;
-  const fname = new TextEncoder().encode(name), n = data.length;
-  const head = (sig, size) => { const v = new DataView(new ArrayBuffer(size)); v.setUint32(0, sig, true); return v; };
-  const local = head(0x04034b50, 30);
-  [[4, 20], [12, 0x21], [26, fname.length]].forEach(([o, x]) => local.setUint16(o, x, true));
-  [[14, crc], [18, n], [22, n]].forEach(([o, x]) => local.setUint32(o, x, true));
-  const central = head(0x02014b50, 46);
-  [[4, 20], [6, 20], [14, 0x21], [28, fname.length]].forEach(([o, x]) => central.setUint16(o, x, true));
-  [[16, crc], [20, n], [24, n]].forEach(([o, x]) => central.setUint32(o, x, true));
-  const end = head(0x06054b50, 22);
-  [[8, 1], [10, 1]].forEach(([o, x]) => end.setUint16(o, x, true));
-  end.setUint32(12, 46 + fname.length, true);
-  end.setUint32(16, 30 + fname.length + n, true);
-  return new Blob([local, fname, data, central, fname, end], { type: 'application/zip' });
+  return (crc ^ 0xFFFFFFFF) >>> 0;
 }
 
 // Descarga el GLB: en el visor de Claude dentro de un .zip (con su confirmación); fuera de él,
@@ -22476,7 +22465,7 @@ async function downloadBytes(bytes, name){
   const dl = await downloadsCap;
   if (dl){
     try {
-      await dl.save({ filename: name.replace(/\.glb$/, '.zip'), data: zipOne(name, bytes) });
+      await dl.save({ filename: name.replace(/\.glb$/, '.zip'), data: bytes instanceof Blob ? bytes : zipFiles([{ name, data: bytes }]) });
       return 'zip';
     } catch (err){
       if (err && err.code === 'declined') return 'declined';
@@ -22484,7 +22473,7 @@ async function downloadBytes(bytes, name){
     }
   }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+  a.href = URL.createObjectURL(bytes instanceof Blob ? bytes : new Blob([bytes], { type: 'model/gltf-binary' }));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -22578,6 +22567,561 @@ async function exportGLB(kind = 'full'){
   }
   const how = await downloadBytes(file, name);
   setStatus(how === 'declined' ? 'Descarga cancelada' : how === 'zip' ? msg + ' (dentro de un .zip)' : msg);
+  setTimeout(() => setStatus('✓ Listo'), 5000);
+}
+
+// ─────────────────────────────── EXPORTAR A GODOT ───────────────────────────────
+// Un .zip con el coche listo para un juego de móvil: carrocería y ruedas simplificadas, piezas unidas
+// en pocos materiales, colisión sencilla y una escena VehicleBody3D con la masa, la potencia y la
+// suspensión de su ficha. Las rutas de las escenas son relativas: la carpeta vale en cualquier sitio
+const GODOT_BUDGET = { body: 42000, wheel: 3800, fork: 5000 };   // triángulos
+
+const GODOT_COCHE = `extends VehicleBody3D
+## Vehículo exportado desde Parametric Car 3D Studio. Avanza hacia +Z.
+## Teclado: flechas o WASD, y espacio para el freno de mano. Para mandarlo desde otro sitio
+## (pantalla táctil, IA...) cambia "mando" y "freno_de_mano".
+
+@export_group("Ficha")
+@export var potencia_cv := 300.0
+@export var velocidad_maxima := 220.0 ## km/h
+@export var aceleracion := 7.0 ## m/s² al salir
+@export_group("Conducción")
+@export var giro_maximo := 0.55 ## radianes, en parado
+@export var frenada := 9.0 ## m/s²
+@export var agarre_en_curva := 8.0 ## m/s² laterales que se piden como mucho: más = curvas más cerradas
+@export var usar_teclado := true
+@export_group("Moto")
+@export var es_moto := false
+@export var eje_direccion := Vector3.UP
+@export var radio_delantero := 0.3
+@export var radio_trasero := 0.3
+
+var mando := Vector2.ZERO ## x: giro (derecha +), y: gas (+) o freno y marcha atrás (-)
+var freno_de_mano := false
+var velocidad := 0.0 ## m/s hacia delante
+
+var _ruedas: Array[VehicleWheel3D] = []
+var _motrices := 0
+var _pinzas := {}
+var _pilotos: Array[BaseMaterial3D] = []
+var _inclinacion := 0.0
+var _batalla := 2.7
+@onready var _modelo: Node3D = $Modelo
+
+
+func _ready() -> void:
+	var ejes := []
+	for hijo in get_children():
+		if hijo is VehicleWheel3D:
+			ejes.append(hijo.position.z)
+			_ruedas.append(hijo)
+			_motrices += int(hijo.use_as_traction)
+			var pinza := _modelo.find_child("Pinza_" + str(hijo.name).trim_prefix("Rueda_"), true, false)
+			if pinza:
+				_pinzas[hijo] = pinza
+	_batalla = maxf(1.0, ejes.max() - ejes.min())
+	for malla: MeshInstance3D in _modelo.find_children("*", "MeshInstance3D", true, false):
+		for i in malla.mesh.get_surface_count():
+			var material := malla.mesh.surface_get_material(i)
+			if material is BaseMaterial3D and material.resource_name == "pilotos":
+				var copia: BaseMaterial3D = material.duplicate()
+				malla.set_surface_override_material(i, copia)
+				_pilotos.append(copia)
+
+
+func _physics_process(delta: float) -> void:
+	velocidad = linear_velocity.dot(global_basis.z)
+	var orden := mando
+	var mano := freno_de_mano
+	if usar_teclado:
+		orden += Vector2(_tecla(KEY_RIGHT, KEY_D) - _tecla(KEY_LEFT, KEY_A), _tecla(KEY_UP, KEY_W) - _tecla(KEY_DOWN, KEY_S))
+		mano = mano or Input.is_physical_key_pressed(KEY_SPACE)
+	orden = orden.clamp(-Vector2.ONE, Vector2.ONE)
+
+	# Cuanto más rápido, menos gira el volante: lo justo para no pedir más agarre del que hay
+	var limite := atan(_batalla * agarre_en_curva / maxf(velocidad * velocidad, 1.0))
+	var giro := -orden.x * minf(giro_maximo, limite)
+	steering = move_toward(steering, giro, 2.2 * delta)
+
+	# Al ir hacia delante, el gas negativo frena; casi parado, mete la marcha atrás
+	var fuerza := 0.0
+	var freno := 0.25 if is_zero_approx(orden.y) else 0.0
+	if orden.y * velocidad < 0.0 and absf(velocidad) > 1.0:
+		freno = frenada * absf(orden.y)
+	elif not is_zero_approx(orden.y):
+		var tope := velocidad_maxima / 3.6 if orden.y > 0.0 else 8.0
+		var empuje := minf(aceleracion, potencia_cv * 735.5 * 0.9 / (mass * maxf(absf(velocidad), 3.0)))
+		fuerza = orden.y * empuje * mass * (1.0 - pow(minf(absf(velocidad) / tope, 1.0), 6.0))
+	if mano:
+		fuerza = 0.0
+		freno = frenada
+	engine_force = fuerza / maxi(_motrices, 1)
+	brake = freno * mass * delta / maxi(_ruedas.size(), 1)
+	for material in _pilotos:
+		material.emission_energy_multiplier = 4.0 if freno > 1.0 else 1.2
+
+
+func _process(delta: float) -> void:
+	# Las pinzas suben y giran con su rueda, pero no ruedan
+	for rueda: VehicleWheel3D in _pinzas:
+		var pinza: Node3D = _pinzas[rueda]
+		pinza.position.y = rueda.position.y
+		pinza.rotation.y = rueda.steering
+	if es_moto:
+		var lateral := velocidad * angular_velocity.dot(global_basis.y)
+		_inclinacion = lerpf(_inclinacion, clampf(atan(lateral / 9.8), -0.75, 0.75), 1.0 - exp(-6.0 * delta))
+		_modelo.rotation.z = -_inclinacion
+		var direccion: Node3D = $Modelo/Direccion
+		direccion.basis = Basis(eje_direccion.normalized(), steering * 0.6)
+		$Modelo/Direccion/RuedaDelantera.rotate_x(velocidad / radio_delantero * delta)
+		$Modelo/RuedaTrasera.rotate_x(velocidad / radio_trasero * delta)
+
+
+## Vuelve a poner el vehículo sobre las ruedas, mirando hacia donde miraba
+func enderezar() -> void:
+	var rumbo := global_basis.z
+	global_transform = Transform3D(Basis(Vector3.UP, atan2(rumbo.x, rumbo.z)), global_position + Vector3.UP * 0.6)
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+
+
+func _tecla(una: Key, otra: Key) -> float:
+	return float(Input.is_physical_key_pressed(una) or Input.is_physical_key_pressed(otra))
+`;
+
+const GODOT_MANDOS = `extends Control
+## Mandos táctiles: giro a la izquierda de la pantalla, freno y gas a la derecha.
+
+@export var coche: NodePath
+
+var _dedos := {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = DisplayServer.is_touchscreen_available()
+	resized.connect(queue_redraw)
+
+
+func _botones() -> Dictionary:
+	var r := minf(size.x, size.y) * 0.13
+	var y := size.y - r * 1.5
+	return {
+		"izquierda": Vector3(r * 1.5, y, r), "derecha": Vector3(r * 3.8, y, r),
+		"freno": Vector3(size.x - r * 3.8, y, r), "gas": Vector3(size.x - r * 1.5, y, r),
+	}
+
+
+func _input(evento: InputEvent) -> void:
+	if evento is InputEventScreenTouch and not evento.pressed:
+		_dedos.erase(evento.index)
+	elif evento is InputEventScreenTouch or evento is InputEventScreenDrag:
+		_dedos[evento.index] = evento.position
+	else:
+		return
+	var vehiculo := get_node_or_null(coche)
+	if vehiculo:
+		vehiculo.mando = Vector2(_pulsado("derecha") - _pulsado("izquierda"), _pulsado("gas") - _pulsado("freno"))
+	queue_redraw()
+
+
+func _pulsado(nombre: String) -> float:
+	var b: Vector3 = _botones()[nombre]
+	for punto: Vector2 in _dedos.values():
+		if punto.distance_to(Vector2(b.x, b.y)) < b.z * 1.25:
+			return 1.0
+	return 0.0
+
+
+func _draw() -> void:
+	var botones := _botones()
+	for nombre: String in botones:
+		var b: Vector3 = botones[nombre]
+		var centro := Vector2(b.x, b.y)
+		draw_circle(centro, b.z, Color(1, 1, 1, 0.45 if _pulsado(nombre) > 0.0 else 0.2))
+		var hacia: Vector2 = {"izquierda": Vector2.LEFT, "derecha": Vector2.RIGHT, "gas": Vector2.UP, "freno": Vector2.DOWN}[nombre]
+		var lado := hacia.orthogonal()
+		draw_colored_polygon([centro + hacia * b.z * 0.5, centro + (lado * 0.45 - hacia * 0.3) * b.z, centro - (lado * 0.45 + hacia * 0.3) * b.z], Color(0, 0, 0, 0.6))
+`;
+
+const GODOT_PISTA = `extends Node3D
+## Pista de prueba: suelo, rampa, luz y cámara que sigue al vehículo. No hace falta para tu juego.
+
+var _boca_abajo := 0.0
+@onready var _coche: VehicleBody3D = $Coche
+@onready var _camara: Camera3D = $Camara
+
+
+func _ready() -> void:
+	_bloque(Vector3(2000, 1, 2000), Vector3(0, -0.5, 0), 0.0, Color(0.30, 0.31, 0.33))
+	_bloque(Vector3(7, 0.4, 12), Vector3(20, 0.55, 60), -0.14, Color(0.85, 0.45, 0.15))
+	for i in 24:
+		_bloque(Vector3(0.5, 1, 0.5), Vector3(-9.0 if i % 2 else 9.0, 0.5, i * 10.0 - 40.0), 0.0, Color(0.9, 0.9, 0.95))
+
+
+func _bloque(medida: Vector3, donde: Vector3, cuesta: float, color: Color) -> void:
+	var cuerpo := StaticBody3D.new()
+	var malla := MeshInstance3D.new()
+	malla.mesh = BoxMesh.new()
+	malla.mesh.size = medida
+	malla.material_override = StandardMaterial3D.new()
+	malla.material_override.albedo_color = color
+	malla.material_override.roughness = 1.0
+	malla.material_override.metallic_specular = 0.1
+	var forma := CollisionShape3D.new()
+	forma.shape = BoxShape3D.new()
+	forma.shape.size = medida
+	cuerpo.add_child(malla)
+	cuerpo.add_child(forma)
+	cuerpo.position = donde
+	cuerpo.rotation.x = cuesta
+	add_child(cuerpo)
+
+
+func _physics_process(delta: float) -> void:
+	var detras := _coche.global_basis.z.slide(Vector3.UP).normalized()
+	var meta := _coche.global_position - detras * 6.5 + Vector3.UP * 2.6
+	_camara.global_position = _camara.global_position.lerp(meta, 1.0 - exp(-5.0 * delta))
+	_camara.look_at(_coche.global_position + Vector3.UP * 0.8)
+	_boca_abajo = _boca_abajo + delta if _coche.global_basis.y.y < 0.3 else 0.0
+	if _boca_abajo > 2.0 or _coche.global_position.y < -10.0:
+		_coche.enderezar()
+`;
+
+// Color medio de una textura pequeña o repetida: en el móvil no compensa cargar la textura entera
+const textureTint = map => {
+  if (map.userData.tint) return map.userData.tint;
+  const c = document.createElement('canvas');
+  c.width = c.height = 1;
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(map.image, 0, 0, 1, 1);
+  const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+  return map.userData.tint = new THREE.Color().setRGB(r / 255, gr / 255, b / 255, map.colorSpace);
+};
+
+// Une las mallas de root en un grupo con pocas piezas, en las coordenadas de origin. skip(o) corta una
+// rama. Los materiales lisos y parecidos comparten malla con el color en los vértices
+function meltMeshes(root, origin, skip = () => false){
+  const inv = origin.clone().invert(), buckets = new Map(), names = new Map(Object.entries(MAT).map(([k, m]) => [m, k]));
+  const own = { paint: 'pintura', roofPaint: 'techo', glass: 'cristal', headlight: 'faros', taillight: 'pilotos', indicator: 'intermitentes', rim: 'llantas' };
+  const bucketOf = m => {
+    const tiled = m.map && (m.map.image.width < 512 || m.map.repeat.x !== 1 || m.map.repeat.y !== 1);
+    const map = tiled ? null : m.map, tint = m.color.clone();
+    if (tiled) tint.multiply(textureTint(m.map));
+    const id = names.get(m), glow = m.emissive && m.emissiveIntensity > 0 && m.emissive.getHex() > 0;
+    const shared = !own[id] && !map && !m.transparent && !glow;
+    const metal = m.metalness > 0.5, rough = m.roughness < 0.5 ? 0.28 : 0.8;
+    const key = shared ? `${metal ? 'metal' : 'plastico'}_${rough}${m.side === THREE.DoubleSide ? '_2' : ''}` : m.uuid;
+    if (!buckets.has(key)){
+      const out = new THREE.MeshStandardMaterial(shared
+        ? { metalness: metal ? 0.9 : 0, roughness: rough, vertexColors: true, side: m.side }
+        : { color: tint, metalness: m.metalness, roughness: m.roughness, map, side: m.side, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest });
+      if (glow && !shared){ out.emissive.copy(m.emissive); out.emissiveMap = m.emissiveMap; out.emissiveIntensity = Math.min(3, m.emissiveIntensity); }
+      out.name = shared ? key.replace('.', '') : own[id] || id || 'material_' + buckets.size;
+      buckets.set(key, { out, shared, pos: [], nor: [], uv: [], col: [], idx: [] });
+    }
+    return [buckets.get(key), tint];
+  };
+  const mat = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), d = new THREE.Vector3();
+  const visit = o => {
+    if (!o.visible || o.userData.editorOnly || skip(o)) return;
+    if (o.isMesh && o.material.isMeshStandardMaterial && o.geometry.attributes.normal){
+      const [b, tint] = bucketOf(o.material), g = o.geometry, { position: P, normal: N, uv: U } = g.attributes;
+      const base = b.pos.length / 3, w = o.morphTargetInfluences || [], mn = g.morphAttributes.normal;
+      mat.multiplyMatrices(inv, o.matrixWorld);
+      nm.getNormalMatrix(mat);
+      for (let i = 0; i < P.count; i++){
+        o.getVertexPosition(i, v).applyMatrix4(mat);      // con las deformaciones de la carrocería ya aplicadas
+        b.pos.push(...v.toArray().map(q => Math.round(q * 1e5) / 1e5));   // redondeadas, las ruedas iguales salen idénticas
+        v.fromBufferAttribute(N, i);
+        if (mn) w.forEach((k, t) => { if (k) v.addScaledVector(d.fromBufferAttribute(mn[t], i), k); });
+        v.applyNormalMatrix(nm);
+        b.nor.push(...v.toArray().map(q => Math.round(q * 1e3) / 1e3));
+        b.uv.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0);
+        if (b.shared) b.col.push(tint.r, tint.g, tint.b);
+      }
+      const I = g.index, n = I ? I.count : P.count, flip = mat.determinant() < 0;
+      for (let i = 0; i < n; i++){
+        const k = flip ? i - i % 3 + 2 - i % 3 : i;
+        b.idx.push(base + (I ? I.getX(k) : k));
+      }
+    }
+    for (const c of o.children) visit(c);
+  };
+  visit(root);
+  const group = new THREE.Group();
+  for (const b of buckets.values()){
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
+    if (b.out.map || b.out.emissiveMap) geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+    if (b.shared) geo.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+    geo.setIndex(b.idx);
+    group.add(new THREE.Mesh(geo, b.out));
+  }
+  return group;
+}
+
+// GLB sin extensiones de compresión, simplificado hasta el presupuesto de triángulos
+async function gameGLB(groups, budget, error = 0.03){   // error: cuánto puede moverse la superficie, respecto al tamaño
+  const root = new THREE.Group();
+  root.add(...groups);
+  let tris = 0;
+  root.traverse(o => { if (o.isMesh) tris += o.geometry.index.count / 3; });
+  const raw = new Uint8Array(await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 1024 }));
+  root.traverse(o => { if (o.isMesh){ o.geometry.dispose(); o.material.dispose(); } });
+  const gp = await loadGltfpack();
+  const count = glb => {
+    const json = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + new DataView(glb.buffer, glb.byteOffset).getUint32(12, true))));
+    let n = 0;
+    for (const m of json.meshes) for (const p of m.primitives) n += json.accessors[p.indices].count / 3;
+    return n;
+  };
+  let out = null;
+  // Si queda muy por encima del presupuesto (faros de píxeles, rejillas…) se repite con más tolerancia y,
+  // al final, fundiendo piececitas sueltas (-sa)
+  for (const [k, extra] of [[1, []], [2, []], [1, ['-sa']]]){
+    out = null;
+    await gp.pack(['-i', 'in.glb', '-o', 'out.glb', '-noq', '-kn', '-km', '-si', String(Math.min(1, budget / tris)), '-se', String(error * k), ...extra], {
+      read: () => raw,
+      write: (path, data) => { if (path === 'out.glb') out = data.slice(); },
+    });
+    if (!out || !out.length) throw new Error('gltfpack no generó el archivo');
+    if (count(out) < budget * 1.5) break;
+  }
+  return out;
+}
+
+// Zip sin comprimir de varios archivos
+function zipFiles(files){
+  const enc = new TextEncoder(), parts = [], dir = [];
+  let at = 0, dirSize = 0;
+  for (const { name, data } of files){
+    const bytes = typeof data === 'string' ? enc.encode(data) : data, fname = enc.encode(name), crc = crc32(bytes), n = bytes.length;
+    const local = new DataView(new ArrayBuffer(30)), central = new DataView(new ArrayBuffer(46));
+    local.setUint32(0, 0x04034b50, true);
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 20, true);
+    // Los campos comunes van dos bytes más allá en el directorio; 0x0800 = nombres en UTF-8
+    for (const [v, o] of [[local, 4], [central, 6]]){
+      v.setUint16(o, 20, true); v.setUint16(o + 2, 0x0800, true); v.setUint16(o + 8, 0x21, true);
+      v.setUint32(o + 10, crc, true); v.setUint32(o + 14, n, true); v.setUint32(o + 18, n, true); v.setUint16(o + 22, fname.length, true);
+    }
+    central.setUint32(42, at, true);
+    parts.push(local, fname, bytes);
+    dir.push(central, fname);
+    at += 30 + fname.length + n;
+    dirSize += 46 + fname.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, dirSize, true); end.setUint32(16, at, true);
+  return new Blob([...parts, ...dir, end], { type: 'application/zip' });
+}
+
+async function buildGodotFiles(){
+  const P = derive(PRESETS[CONFIG.model]), spec = carSpecs(CONFIG, META.name), files = [];
+  const slug = META.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'coche';
+  const num = v => String(+v.toFixed(4)), vec = (...a) => `Vector3(${a.map(num).join(', ')})`;
+  // Los puntos se enderezan antes de medir: las motos se enseñan apoyadas en la pata de cabra
+  const bike = car.getObjectByName('MotoOnSideStand'), lean = bike ? bike.rotation.z : 0;
+  if (bike) bike.rotation.z = 0;
+  car.updateMatrixWorld(true);
+  const spins = [], hubs = [];
+  car.traverse(o => { if (/^WheelSpin_/.test(o.name)) spins.push(o); if (!bike && /^Wheel_/.test(o.name)) hubs.push(o); });
+  const at = o => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
+  const ground = Math.min(...spins.map(o => new THREE.Box3().setFromObject(o).min.y));
+  const origin = new THREE.Matrix4().makeTranslation(0, ground, 0);
+  const isSpin = o => spins.includes(o);
+  const res = [], nodes = [], resId = path => { let i = res.indexOf(path); if (i < 0) i = res.push(path) - 1; return `ExtResource("${i + 1}")`; };
+  const instance = (name, parent, path, extra = '') => nodes.push(`[node name="${name}" parent="${parent}" instance=${resId(path)}]\n${extra}`);
+  const wheelsOut = [];      // ruedas físicas: { tag, x, z, r, steer, drive, camber, visual }
+  let steerAxis = null, radii = [0.3, 0.3];
+
+  try {
+    if (bike){
+      const fork = car.getObjectByName('Wheel_FL'), front = car.getObjectByName('WheelSpin_F'), rear = car.getObjectByName('WheelSpin_R');
+      // Dirección recta: se deshace el giro de exposición alrededor del eje de la horquilla
+      const S = MOTO_SPEC[P.motoType || 'sport'], rake = THREE.MathUtils.degToRad(S.rake), keep = fork.quaternion.clone();
+      steerAxis = new THREE.Vector3(0, Math.cos(rake), -Math.sin(rake));
+      fork.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(steerAxis, -S.steer));
+      car.updateMatrixWorld(true);
+      const pivot = at(fork), fp = at(front), rp = at(rear), rel = o => new THREE.Matrix4().makeTranslation(o.x, o.y, o.z);
+      const body = meltMeshes(car, origin, o => o === fork || isSpin(o) || /^SideStand/.test(o.name));
+      body.name = 'Chasis';
+      const forkMesh = meltMeshes(fork, rel(pivot), isSpin), f = meltMeshes(front, rel(fp)), r = meltMeshes(rear, rel(rp));
+      forkMesh.name = 'Horquilla'; f.name = r.name = 'Rueda';
+      files.push({ name: 'carroceria.glb', data: await gameGLB([body], GODOT_BUDGET.body * 0.7, 0.008) }, { name: 'direccion.glb', data: await gameGLB([forkMesh], GODOT_BUDGET.fork) },
+        { name: 'rueda_delantera.glb', data: await gameGLB([f], GODOT_BUDGET.wheel) }, { name: 'rueda_trasera.glb', data: await gameGLB([r], GODOT_BUDGET.wheel) });
+      fork.quaternion.copy(keep);
+      radii = [fp.y - ground, rp.y - ground];
+      nodes.push('[node name="Modelo" type="Node3D" parent="."]\n');
+      instance('Carroceria', 'Modelo', 'carroceria.glb');
+      nodes.push(`[node name="Direccion" type="Node3D" parent="Modelo"]\nposition = ${vec(pivot.x, pivot.y - ground, pivot.z)}\n`);
+      instance('Horquilla', 'Modelo/Direccion', 'direccion.glb');
+      instance('RuedaDelantera', 'Modelo/Direccion', 'rueda_delantera.glb', `position = ${vec(fp.x - pivot.x, fp.y - pivot.y, fp.z - pivot.z)}\n`);
+      instance('RuedaTrasera', 'Modelo', 'rueda_trasera.glb', `position = ${vec(rp.x, rp.y - ground, rp.z)}\n`);
+      // Se sostiene sobre cuatro ruedas invisibles; al girar se inclina el modelo
+      for (const [n, p, r0, steer] of [['F', fp, radii[0], true], ['R', rp, radii[1], false]])
+        for (const s of [1, -1]) wheelsOut.push({ tag: n + (s > 0 ? 'L' : 'R'), x: s * 0.24, z: p.z, r: r0, steer, drive: !steer, camber: 0 });
+    } else {
+      const body = meltMeshes(car, origin, o => hubs.includes(o));
+      body.name = 'Chasis';
+      const calipers = [], seen = new Map(), all4 = P.isOffroad || P.isMonster || P.isBuggy || /suv/.test(CONFIG.model) || CONFIG.rally.livery !== 'none';
+      for (const hub of hubs){
+        const tag = hub.name.slice(6), spin = hub.children.find(o => /^WheelSpin_/.test(o.name)), p = at(hub);
+        const fixed = hub.children.find(o => /^BrakeCaliper_/.test(o.name));
+        if (fixed){
+          const c = meltMeshes(fixed, hub.matrixWorld);
+          c.name = 'Pinza_' + tag;
+          c.position.set(p.x, p.y - ground, p.z);
+          calipers.push(c);
+        }
+        const melted = meltMeshes(spin, spin.matrixWorld);
+        melted.name = 'Rueda';
+        const data = await gameGLB([melted], GODOT_BUDGET.wheel);
+        // Las ruedas iguales comparten archivo
+        const twin = [...seen].find(([, d]) => d.length === data.length && d.every((b, i) => b === data[i]));
+        const file = twin ? twin[0] : `rueda_${tag.toLowerCase()}.glb`;
+        if (!twin){ seen.set(file, data); files.push({ name: file, data }); }
+        const front = tag[0] === 'F';
+        wheelsOut.push({ tag, x: p.x, z: p.z, r: P.wheelR, steer: front, drive: all4 || !front, camber: hub.rotation.z, visual: file });
+      }
+      files.unshift({ name: 'carroceria.glb', data: await gameGLB([body, ...calipers], GODOT_BUDGET.body, 0.006) });
+      nodes.push('[node name="Modelo" type="Node3D" parent="."]\n');
+      instance('Carroceria', 'Modelo', 'carroceria.glb');
+    }
+
+    // Colisión: cuerpo bajo y habitáculo, dos sólidos convexos
+    const box = new THREE.Box3();
+    car.traverse(o => { if (o.isMesh && (o.material === MAT.paint || o.material === MAT.roofPaint) && !spins.some(s => { let k = o; while (k && k !== s) k = k.parent; return k; })) box.expandByObject(o); });
+    const top = box.max.y - ground, r0 = wheelsOut[0].r;
+    const belt = bike ? top : Math.min(top - 0.15, (P.beltY || top * 0.62)), low = Math.max(r0 * 0.55, box.min.y - ground);
+    const half = bike ? 0.16 : Math.min(P.halfW, box.max.x), zF = box.max.z, zR = box.min.z;
+    const frustum = (y0, y1, w0, w1, a0, b0, a1, b1) => {
+      const pts = [];
+      for (const [y, w, a, b] of [[y0, w0, a0, b0], [y1, w1, a1, b1]]) for (const x of [-w, w]) for (const z of [a, b]) pts.push(x, y, z);
+      return `PackedVector3Array(${pts.map(num).join(', ')})`;
+    };
+    const shapes = [frustum(low, belt, half * 0.96, half * 0.92, zR + 0.05, zF - 0.05, zR + 0.12, zF - 0.15)];
+    if (!bike){
+      const cF = P.cabinFrontZ ?? zF * 0.3, cR = P.cabinRearZ ?? zR * 0.5, h = top - belt;
+      shapes.push(frustum(belt, top, half * 0.88, half * 0.72, cR, cF, cR + h * 0.5, Math.max(cR + h, cF - h * 0.9)));
+    }
+    shapes.forEach((_, i) => nodes.push(`[node name="Colision${i + 1}" type="CollisionShape3D" parent="."]\nshape = SubResource("forma_${i + 1}")\n`));
+
+    // Suspensión: la rigidez de Godot va por kilo de vehículo. El anclaje sube lo justo para que, con
+    // el peso encima, las ruedas queden donde están en el diseño
+    const rough = P.isOffroad || P.isMonster || P.isBuggy || P.isTruck, n = wheelsOut.length, k = rough ? 26 : 42;
+    const sag = 9.8 / (n * k), rest = sag + (rough ? 0.12 : 0.07), critical = 2 * Math.sqrt(n * k) / n;
+    // Con peso encima, Godot dibuja el centro de la rueda sag·R/(reposo+R) por debajo de su radio: se
+    // busca el radio físico que deja la rueda apoyada justo en el suelo
+    const physicalRadius = r => { let R = r; for (let i = 0; i < 12; i++) R = r + sag * R / (rest + R); return R; };
+    const grip = rough ? 1.9 : /hyper|gt_|coupe/.test(CONFIG.model) ? 2.8 : 2.3;
+    for (const w of wheelsOut){
+      const c = Math.cos(w.camber), s = Math.sin(w.camber);
+      nodes.push([`[node name="Rueda_${w.tag}" type="VehicleWheel3D" parent="."]`,
+        `transform = Transform3D(${[c, -s, 0, s, c, 0, 0, 0, 1, w.x, w.r + rest - sag, w.z].map(num).join(', ')})`,
+        `use_as_traction = ${w.drive}`, `use_as_steering = ${w.steer}`, 'wheel_roll_influence = 0.02', `wheel_radius = ${num(physicalRadius(w.r))}`,
+        `wheel_rest_length = ${num(rest)}`, `wheel_friction_slip = ${num(grip * (w.steer ? 1 : 1.06))}`, `suspension_travel = ${num(rest + 0.1)}`,
+        `suspension_stiffness = ${k}.0`, `suspension_max_force = ${Math.round(spec.kg * 30)}.0`,
+        `damping_compression = ${num(critical * 0.4)}`, `damping_relaxation = ${num(critical * 0.55)}`, ''].join('\n'));
+      if (w.visual) instance('Modelo', `Rueda_${w.tag}`, w.visual);
+    }
+    const midZ = wheelsOut.reduce((a, w) => a + w.z, 0) / n;
+    const launch = Math.min(rough ? 7 : 11, 27.8 / +spec.zero * 1.5);
+    const nodeName = META.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Coche', script = resId('coche.gd');
+    const kind = path => path.endsWith('.gd') ? 'Script' : 'PackedScene';
+    const scene = `[gd_scene format=3]\n\n${res.map((path, i) => `[ext_resource type="${kind(path)}" path="${path}" id="${i + 1}"]`).join('\n')}\n\n`
+      + shapes.map((s, i) => `[sub_resource type="ConvexPolygonShape3D" id="forma_${i + 1}"]\npoints = ${s}\n\n`).join('')
+      + `[node name="${nodeName}" type="VehicleBody3D"]\nmass = ${spec.kg}.0\ncenter_of_mass_mode = 1\ncenter_of_mass = ${vec(0, bike ? 0.12 : r0 * 0.8, midZ)}\n`
+      + `script = ${script}\npotencia_cv = ${spec.cv}.0\nvelocidad_maxima = ${spec.vmax}.0\naceleracion = ${num(launch)}\ngiro_maximo = ${P.isTruck ? 0.62 : bike ? 0.45 : 0.55}\nfrenada = ${rough ? 7.5 : 9.5}\nagarre_en_curva = ${P.isTruck || P.isMonster ? 4.5 : rough ? 6 : bike ? 7 : num(grip * 3.4)}\n`
+      + (bike ? `es_moto = true\neje_direccion = ${vec(steerAxis.x, steerAxis.y, steerAxis.z)}\nradio_delantero = ${num(radii[0])}\nradio_trasero = ${num(radii[1])}\n` : '')
+      + '\n' + nodes.join('\n');
+    const track = `[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="coche.tscn" id="1"]
+[ext_resource type="Script" path="pista.gd" id="2"]
+[ext_resource type="Script" path="mandos.gd" id="3"]
+
+[sub_resource type="ProceduralSkyMaterial" id="cielo_material"]
+
+[sub_resource type="Sky" id="cielo"]
+sky_material = SubResource("cielo_material")
+
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 2
+sky = SubResource("cielo")
+tonemap_mode = 3
+
+[node name="Pista" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, 35, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Coche" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.3, 0)
+
+[node name="Camara" type="Camera3D" parent="."]
+position = Vector3(0, 2.6, -6.5)
+
+[node name="Pantalla" type="CanvasLayer" parent="."]
+
+[node name="Mandos" type="Control" parent="Pantalla"]
+script = ExtResource("3")
+coche = NodePath("../../Coche")
+`;
+    const readme = `${META.name}
+${spec.body}, ${spec.engine}: ${spec.cv} CV, ${spec.kg} kg, ${spec.vmax} km/h, 0-100 en ${spec.zero} s
+Hecho con Parametric Car 3D Studio para Godot 4 (probado en 4.8).
+
+1. Copia la carpeta "${slug}" dentro de tu proyecto y espera a que Godot importe los modelos.
+2. Abre pista.tscn y pulsa F6 para probarlo: flechas o WASD, espacio para el freno de mano;
+   en el móvil salen los mandos en pantalla.
+3. En tu juego, arrastra coche.tscn a la escena. El vehículo avanza hacia +Z.
+
+coche.tscn   VehicleBody3D con ruedas, colisión y ajustes en el inspector
+coche.gd     conducción (cambia "mando" y "freno_de_mano" para llevarlo desde tu código)
+mandos.gd    mandos táctiles (opcional)
+pista.*      prueba (puedes borrarlos)
+
+Los materiales tienen nombre: "pintura", "techo", "cristal", "llantas", "faros" y "pilotos".
+`;
+    files.push({ name: 'coche.tscn', data: scene }, { name: 'coche.gd', data: GODOT_COCHE }, { name: 'mandos.gd', data: GODOT_MANDOS },
+      { name: 'pista.tscn', data: track }, { name: 'pista.gd', data: GODOT_PISTA }, { name: 'LEEME.txt', data: readme });
+  } finally {
+    if (bike) bike.rotation.z = lean;
+    car.updateMatrixWorld(true);
+  }
+  return { slug, files: files.map(f => ({ ...f, name: `${slug}/${f.name}` })) };
+}
+
+async function exportGodot(){
+  if (showroomMode){ toast('Elige antes un coche del showroom'); return; }
+  const btn = $('btnExportGodot');
+  btn.disabled = true;
+  setStatus('Preparando el coche para Godot…');
+  settleReveal();
+  if (dirty){ dirty = false; buildCar(); }
+  await new Promise(r => setTimeout(r, 30));      // que se pinte el aviso antes del trabajo pesado
+  try {
+    const { slug, files } = await buildGodotFiles();
+    const zip = zipFiles(files);
+    const how = await downloadBytes(zip, `${slug}_godot.zip`);
+    setStatus(how === 'declined' ? 'Descarga cancelada' : `✓ Listo para Godot: ${(zip.size / 1e6).toFixed(1).replace('.', ',')} MB`);
+  } catch (err){
+    console.error(err);
+    setStatus('❌ No se pudo preparar para Godot');
+  } finally { btn.disabled = false; }
   setTimeout(() => setStatus('✓ Listo'), 5000);
 }
 
