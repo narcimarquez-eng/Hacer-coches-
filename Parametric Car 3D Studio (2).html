@@ -629,6 +629,7 @@
     <label>❤️ Mi garaje <span id="garageCount" style="float:right;font-weight:600"></span></label>
     <div id="garageEmpty" class="lockinfo" style="margin-top:0">Guarda tus favoritos con ❤️ y crúzalos con 🧬 para que tengan hijos.</div>
     <div id="garageGrid" class="g-grid"></div>
+    <button id="btnFleet" type="button" hidden style="margin-top:8px" title="Un zip con todos los coches del garaje, en versión de jugador y de rival, para usarlos en un juego de Godot 4">🎮 Garaje para Godot</button>
   </div>
 
   <!-- COCHES Y MOTOS PREDISEÑADOS Y SHOWROOM -->
@@ -20676,6 +20677,7 @@ function bindUI(){
   });
   $('btnExport').addEventListener('click', () => exportGLB('full'));
   $('btnExportGodot').addEventListener('click', exportGodot);
+  $('btnFleet').addEventListener('click', exportFleet);
   $('btnExportLite').addEventListener('click', () => exportGLB('lite'));
 }
 
@@ -22107,6 +22109,7 @@ function el(tag, props = {}, ...children){
 function renderGarage(){
   $('garageCount').textContent = GARAGE.length ? `${GARAGE.length} de ${GARAGE_MAX}` : 'vacío';
   $('garageEmpty').hidden = GARAGE.length > 0;
+  if (!fleetRun){ $('btnFleet').hidden = !GARAGE.length; $('btnFleet').textContent = '🎮 Garaje para Godot'; }
   $('garageGrid').replaceChildren(...GARAGE.map((g, i) => {
     const name = String(g.n);
     const img = el('img', { alt: '', loading: 'lazy' });
@@ -22575,6 +22578,7 @@ async function exportGLB(kind = 'full'){
 // en pocos materiales, colisión sencilla y una escena VehicleBody3D con la masa, la potencia y la
 // suspensión de su ficha. Las rutas de las escenas son relativas: la carpeta vale en cualquier sitio
 const GODOT_BUDGET = { body: 42000, wheel: 3800, fork: 5000 };   // triángulos
+const GODOT_RIVAL = 0.14;   // parte del presupuesto para la versión de rivales, además en dos o tres materiales
 
 const GODOT_COCHE = `extends VehicleBody3D
 ## Vehículo exportado desde Parametric Car 3D Studio. Avanza hacia +Z.
@@ -22745,6 +22749,75 @@ func _draw() -> void:
 		draw_colored_polygon([centro + hacia * b.z * 0.5, centro + (lado * 0.45 - hacia * 0.3) * b.z, centro - (lado * 0.45 + hacia * 0.3) * b.z], Color(0, 0, 0, 0.6))
 `;
 
+const GODOT_PILOTO = `extends Node
+## Piloto automático para rivales. Ponlo como hijo del vehículo y dale una ruta (Path3D) cerrada.
+
+@export var ruta: NodePath
+@export_range(0.3, 1.2) var ritmo := 0.85 ## 1 = al límite del agarre
+
+var _parado := 0.0
+@onready var _coche: VehicleBody3D = get_parent()
+
+
+func _ready() -> void:
+	_coche.usar_teclado = false
+
+
+func _physics_process(delta: float) -> void:
+	var camino := get_node_or_null(ruta) as Path3D
+	if camino == null or camino.curve == null:
+		return
+	var curva := camino.curve
+	var largo := curva.get_baked_length()
+	if largo < 1.0:
+		return
+	var v: float = maxf(_coche.velocidad, 0.0)
+	var aqui := curva.get_closest_offset(camino.to_local(_coche.global_position))
+	var vista := 5.0 + v * 0.55
+	var meta := camino.to_global(curva.sample_baked(fposmod(aqui + vista, largo), true))
+	var hacia := _coche.to_local(meta)
+
+	# Velocidad que admite la curva que viene
+	var a := _direccion(curva, aqui + vista * 0.5, largo)
+	var b := _direccion(curva, aqui + vista * 2.0, largo)
+	var cerrada := a.angle_to(b) / (vista * 1.5)
+	var tope := minf(sqrt(_coche.agarre_en_curva * ritmo / maxf(cerrada, 0.0005)), _coche.velocidad_maxima / 3.6 * ritmo)
+	_coche.mando = Vector2(clampf(-atan2(hacia.x, hacia.z) * 2.5, -1.0, 1.0), clampf((tope - v) * 0.4, -1.0, 1.0))
+
+	# Atascado o volcado: vuelve a la ruta
+	_parado = _parado + delta if v < 1.0 else 0.0
+	if _parado > 3.0:
+		_parado = 0.0
+		_coche.global_position = camino.to_global(curva.sample_baked(aqui, true))
+		var rumbo := camino.global_basis * _direccion(curva, aqui, largo)
+		_coche.global_basis = Basis(Vector3.UP, atan2(rumbo.x, rumbo.z))
+		_coche.enderezar()
+
+
+func _direccion(curva: Curve3D, donde: float, largo: float) -> Vector3:
+	return (curva.sample_baked(fposmod(donde + 1.0, largo), true) - curva.sample_baked(fposmod(donde, largo), true)).normalized()
+`;
+
+const GODOT_FLOTA = coches => `extends RefCounted
+## Todos los vehículos del garaje. Ejemplo, desde un script de tu juego:
+##     var flota = preload("flota.gd").new()
+##     add_child(flota.al_azar(true).instantiate())
+
+const COCHES := [
+${coches.map(c => `	{"carpeta": ${JSON.stringify(c.slug)}, "nombre": ${JSON.stringify(c.name)}, "tipo": ${JSON.stringify(c.spec.body)}, "cv": ${c.spec.cv}, "kg": ${c.spec.kg}, "vmax": ${c.spec.vmax}, "rareza": ${JSON.stringify(c.spec.rarity)}},`).join('\n')}
+]
+
+
+## rival = true carga la versión ligera, para llenar la pista de coches
+func cargar(indice: int, rival := false) -> PackedScene:
+	var carpeta: String = get_script().resource_path.get_base_dir()
+	return load(carpeta.path_join(COCHES[indice].carpeta).path_join("rival.tscn" if rival else "coche.tscn"))
+
+
+func al_azar(rival := false) -> PackedScene:
+	return cargar(randi() % COCHES.size(), rival)
+`;
+
 const GODOT_PISTA = `extends Node3D
 ## Pista de prueba: suelo, rampa, luz y cámara que sigue al vehículo. No hace falta para tu juego.
 
@@ -22756,8 +22829,23 @@ var _boca_abajo := 0.0
 func _ready() -> void:
 	_bloque(Vector3(2000, 1, 2000), Vector3(0, -0.5, 0), 0.0, Color(0.30, 0.31, 0.33))
 	_bloque(Vector3(7, 0.4, 12), Vector3(20, 0.55, 60), -0.14, Color(0.85, 0.45, 0.15))
+	_rival()
 	for i in 24:
 		_bloque(Vector3(0.5, 1, 0.5), Vector3(-9.0 if i % 2 else 9.0, 0.5, i * 10.0 - 40.0), 0.0, Color(0.9, 0.9, 0.95))
+
+
+## Un rival dando vueltas a un óvalo con el piloto automático
+func _rival() -> void:
+	var ruta := Path3D.new()
+	ruta.name = "Ruta"
+	ruta.curve = Curve3D.new()
+	for i in 25:
+		var a := TAU * i / 24.0
+		ruta.curve.add_point(Vector3(-70.0 + cos(a) * 45.0, 0.0, 50.0 + sin(a) * 90.0))
+	add_child(ruta)
+	var piloto := preload("piloto.gd").new()
+	piloto.ruta = NodePath("../../Ruta")
+	$Rival.add_child(piloto)
 
 
 func _bloque(medida: Vector3, donde: Vector3, cuesta: float, color: Color) -> void:
@@ -22789,6 +22877,50 @@ func _physics_process(delta: float) -> void:
 		_coche.enderezar()
 `;
 
+const GODOT_PISTA_TSCN = (coche, rival) => `[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="${coche}" id="1"]
+[ext_resource type="Script" path="pista.gd" id="2"]
+[ext_resource type="Script" path="mandos.gd" id="3"]
+[ext_resource type="PackedScene" path="${rival}" id="4"]
+
+[sub_resource type="ProceduralSkyMaterial" id="cielo_material"]
+
+[sub_resource type="Sky" id="cielo"]
+sky_material = SubResource("cielo_material")
+
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 2
+sky = SubResource("cielo")
+tonemap_mode = 3
+
+[node name="Pista" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, 35, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Coche" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.3, 0)
+
+[node name="Rival" parent="." instance=ExtResource("4")]
+position = Vector3(-25, 0.3, 50)
+
+[node name="Camara" type="Camera3D" parent="."]
+position = Vector3(0, 2.6, -6.5)
+
+[node name="Pantalla" type="CanvasLayer" parent="."]
+
+[node name="Mandos" type="Control" parent="Pantalla"]
+script = ExtResource("3")
+coche = NodePath("../../Coche")
+`;
+
 // Color medio de una textura pequeña o repetida: en el móvil no compensa cargar la textura entera
 const textureTint = map => {
   if (map.userData.tint) return map.userData.tint;
@@ -22802,16 +22934,29 @@ const textureTint = map => {
 };
 
 // Une las mallas de root en un grupo con pocas piezas, en las coordenadas de origin. skip(o) corta una
-// rama. Los materiales lisos y parecidos comparten malla con el color en los vértices
-function meltMeshes(root, origin, skip = () => false){
+// rama. Los materiales lisos y parecidos comparten malla con el color en los vértices. flat: todo a una sola
+// malla menos las luces, sin interior y con los cristales opacos (rivales vistos de lejos)
+function meltMeshes(root, origin, skip = () => false, flat = false){
   const inv = origin.clone().invert(), buckets = new Map(), names = new Map(Object.entries(MAT).map(([k, m]) => [m, k]));
   const own = { paint: 'pintura', roofPaint: 'techo', glass: 'cristal', headlight: 'faros', taillight: 'pilotos', indicator: 'intermitentes', rim: 'llantas' };
   const bucketOf = m => {
     const tiled = m.map && (m.map.image.width < 512 || m.map.repeat.x !== 1 || m.map.repeat.y !== 1);
     const map = tiled ? null : m.map, tint = m.color.clone();
-    if (tiled) tint.multiply(textureTint(m.map));
+    if (tiled || (flat && m.map)) tint.multiply(textureTint(m.map));
     const id = names.get(m), glow = m.emissive && m.emissiveIntensity > 0 && m.emissive.getHex() > 0;
     const shared = !own[id] && !map && !m.transparent && !glow;
+    if (flat){
+      const light = glow && (id === 'taillight' || id === 'headlight'), key = light ? id : 'todo';
+      if (id === 'glass' || id === 'roofGlass') tint.multiplyScalar(0.25);
+      else if (glow) tint.lerp(m.emissive, 0.7);
+      if (!buckets.has(key)){
+        const out = light ? new THREE.MeshStandardMaterial({ color: tint, emissive: m.emissive, emissiveIntensity: Math.min(3, m.emissiveIntensity) })
+          : new THREE.MeshStandardMaterial({ metalness: 0.25, roughness: 0.4, vertexColors: true });
+        out.name = light ? own[id] : 'todo';
+        buckets.set(key, { out, shared: !light, pos: [], nor: [], uv: [], col: [], idx: [] });
+      }
+      return [buckets.get(key), tint];
+    }
     const metal = m.metalness > 0.5, rough = m.roughness < 0.5 ? 0.28 : 0.8;
     const key = shared ? `${metal ? 'metal' : 'plastico'}_${rough}${m.side === THREE.DoubleSide ? '_2' : ''}` : m.uuid;
     if (!buckets.has(key)){
@@ -22826,8 +22971,9 @@ function meltMeshes(root, origin, skip = () => false){
   };
   const mat = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), d = new THREE.Vector3();
   const visit = o => {
-    if (!o.visible || o.userData.editorOnly || skip(o)) return;
-    if (o.isMesh && o.material.isMeshStandardMaterial && o.geometry.attributes.normal){
+    if (!o.visible || o.userData.editorOnly || skip(o) || (flat && o.name === 'Interior')) return;
+    const thin = flat && o.isMesh && o.material.transparent && o.material !== MAT.glass && o.material !== MAT.roofGlass;   // tulipas y adhesivos
+    if (o.isMesh && !thin && o.material.isMeshStandardMaterial && o.geometry.attributes.normal){
       const [b, tint] = bucketOf(o.material), g = o.geometry, { position: P, normal: N, uv: U } = g.attributes;
       const base = b.pos.length / 3, w = o.morphTargetInfluences || [], mn = g.morphAttributes.normal;
       mat.multiplyMatrices(inv, o.matrixWorld);
@@ -22922,9 +23068,18 @@ function zipFiles(files){
   return new Blob([...parts, ...dir, end], { type: 'application/zip' });
 }
 
-async function buildGodotFiles(){
+// shared: carpeta de los scripts comunes, vista desde la del coche ('' o '../')
+async function buildGodotFiles(shared = '', taken = new Set()){
   const P = derive(PRESETS[CONFIG.model]), spec = carSpecs(CONFIG, META.name), files = [];
-  const slug = META.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'coche';
+  let slug = META.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'coche';
+  const base = slug;
+  for (let i = 2; taken.has(slug); i++) slug = `${base}_${i}`;
+  taken.add(slug);
+  // Cada modelo sale dos veces: entero y, con el prefijo rival_, reducido a lo mínimo
+  const twice = async (name, make, budget, error) => {
+    files.push({ name, data: await gameGLB(make(false), budget, error) });
+    files.push({ name: 'rival_' + name, data: await gameGLB(make(true), budget * GODOT_RIVAL, error && error * 2) });
+  };
   const num = v => String(+v.toFixed(4)), vec = (...a) => `Vector3(${a.map(num).join(', ')})`;
   // Los puntos se enderezan antes de medir: las motos se enseñan apoyadas en la pata de cabra
   const bike = car.getObjectByName('MotoOnSideStand'), lean = bike ? bike.rotation.z : 0;
@@ -22950,12 +23105,11 @@ async function buildGodotFiles(){
       fork.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(steerAxis, -S.steer));
       car.updateMatrixWorld(true);
       const pivot = at(fork), fp = at(front), rp = at(rear), rel = o => new THREE.Matrix4().makeTranslation(o.x, o.y, o.z);
-      const body = meltMeshes(car, origin, o => o === fork || isSpin(o) || /^SideStand/.test(o.name));
-      body.name = 'Chasis';
-      const forkMesh = meltMeshes(fork, rel(pivot), isSpin), f = meltMeshes(front, rel(fp)), r = meltMeshes(rear, rel(rp));
-      forkMesh.name = 'Horquilla'; f.name = r.name = 'Rueda';
-      files.push({ name: 'carroceria.glb', data: await gameGLB([body], GODOT_BUDGET.body * 0.7, 0.008) }, { name: 'direccion.glb', data: await gameGLB([forkMesh], GODOT_BUDGET.fork) },
-        { name: 'rueda_delantera.glb', data: await gameGLB([f], GODOT_BUDGET.wheel) }, { name: 'rueda_trasera.glb', data: await gameGLB([r], GODOT_BUDGET.wheel) });
+      const named = (name, g) => { g.name = name; return [g]; };
+      await twice('carroceria.glb', flat => named('Chasis', meltMeshes(car, origin, o => o === fork || isSpin(o) || /^SideStand/.test(o.name), flat)), GODOT_BUDGET.body * 0.7, 0.008);
+      await twice('direccion.glb', flat => named('Horquilla', meltMeshes(fork, rel(pivot), isSpin, flat)), GODOT_BUDGET.fork);
+      await twice('rueda_delantera.glb', flat => named('Rueda', meltMeshes(front, rel(fp), undefined, flat)), GODOT_BUDGET.wheel);
+      await twice('rueda_trasera.glb', flat => named('Rueda', meltMeshes(rear, rel(rp), undefined, flat)), GODOT_BUDGET.wheel);
       fork.quaternion.copy(keep);
       radii = [fp.y - ground, rp.y - ground];
       nodes.push('[node name="Modelo" type="Node3D" parent="."]\n');
@@ -22968,8 +23122,6 @@ async function buildGodotFiles(){
       for (const [n, p, r0, steer] of [['F', fp, radii[0], true], ['R', rp, radii[1], false]])
         for (const s of [1, -1]) wheelsOut.push({ tag: n + (s > 0 ? 'L' : 'R'), x: s * 0.24, z: p.z, r: r0, steer, drive: !steer, camber: 0 });
     } else {
-      const body = meltMeshes(car, origin, o => hubs.includes(o));
-      body.name = 'Chasis';
       const calipers = [], seen = new Map(), all4 = P.isOffroad || P.isMonster || P.isBuggy || /suv/.test(CONFIG.model) || CONFIG.rally.livery !== 'none';
       for (const hub of hubs){
         const tag = hub.name.slice(6), spin = hub.children.find(o => /^WheelSpin_/.test(o.name)), p = at(hub);
@@ -22980,17 +23132,23 @@ async function buildGodotFiles(){
           c.position.set(p.x, p.y - ground, p.z);
           calipers.push(c);
         }
-        const melted = meltMeshes(spin, spin.matrixWorld);
-        melted.name = 'Rueda';
-        const data = await gameGLB([melted], GODOT_BUDGET.wheel);
+        const melt = flat => { const g = meltMeshes(spin, spin.matrixWorld, undefined, flat); g.name = 'Rueda'; return [g]; };
+        const data = await gameGLB(melt(false), GODOT_BUDGET.wheel);
         // Las ruedas iguales comparten archivo
         const twin = [...seen].find(([, d]) => d.length === data.length && d.every((b, i) => b === data[i]));
         const file = twin ? twin[0] : `rueda_${tag.toLowerCase()}.glb`;
-        if (!twin){ seen.set(file, data); files.push({ name: file, data }); }
+        if (!twin){
+          seen.set(file, data);
+          files.push({ name: file, data }, { name: 'rival_' + file, data: await gameGLB(melt(true), GODOT_BUDGET.wheel * GODOT_RIVAL, 0.05) });
+        }
         const front = tag[0] === 'F';
         wheelsOut.push({ tag, x: p.x, z: p.z, r: P.wheelR, steer: front, drive: all4 || !front, camber: hub.rotation.z, visual: file });
       }
-      files.unshift({ name: 'carroceria.glb', data: await gameGLB([body, ...calipers], GODOT_BUDGET.body, 0.006) });
+      await twice('carroceria.glb', flat => {
+        const body = meltMeshes(car, origin, o => hubs.includes(o), flat);
+        body.name = 'Chasis';
+        return flat ? [body] : [body, ...calipers];
+      }, GODOT_BUDGET.body, 0.006);
       nodes.push('[node name="Modelo" type="Node3D" parent="."]\n');
       instance('Carroceria', 'Modelo', 'carroceria.glb');
     }
@@ -23033,7 +23191,7 @@ async function buildGodotFiles(){
     }
     const midZ = wheelsOut.reduce((a, w) => a + w.z, 0) / n;
     const launch = Math.min(rough ? 7 : 11, 27.8 / +spec.zero * 1.5);
-    const nodeName = META.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Coche', script = resId('coche.gd');
+    const nodeName = META.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Coche', script = resId(shared + 'coche.gd');
     const kind = path => path.endsWith('.gd') ? 'Script' : 'PackedScene';
     const scene = `[gd_scene format=3]\n\n${res.map((path, i) => `[ext_resource type="${kind(path)}" path="${path}" id="${i + 1}"]`).join('\n')}\n\n`
       + shapes.map((s, i) => `[sub_resource type="ConvexPolygonShape3D" id="forma_${i + 1}"]\npoints = ${s}\n\n`).join('')
@@ -23041,71 +23199,77 @@ async function buildGodotFiles(){
       + `script = ${script}\npotencia_cv = ${spec.cv}.0\nvelocidad_maxima = ${spec.vmax}.0\naceleracion = ${num(launch)}\ngiro_maximo = ${P.isTruck ? 0.62 : bike ? 0.45 : 0.55}\nfrenada = ${rough ? 7.5 : 9.5}\nagarre_en_curva = ${P.isTruck || P.isMonster ? 4.5 : rough ? 6 : bike ? 7 : num(grip * 3.4)}\n`
       + (bike ? `es_moto = true\neje_direccion = ${vec(steerAxis.x, steerAxis.y, steerAxis.z)}\nradio_delantero = ${num(radii[0])}\nradio_trasero = ${num(radii[1])}\n` : '')
       + '\n' + nodes.join('\n');
-    const track = `[gd_scene format=3]
-
-[ext_resource type="PackedScene" path="coche.tscn" id="1"]
-[ext_resource type="Script" path="pista.gd" id="2"]
-[ext_resource type="Script" path="mandos.gd" id="3"]
-
-[sub_resource type="ProceduralSkyMaterial" id="cielo_material"]
-
-[sub_resource type="Sky" id="cielo"]
-sky_material = SubResource("cielo_material")
-
-[sub_resource type="Environment" id="ambiente"]
-background_mode = 2
-sky = SubResource("cielo")
-tonemap_mode = 3
-
-[node name="Pista" type="Node3D"]
-script = ExtResource("2")
-
-[node name="Ambiente" type="WorldEnvironment" parent="."]
-environment = SubResource("ambiente")
-
-[node name="Sol" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, 35, 0)
-shadow_enabled = true
-directional_shadow_max_distance = 40.0
-
-[node name="Coche" parent="." instance=ExtResource("1")]
-position = Vector3(0, 0.3, 0)
-
-[node name="Camara" type="Camera3D" parent="."]
-position = Vector3(0, 2.6, -6.5)
-
-[node name="Pantalla" type="CanvasLayer" parent="."]
-
-[node name="Mandos" type="Control" parent="Pantalla"]
-script = ExtResource("3")
-coche = NodePath("../../Coche")
-`;
-    const readme = `${META.name}
-${spec.body}, ${spec.engine}: ${spec.cv} CV, ${spec.kg} kg, ${spec.vmax} km/h, 0-100 en ${spec.zero} s
-Hecho con Parametric Car 3D Studio para Godot 4 (probado en 4.8).
-
-1. Copia la carpeta "${slug}" dentro de tu proyecto y espera a que Godot importe los modelos.
-2. Abre pista.tscn y pulsa F6 para probarlo: flechas o WASD, espacio para el freno de mano;
-   en el móvil salen los mandos en pantalla.
-3. En tu juego, arrastra coche.tscn a la escena. El vehículo avanza hacia +Z.
-
-coche.tscn   VehicleBody3D con ruedas, colisión y ajustes en el inspector
-coche.gd     conducción (cambia "mando" y "freno_de_mano" para llevarlo desde tu código)
-mandos.gd    mandos táctiles (opcional)
-pista.*      prueba (puedes borrarlos)
-
-Los materiales tienen nombre: "pintura", "techo", "cristal", "llantas", "faros" y "pilotos".
-`;
-    files.push({ name: 'coche.tscn', data: scene }, { name: 'coche.gd', data: GODOT_COCHE }, { name: 'mandos.gd', data: GODOT_MANDOS },
-      { name: 'pista.tscn', data: track }, { name: 'pista.gd', data: GODOT_PISTA }, { name: 'LEEME.txt', data: readme });
+    files.push({ name: 'coche.tscn', data: scene }, { name: 'rival.tscn', data: scene.replace(/path="([a-z_]+\.glb)"/g, 'path="rival_$1"') });
   } finally {
     if (bike) bike.rotation.z = lean;
     car.updateMatrixWorld(true);
   }
-  return { slug, files: files.map(f => ({ ...f, name: `${slug}/${f.name}` })) };
+  return { slug, spec, name: META.name, files: files.map(f => ({ ...f, name: `${slug}/${f.name}` })) };
+}
+
+const godotReadme = (title, cars) => `${title}
+${cars.map(({ name, spec }) => `${cars.length > 1 ? name + ': ' : ''}${spec.body}, ${spec.engine}, ${spec.cv} CV, ${spec.kg} kg, ${spec.vmax} km/h, 0-100 en ${spec.zero} s`).join('\n')}
+Hecho con Parametric Car 3D Studio para Godot 4 (probado en 4.8).
+
+1. Copia la carpeta dentro de tu proyecto y espera a que Godot importe los modelos.
+2. Abre pista.tscn y pulsa F6 para probar: flechas o WASD, espacio para el freno de mano;
+   en el móvil salen los mandos en pantalla.
+3. En tu juego, arrastra coche.tscn a la escena. El vehículo avanza hacia +Z.
+
+coche.tscn   el vehículo del jugador (VehicleBody3D, con sus ajustes en el inspector)
+rival.tscn   el mismo, con siete veces menos polígonos y muy pocos materiales, para llenar la pista
+coche.gd     conducción (cambia "mando" y "freno_de_mano" para llevarlo desde tu código)
+piloto.gd    piloto automático: ponlo como hijo de un vehículo y dale una ruta Path3D cerrada
+mandos.gd    mandos táctiles (opcional)
+pista.*      prueba (puedes borrarlos)
+${cars.length > 1 ? 'flota.gd     lista de todos los vehículos, para elegir uno o sacarlo al azar\n' : ''}
+Los materiales de coche.tscn tienen nombre: "pintura", "techo", "cristal", "llantas", "faros" y "pilotos".
+`;
+const godotCommon = () => [{ name: 'coche.gd', data: GODOT_COCHE }, { name: 'piloto.gd', data: GODOT_PILOTO }, { name: 'mandos.gd', data: GODOT_MANDOS }, { name: 'pista.gd', data: GODOT_PISTA }];
+
+// Todo el garaje en un solo zip, con los scripts en común y una lista para elegir coche
+let fleetRun = null;
+async function exportFleet(){
+  const btn = $('btnFleet');
+  if (fleetRun){ fleetRun.stop = true; btn.textContent = 'Parando…'; return; }
+  if (!GARAGE.length) return;
+  if (showroomMode) toggleShowroom();
+  keepEdits();
+  const run = fleetRun = { stop: false }, back = snapshot(), list = GARAGE.map(cleanEntry), cars = [], files = [], taken = new Set();
+  let failed = 0;
+  try {
+    for (const [i, entry] of list.entries()){
+      btn.textContent = `✕ Parar (${i + 1} de ${list.length})`;
+      await new Promise(r => setTimeout(r, 30));
+      if (run.stop) break;
+      try {
+        Object.assign(CONFIG, clone(entry.cfg), { selectedZone: CONFIG.selectedZone });
+        META = { ...entry.meta };
+        updateMaterials();
+        buildCar();
+        dirty = false;
+        settleReveal();
+        const made = await buildGodotFiles('../', taken);
+        cars.push(made);
+        files.push(...made.files);
+      } catch (err){ console.error(err); failed++; }
+    }
+    if (run.stop || !cars.length){ toast(run.stop ? 'Exportación parada' : 'No se pudo exportar el garaje'); return; }
+    const dir = 'garaje/', [first, second = first] = cars;
+    const all = [...files, ...godotCommon(), { name: 'flota.gd', data: GODOT_FLOTA(cars) },
+      { name: 'pista.tscn', data: GODOT_PISTA_TSCN(`${first.slug}/coche.tscn`, `${second.slug}/rival.tscn`) }, { name: 'LEEME.txt', data: godotReadme('Mi garaje', cars) }];
+    const zip = zipFiles(all.map(f => ({ ...f, name: dir + f.name })));
+    if (await downloadBytes(zip, 'garaje_godot.zip') !== 'declined')
+      toast(`🎮 ${cars.length} ${cars.length === 1 ? 'vehículo listo' : 'vehículos listos'} para Godot${failed ? ` (${failed} no se pudieron exportar)` : ''}`);
+  } finally {
+    fleetRun = null;
+    stage(back, { reveal: false, frame: false });
+    renderGarage();
+  }
 }
 
 async function exportGodot(){
+  if (fleetRun) return;
   if (showroomMode){ toast('Elige antes un coche del showroom'); return; }
   const btn = $('btnExportGodot');
   btn.disabled = true;
@@ -23114,8 +23278,9 @@ async function exportGodot(){
   if (dirty){ dirty = false; buildCar(); }
   await new Promise(r => setTimeout(r, 30));      // que se pinte el aviso antes del trabajo pesado
   try {
-    const { slug, files } = await buildGodotFiles();
-    const zip = zipFiles(files);
+    const made = await buildGodotFiles(), { slug } = made;
+    const zip = zipFiles([...made.files, ...[...godotCommon(), { name: 'pista.tscn', data: GODOT_PISTA_TSCN('coche.tscn', 'rival.tscn') },
+      { name: 'LEEME.txt', data: godotReadme(made.name, [made]) }].map(f => ({ ...f, name: `${slug}/${f.name}` }))]);
     const how = await downloadBytes(zip, `${slug}_godot.zip`);
     setStatus(how === 'declined' ? 'Descarga cancelada' : `✓ Listo para Godot: ${(zip.size / 1e6).toFixed(1).replace('.', ',')} MB`);
   } catch (err){

@@ -20,7 +20,8 @@ También puedes abrir directamente `Parametric Car 3D Studio (2).html` en el nav
 - **Garaje**: tus favoritos se guardan en este navegador.
 - **Compartir**: enlace al coche exacto, retoques incluidos, o un cromo en PNG con su ficha y su rareza.
 - **Carretera**, siete ambientes de luz, showroom y exportación a GLB.
-- **Para Godot 4**: un zip con el coche de pantalla listo para conducir en un juego de móvil (modelo de 40.000 a 80.000 triángulos, `VehicleBody3D` con la física de su ficha, mandos táctiles y pista de prueba).
+- **Para Godot 4**: un zip con el coche de pantalla listo para conducir en un juego de móvil: versión de jugador (40.000 a 80.000 triángulos), versión ligera para rivales, `VehicleBody3D` con la física de su ficha, mandos táctiles, piloto automático y pista de prueba.
+- **Garaje para Godot**: lo mismo con todos los coches guardados, en un solo zip con `flota.gd` para elegir uno o sacarlo al azar.
 
 | Tecla | Acción | Tecla | Acción |
 |---|---|---|---|
