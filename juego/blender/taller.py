@@ -29,6 +29,19 @@ mat('lona', 'hessian_230', (.92, .8, .62), escala=1.2); mat('trapo_rojo', 'hessi
 mat('luz', color=(1, .55, .2), emite=4); mat('luz_roja', color=(1, .12, .05), emite=5); mat('laton', color=(.8, .6, .25), metal=.8, rug=.35); mat('verde_militar', 'green_metal_rust', escala=.8); mat('hollin', color=(.12, .1, .09), rug=1)
 
 
+def pintura(n, color, desgaste=.06, rug=.5, escala=3.0, polvo=.25, metal=0):
+    """Chapa pintada: el tono es el pedido y las manchas, los desconchones y el óxido salen de fotos de Poly Haven"""
+    import numpy as np
+    def foto(t, l=512):
+        im = bpy.data.images.load(f'{TEX}/{t}/diff.jpg'); im.scale(l, l); a = np.array(im.pixels[:], 'f4').reshape(l, l, 4)[..., :3]; bpy.data.images.remove(im); return a
+    m = foto('plastered_wall').mean(-1); m = m / m.mean(); r = foto('rusty_painted_metal'); g = foto('concrete_wall_008').mean(-1); o = foto('rust_coarse_01'); q = foto('rusty_metal_02').mean(-1)
+    c = np.array(color, 'f4') * np.clip(1 + (m - 1) * 1.1 + (g / g.mean() - 1) * .35, .5, 1.25)[..., None]
+    c = c + (np.array([.60, .47, .34], 'f4') - c) * (np.clip((g - np.quantile(g, .45)) * 3, 0, 1) * polvo)[..., None]
+    if desgaste: b = np.clip((q - np.quantile(q, 1 - desgaste)) * 14, 0, 1)[..., None]; c = c + (o - c) * b
+    im = bpy.data.images.new('pint_' + n, 512, 512); im.pixels = np.concatenate([np.clip(c, 0, 1), np.ones((512, 512, 1), 'f4')], -1).ravel(); im.pack()
+    x = bpy.data.materials.new(n); x.use_nodes = True; t = x.node_tree; b = t.nodes['Principled BSDF']; i = t.nodes.new('ShaderNodeTexImage'); i.image = im; t.links.new(i.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rug; b.inputs['Metallic'].default_value = metal; MATS[n] = (x, escala)
+
+
 class P:
     def __init__(s, n): s.n = n; s.bm = bmesh.new(); s.m = []; s.uv = s.bm.loops.layers.uv.new('UVMap'); s.rnd = random.Random(n)
     def _pon(s, antes, m, suave=False):
@@ -68,6 +81,14 @@ class P:
             for i in range(k): b.faces.new((aba[i], aba[i + 1], arr[i + 1], arr[i]))
             bmesh.ops.solidify(b, geom=b.faces[:], thickness=.02)
         return s.haz(f, Matrix.Translation(c) @ Matrix.Rotation(rot, 4, 'Z'), m)
+    def perfil(s, pts, a, b, m, eje='x', suave=False):
+        """Silueta plana [(y, z)...] con grosor de a hasta b en x (o [(x, z)...] en y)"""
+        def f(k):
+            v = [[k.verts.new((e, p, z) if eje == 'x' else (p, e, z)) for p, z in pts] for e in (a, b)]; n = len(pts)
+            k.faces.new(v[0]); k.faces.new(v[1][::-1])
+            for i in range(n): k.faces.new((v[0][i], v[1][i], v[1][(i + 1) % n], v[0][(i + 1) % n]))
+            bmesh.ops.recalc_face_normals(k, faces=k.faces[:])
+        return s.haz(f, Matrix(), m, suave)
     def fin(s, uvm=None):
         s.bm.normal_update()
         for f in s.bm.faces:
@@ -78,3 +99,23 @@ class P:
         o = bpy.data.objects.new(s.n, me); bpy.context.scene.collection.objects.link(o); return o
 
 
+
+
+def torno(p, perfil, m, c=(0, 0, 0), n=16, rot=None):
+    """Vasija de revolución: perfil = [(radio, altura)...]"""
+    def f(b):
+        v = [[b.verts.new((math.cos(i * math.tau / n) * r, math.sin(i * math.tau / n) * r, z)) for i in range(n)] for r, z in perfil]
+        for k in range(len(perfil) - 1):
+            for i in range(n): b.faces.new((v[k][i], v[k][(i + 1) % n], v[k + 1][(i + 1) % n], v[k + 1][i]))
+    return p.haz(f, Matrix.Translation(c) @ (rot or Matrix()), m, True)
+
+
+def letras(o, lineas, m='letra'):
+    """Texto en relieve pegado a la cara -Y: [(texto, x, y, z, tamaño)]"""
+    obs = []
+    for tx, x, y, z, e in lineas:
+        c = bpy.data.curves.new('t', 'FONT'); c.body = tx; c.size = e; c.align_x = 'CENTER'; c.resolution_u = 2; k = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(k)
+        me = bpy.data.meshes.new_from_object(k.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(k); me.transform(Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X')); me.materials.clear(); me.materials.append(MATS[m][0]); q = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(q); obs.append(q)
+    bpy.ops.object.select_all(action='DESELECT')
+    for q in obs: q.select_set(True)
+    o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return o

@@ -25,11 +25,14 @@ También admite mando.
 
 ## Misiones
 
+- **Presentación, el tren del Tinto** (`mision_tren.gd`, punto 9): 50 segundos de tren minero junto al río antes del apocalipsis. Un toque la salta.
 - **Prólogo, el Último Día** (`mision_corta.gd`, puntos 10 a 12): Corta Atalaya antes del apocalipsis. Darian baja a una excavación romana y sobrevive en su galería.
 - **1. Las llaves del infierno** (`mision.gd`): el robo del Ceniza Z.
 - **2. Lo que quedó abajo** (`mision_corta.gd`, puntos 20 y 21): once años después, la misma corta en manos de Los Últimos.
 
 `corta.gd` levanta la corta en sus dos versiones; el relieve lo genera `blender/corta_relieve.py` y las piezas `blender/corta.py` (materiales comunes en `blender/taller.py`).
+
+`rio.gd` monta el valle del Tinto: relieve y plantas de `blender/rio_relieve.py`, tren, puente y estación de `blender/tren.py`, tarjetas de plantas escaneadas de `blender/plantas.py`. `blender/coches.py` modela el todoterreno minero, su versión tomada por Los Últimos y la rueda de tacos de los rivales.
 
 ## Riotinto de verdad
 
@@ -43,7 +46,13 @@ Lo que cuentan los personajes está documentado:
 
 Licencias del juego: el poblado romano y esos hallazgos son de Corta del Lago, no de Corta Atalaya; la galería, la excavación y el refugio son inventados. La corta está a escala reducida: 500 × 380 × 110 m.
 
+El tren:
+- La línea se inauguró en 1875 y cerró en 1984: [Wikipedia](https://en.wikipedia.org/wiki/Riotinto_Railway). El tren turístico circula desde 1994: [Wikipedia](https://en.wikipedia.org/wiki/Tourist_Mining_Train).
+- La locomotora n.º 14 es una Beyer Peacock de 1875: [International Steam](https://internationalsteam.co.uk/trains/spain02.htm), [Turismo de Andalucía](https://www.andalucia.org/blog/post/riotinto-destino-de-la-ruta-europea-del-patrimonio-industrial/).
+- El tren, el puente, la estación y el valle del juego son recreaciones inspiradas en los reales, no réplicas a escala.
+
 ## Pruebas
+- `presentacion.tscn`: pasa la presentación entera (o la salta con `salta`) y comprueba que enlaza con el prólogo. `fotos_tren.tscn` y `coche.tscn` sacan fotos.
 
 ```
 godot --headless --path . --fixed-fps 60 res://pruebas/bot.tscn -- /tmp 0      # un bot juega la misión entera
@@ -55,5 +64,6 @@ godot --headless --path . --fixed-fps 60 res://pruebas/flujo.tscn             # 
 ```
 
 ## Procedencia
+- El valle, el tren y los coches nuevos usan fotos de [Poly Haven](https://polyhaven.com) (CC0): `cliff_side`, `dry_ground_rocks`, `forest_leaves_02`, `terrain_red_01`, `quarry_wall`, `terracotta_tiles_02`, `weathered_planks`, entre otras; y las plantas `pine_sapling_small`, `island_tree_02`, `searsia_lucida` y arbustos.
 
 Coches: Vektor Fábrica (este repositorio). Relieve, rocas y muelle: Mundos 2.0; formaciones de GeoloJS (MIT, `LICENCIA-geolojs.txt`). Personajes: Armaduras GLB. Texturas, cielo, rocas escaneadas y objetos (barriles, neumáticos, pistola, generador…): Poly Haven (CC0), algunas a través de Mundos 2.0. Animaciones: Universal Animation Library de Quaternius (CC0). Letras: Black Ops One y Barlow Condensed (OFL, en `fuentes/`). Cielo de día: kloofendal_48d_partly_cloudy_puresky, de Poly Haven (CC0). Hojas de pino: Mundos 2.0.

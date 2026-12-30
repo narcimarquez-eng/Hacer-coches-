@@ -9,7 +9,9 @@ func _ready() -> void:
 	Juego.limpia()
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # solo lo que se mueve con la física
 	var p: int = Juego.punto if Juego.saltar_menu else 0
-	if p >= 10:
+	if p == 9:
+		Juego.mundo = Rio.new()
+	elif p >= 10:
 		var c := Corta.new()
 		c.antes = p < 20
 		Juego.mundo = c
@@ -25,9 +27,9 @@ func _ready() -> void:
 	Juego.jugador = j
 	m.add_child(j)
 	j.global_position = m.suelo(m.inicio + Vector3(1.5, 0, 4.5)) + Vector3.UP * 0.1
-	if p < 10:
+	if p < 9:
 		_furgoneta(m)
-	var mi: Mision = Mision.new() if p < 10 else MisionCorta.new()
+	var mi: Mision = Mision.new() if p < 9 else (MisionTren.new() if p == 9 else MisionCorta.new())
 	Juego.mision = mi
 	add_child(mi)
 	# Compila los sombreadores del combate antes de jugar, tras la pantalla negra
@@ -58,7 +60,7 @@ func _process(delta: float) -> void:
 
 ## Partida nueva: el prólogo ocurre en otro mapa, once años antes
 func _nueva() -> void:
-	Juego.guarda("punto", 10)
+	Juego.guarda("punto", 9)
 	Juego.guarda("tiempo", 0.0)
 	Juego.mision.reintenta()
 

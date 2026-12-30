@@ -277,6 +277,8 @@ func _vuelca_montones() -> void:
 			mm.set_instance_transform(i, l[i])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
+		if clave.ends_with("/traviesa"):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if clave.begins_with("ruta"):
 			mi.visibility_range_end = 420.0
 		add_child(mi)

@@ -487,7 +487,7 @@ func portada(empieza: Callable, sigue: Callable) -> void:
 func _misiones(vuelve: Callable) -> void:
 	var v := _pagina(0.75)
 	_rotulo(v, "MISIONES", 54, NARANJA, titular)
-	for q in [["Prólogo: el Último Día", 10], ["1. Las llaves del infierno", 0], ["2. Lo que quedó abajo", 20], ["Carretera libre", 3]]:
+	for q in [["Presentación: el tren del Tinto", 9], ["Prólogo: el Último Día", 10], ["1. Las llaves del infierno", 0], ["2. Lo que quedó abajo", 20], ["Carretera libre", 3]]:
 		_boton(v, q[0], func() -> void:
 			Juego.guarda("punto", q[1])
 			Juego.mision.reintenta())

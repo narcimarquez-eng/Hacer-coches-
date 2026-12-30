@@ -136,7 +136,7 @@ func _prologo(punto: int) -> void:
 	var t := c._en_ruta(9, -1.5)
 	if punto >= 11:
 		t = c.campo * Transform3D(Basis(), Vector3(0, 0, 2))
-	_coche("todoterreno", t, "Subir al todoterreno")
+	_coche("minero", t, "Subir al todoterreno")
 	j.global_position = ceniza.global_position + ceniza.global_basis.x * 3.0 + Vector3.UP * 0.2
 	if punto >= 11:
 		ceniza.get_meta("puerta").activo = false
@@ -364,7 +364,7 @@ func _regreso(punto: int) -> void:
 	j.molotovs = 3
 	var t := c._en_ruta(9, -1.5)
 	if punto >= 21:
-		t = c._en_ruta(m.ruta.size() - 12, 0.0)
+		t = c._en_ruta(m.ruta.size() - 8, 0.0)
 	_coche("ceniza_z", t, "Subir al Ceniza Z")
 	j.global_position = ceniza.global_position + ceniza.global_basis.x * 2.6 + Vector3.UP * 0.2
 	j.mira_a(Vector3(-10, 70, 0) if punto < 21 else c.campo * Vector3(8, 2, -8))
@@ -440,8 +440,8 @@ func _cuenta() -> void:
 
 func _arcon() -> void:
 	fase = "arcon"
-	# El coche espera ya mirando cuesta arriba
-	var t := c._en_ruta(m.ruta.size() - 14, 0.0, PI)
+	# El coche espera ya mirando cuesta arriba, en llano: al talud de la rampa no se sube a pie
+	var t := c._en_ruta(m.ruta.size() - 8, 0.0, PI)
 	ceniza.global_transform = Transform3D(t.basis, t.origin + Vector3.UP * 0.6)
 	ceniza.linear_velocity = Vector3.ZERO
 	ceniza.angular_velocity = Vector3.ZERO

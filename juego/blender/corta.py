@@ -3,31 +3,11 @@ La rama de pino (Mundos 2.0) lleva transparencia: el juego la pone desde textura
 from taller import *
 import numpy as np
 PINO = sys.argv[3]
-mat('amarillo', color=(.90, .62, .12), rug=.6); mat('blanco_chapa', 'cracked_concrete_wall', (1, .98, .94), escala=5); mat('caliza', 'limestone_rock', (.95, .86, .74), escala=2)
+pintura('amarillo', (.86, .60, .10), .07, .55); mat('blanco_chapa', 'cracked_concrete_wall', (1, .98, .94), escala=5); mat('caliza', 'limestone_rock', (.95, .86, .74), escala=2)
 mat('rojo_caseta', 'rusty_painted_metal', (.85, .3, .22), escala=3); mat('barro', color=(.66, .34, .2), rug=.8); mat('barro_claro', color=(.76, .5, .34), rug=.85); mat('cuerda', color=(.9, .88, .8)); mat('negro_puro', color=(0, 0, 0), rug=1); mat('azul_lona', 'hessian_230', (.35, .55, .8), escala=1.2)
 mat('letra', color=(.95, .93, .88)); mat('panel', color=(.17, .23, .26), rug=.7); mat('cristal', color=(.12, .17, .2), rug=.1); mat('pantalla', color=(.5, .75, .9), emite=1.2); mat('llama', color=(1, .62, .2), emite=6); mat('naranja', color=(.95, .38, .08)); mat('madera_vieja', 'weathered_planks', (.62, .5, .4), escala=1.6)
 hoja = bpy.data.materials.new('pino_hoja'); hoja.use_nodes = True; t = hoja.node_tree; im = bpy.data.images.load(PINO); im.scale(64, 64); x = t.nodes.new('ShaderNodeTexImage'); x.image = im; b = t.nodes['Principled BSDF']; t.links.new(x.outputs[0], b.inputs['Base Color']); t.links.new(x.outputs[1], b.inputs['Alpha']); b.inputs['Roughness'].default_value = 1; MATS['pino_hoja'] = (hoja, 1)
 mat('corteza', 'bark_brown_02', escala=1.2)
-
-
-def torno(p, perfil, m, c=(0, 0, 0), n=16, rot=None):
-    """Vasija de revolución: perfil = [(radio, altura)...]"""
-    def f(b):
-        v = [[b.verts.new((math.cos(i * math.tau / n) * r, math.sin(i * math.tau / n) * r, z)) for i in range(n)] for r, z in perfil]
-        for k in range(len(perfil) - 1):
-            for i in range(n): b.faces.new((v[k][i], v[k][(i + 1) % n], v[k + 1][(i + 1) % n], v[k + 1][i]))
-    return p.haz(f, Matrix.Translation(c) @ (rot or Matrix()), m, True)
-
-
-def letras(o, lineas, m='letra'):
-    """Texto en relieve pegado a la cara -Y: [(texto, x, y, z, tamaño)]"""
-    obs = []
-    for tx, x, y, z, e in lineas:
-        c = bpy.data.curves.new('t', 'FONT'); c.body = tx; c.size = e; c.align_x = 'CENTER'; c.resolution_u = 2; k = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(k)
-        me = bpy.data.meshes.new_from_object(k.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(k); me.transform(Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X')); me.materials.clear(); me.materials.append(MATS[m][0]); q = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(q); obs.append(q)
-    bpy.ops.object.select_all(action='DESELECT')
-    for q in obs: q.select_set(True)
-    o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return o
 
 
 # ---------- Volquete minero (como los de la foto): 10 m de largo ----------

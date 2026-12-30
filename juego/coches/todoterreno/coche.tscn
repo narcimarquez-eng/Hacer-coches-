@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="rival_carroceria.glb" id="1"]
-[ext_resource type="PackedScene" path="rival_rueda_fr.glb" id="2"]
-[ext_resource type="PackedScene" path="rival_rueda_fl.glb" id="3"]
+[ext_resource type="PackedScene" path="res://coches/rueda_tacos.glb" id="2"]
 [ext_resource type="Script" path="res://scripts/coche.gd" id="4"]
 
 [sub_resource type="ConvexPolygonShape3D" id="forma_1"]
@@ -48,6 +47,7 @@ damping_compression = 2.0396
 damping_relaxation = 2.8045
 
 [node name="Modelo" parent="Rueda_FR" instance=ExtResource("2")]
+transform = Transform3D(-0.9941, 0, 0, 0, 0.9941, 0, 0, 0, -0.9941, 0, 0, 0)
 
 [node name="Rueda_RR" type="VehicleWheel3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9501, 0.6234, -1.4963)
@@ -64,6 +64,7 @@ damping_compression = 2.0396
 damping_relaxation = 2.8045
 
 [node name="Modelo" parent="Rueda_RR" instance=ExtResource("2")]
+transform = Transform3D(-0.9941, 0, 0, 0, 0.9941, 0, 0, 0, -0.9941, 0, 0, 0)
 
 [node name="Rueda_FL" type="VehicleWheel3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9501, 0.6234, 1.5242)
@@ -79,7 +80,8 @@ suspension_max_force = 70200.0
 damping_compression = 2.0396
 damping_relaxation = 2.8045
 
-[node name="Modelo" parent="Rueda_FL" instance=ExtResource("3")]
+[node name="Modelo" parent="Rueda_FL" instance=ExtResource("2")]
+transform = Transform3D(0.9941, 0, 0, 0, 0.9941, 0, 0, 0, 0.9941, 0, 0, 0)
 
 [node name="Rueda_RL" type="VehicleWheel3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9501, 0.6234, -1.4963)
@@ -95,4 +97,5 @@ suspension_max_force = 70200.0
 damping_compression = 2.0396
 damping_relaxation = 2.8045
 
-[node name="Modelo" parent="Rueda_RL" instance=ExtResource("3")]
+[node name="Modelo" parent="Rueda_RL" instance=ExtResource("2")]
+transform = Transform3D(0.9941, 0, 0, 0, 0.9941, 0, 0, 0, 0.9941, 0, 0, 0)

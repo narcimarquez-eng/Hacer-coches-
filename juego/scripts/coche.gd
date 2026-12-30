@@ -54,6 +54,8 @@ func _ready() -> void:
 	for malla: MeshInstance3D in _modelo.find_children("*", "MeshInstance3D", true, false):
 		for i in malla.mesh.get_surface_count():
 			var material := malla.mesh.surface_get_material(i)
+			if material is BaseMaterial3D and malla.mesh.resource_path.contains("/camion/"):
+				material.cull_mode = BaseMaterial3D.CULL_DISABLED # su cabina trae caras del revés
 			if material is BaseMaterial3D and material.resource_name == "pilotos":
 				var copia: BaseMaterial3D = material.duplicate()
 				malla.set_surface_override_material(i, copia)

@@ -51,3 +51,11 @@ def musica(n, bpm, comp, fuerte):
         if c % 2: x = t(p * 3); f = r * (6 if c % 4 == 1 else 4.756); pon(pb(np.tanh(3 * np.sin(2 * np.pi * (f + 3 * np.sin(2 * np.pi * 5 * x)) * x)), 1100) * np.clip(x * 4, 0, 1) * np.exp(-x * 1.2) * (.22 if fuerte else .3), c * 4 * p + p)
     k = int(F * L); y[:len(y) - k] += y[k:]; y = y[:k]; guarda(n, y, .7); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', n + '.wav', '-c:a', 'libvorbis', '-q:a', '3', n + '.ogg'], check=True); os.remove(n + '.wav')
 musica('musica_calma', 80, 8, False); musica('musica_accion', 138, 16, True)
+# Tren de vapor: un golpe de escape (el juego lo repite al ritmo de la rueda), traqueteo y silbato
+guarda('escape', pb(pa(R(.42), 180), 2600) * np.minimum(t(.42) * 45, 1) * E(.42, 9) + pb(R(.42), 260) * E(.42, 12) * 1.4, .75)
+x = np.zeros(int(F * 1.6)) 
+for a, v in ((.02, 1), (.16, .8), (.82, 1), (.96, .8)): c = (np.sin(2 * np.pi * 74 * t(.2)) * E(.2, 26) * 1.2 + pb(R(.2), 900) * E(.2, 40)) * v; x[int(F * a):int(F * a) + len(c)] += c
+guarda('traqueteo', x + pb(R(1.6), 320) * .22, .6)
+u = t(2.3); sil = sum(np.sin(2 * np.pi * f * (1 + .012 * np.exp(-u * 9)) * u + .5 * np.sin(2 * np.pi * 5.3 * u)) * a for f, a in ((622, 1), (784, .8), (932, .6), (1244, .2))) + pa(R(2.3), 1500) * .5
+guarda('silbato', eco(sil * np.clip(u * 9, 0, 1) * np.clip((2.3 - u) * 5, 0, 1), .23, .35, 4, 1.4), .6)
+g3 = R(6.0); guarda('rio', bucle(pa(pb(g3, 1500), 250) * (1 + .4 * np.sin(2 * np.pi * t(6.0) / 2)) + pb(R(6.0), 300) * .3, .8), .35)

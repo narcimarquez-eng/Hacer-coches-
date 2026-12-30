@@ -159,7 +159,7 @@ func lee(clave: String, por_defecto: Variant) -> Variant:
 ## Malla de la utilería por su nombre
 func malla(nombre: String) -> Mesh:
 	# Las piezas de la corta solo se cargan si hacen falta
-	for ruta in ["res://escenario/utileria.glb", "res://escenario/rocas.glb", "res://escenario/polyhaven.glb", "res://escenario/corta_piezas.glb"]:
+	for ruta in ["res://escenario/utileria.glb", "res://escenario/rocas.glb", "res://escenario/polyhaven.glb", "res://escenario/corta_piezas.glb", "res://escenario/tren.glb"]:
 		if _utileria.has(nombre):
 			break
 		if not _utileria.has(ruta):
