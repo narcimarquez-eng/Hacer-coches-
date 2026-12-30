@@ -17,6 +17,7 @@ var sol: DirectionalLight3D
 var _hojas: Array[Node3D] = []
 var _montones := {}
 var _solido: StaticBody3D
+var _menudo: StaticBody3D ## cajas, bidones y postes: paran al cuerpo, no a la cámara
 var _azar := RandomNumberGenerator.new()
 
 
@@ -33,8 +34,11 @@ func _ready() -> void:
 	inicio = Vector3(d.inicio[0], d.inicio[1], d.inicio[2])
 	campo = Transform3D(Basis(Vector3.UP, atan2(28, 26)), Vector3(d.campo[0], d.campo[1], d.campo[2]))
 	_solido = StaticBody3D.new()
-	_solido.collision_layer = Juego.CAPA_MUNDO
+	_solido.collision_layer = Juego.CAPA_MUNDO | Juego.CAPA_CAMARA
 	add_child(_solido)
+	_menudo = StaticBody3D.new()
+	_menudo.collision_layer = Juego.CAPA_MUNDO
+	add_child(_menudo)
 	_cielo()
 	_terreno()
 	_carretera()
@@ -268,7 +272,7 @@ func caja(t: Transform3D, tam: Vector3) -> void:
 	b.size = tam
 	c.shape = b
 	c.transform = t
-	_solido.add_child(c)
+	(_menudo if tam.y < 1.8 or maxf(tam.x, tam.z) < 0.6 else _solido).add_child(c)
 
 
 var _formas := {}

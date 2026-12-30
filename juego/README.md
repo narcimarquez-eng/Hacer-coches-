@@ -28,6 +28,7 @@ También admite mando.
 ```
 godot --headless --path . --fixed-fps 60 res://pruebas/bot.tscn -- /tmp 0      # un bot juega la misión entera
 godot --headless --path . --fixed-fps 60 res://pruebas/punteria.tscn -- /tmp       # apuntar con el dedo: seguimiento, tirón y retroceso
+godot --headless --path . --fixed-fps 90 res://pruebas/camara.tscn              # andar y apuntar a la vez sin tirones
 godot --headless --path . --fixed-fps 60 res://pruebas/flujo.tscn             # toques, pausa, muerte, reintento, modo libre
 ```
 

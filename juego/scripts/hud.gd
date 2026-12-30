@@ -26,6 +26,7 @@ var _golpe := 0.0
 var _obj_t := 0.0
 var _retratos := {}
 # Táctil
+var _donde := {} ## índice -> última posición del dedo
 var _dedos := {} ## índice -> botón, "palanca" o "mirada"
 var _centro := Vector2.ZERO
 var _palanca := Vector2.ZERO
@@ -313,6 +314,7 @@ func _input(e: InputEvent) -> void:
 		if not e.pressed:
 			_suelta(e.index)
 		elif Juego.control and j and _menu == null:
+			_donde[e.index] = e.position
 			var s := lienzo.size
 			for b in _botones(s, j):
 				if b[1].distance_to(e.position) < b[2] + 10:
@@ -325,7 +327,11 @@ func _input(e: InputEvent) -> void:
 					else:
 						Input.action_press(b[0])
 					return
-			if e.position.x < s.x * 0.42 and not "palanca" in _dedos.values():
+			if e.position.x < s.x * 0.42:
+				# Si se perdió el aviso de soltar el dedo anterior, este toma la palanca
+				for k in _dedos.keys():
+					if _dedos[k] == "palanca":
+						_dedos.erase(k)
 				_dedos[e.index] = "palanca"
 				_centro = e.position.clamp(Vector2(100, 200), Vector2(s.x, s.y - 100))
 				_mueve_palanca(e.position)
@@ -335,8 +341,12 @@ func _input(e: InputEvent) -> void:
 		match _dedos[e.index]:
 			"palanca":
 				_mueve_palanca(e.position)
-			"mirada", "disparar":
-				j.arrastra(e.relative)
+			"mirada", "disparar", "apuntar":
+				# Cada dedo lleva su propia cuenta: algunos navegadores mezclan los recorridos
+				var rel: Vector2 = e.position - _donde.get(e.index, e.position)
+				if rel.length() < 160.0:
+					j.arrastra(rel)
+		_donde[e.index] = e.position
 
 
 func _mueve_palanca(p: Vector2) -> void:
@@ -475,7 +485,7 @@ func _controles(vuelve: Callable) -> void:
 	var v := _pagina(0.88)
 	_rotulo(v, "CONTROLES", 54, NARANJA, titular)
 	if Juego.tactil:
-		_rotulo(v, "Palanca izquierda: andar. Empújala a fondo para correr.\nArrastra por la derecha: mirar. También mientras disparas.\nFUEGO y MIRA siguen solos al enemigo que tengas cerca de la mira; da un tirón para cambiar a otro o soltarlo.\nRODAR esquiva las balas. En Pausa puedes cambiar la sensibilidad y la ayuda.\nEn coche: la palanca gira, GAS y FRENO aparte, FUEGO apunta solo al coche que tengas delante de la mira.", 26)
+		_rotulo(v, "Palanca izquierda: andar. Empújala a fondo para correr.\nArrastra por la derecha: mirar. También mientras disparas.\nFUEGO y MIRA siguen solos al enemigo que tengas cerca de la mira; arrastra hacia otro para cambiar.\nRODAR esquiva las balas. En Pausa puedes cambiar la sensibilidad y la ayuda.\nEn coche: la palanca gira, GAS y FRENO aparte, FUEGO apunta solo al coche que tengas delante de la mira.", 26)
 	else:
 		_rotulo(v, "WASD: moverse o conducir      Ratón: mirar\nClic izquierdo: disparar      Clic derecho: apuntar\nMayús: correr      Espacio: rodar o freno de mano\nR: recargar      Q o rueda: cambiar de arma      G: molotov\nE: usar, subir y bajar del coche      Esc: pausa\nTambién funciona con mando.", 26)
 	_boton(v, "Volver", vuelve)

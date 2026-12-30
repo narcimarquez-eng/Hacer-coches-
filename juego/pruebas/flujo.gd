@@ -62,7 +62,8 @@ func _ready() -> void:
 			bien("la palanca anda %.1f m" % p0.distance_to(j.global_position), p0.distance_to(j.global_position) > 3.0)
 			var g := j.giro
 			toca(1, Vector2(s.x * 0.6, s.y * 0.4), true)
-			arrastra(1, Vector2(s.x * 0.7, s.y * 0.4), Vector2(120, 0))
+			arrastra(1, Vector2(s.x * 0.6 + 90, s.y * 0.4), Vector2(90, 0))
+			await espera(0.3)
 			bien("arrastrar mira a la vez", absf(j.giro - g) > 0.2)
 			toca(1, Vector2.ZERO, false)
 			toca(2, Vector2(s.x - 130, s.y - 150), true)

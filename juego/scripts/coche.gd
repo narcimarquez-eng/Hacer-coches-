@@ -39,6 +39,7 @@ var _batalla := 2.7
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	var ejes := []
 	for hijo in get_children():
 		if hijo is VehicleWheel3D:

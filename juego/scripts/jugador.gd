@@ -10,12 +10,18 @@ var cargadores := {} ## arma -> balas puestas
 var reserva := {}
 var molotovs := 0
 var cerca: Node3D ## con qué se puede interactuar
-var _brazo: SpringArm3D
+var _lejos := 3.7 ## distancia de la cámara, ya suavizada
+var _empuje := 0.0
+var _ancla := Vector3.INF
+var _bola := SphereShape3D.new()
+var _dedo := Vector2.ZERO ## giro del dedo que falta por aplicar
+var _intencion := Vector2.ZERO
+var _manda_dedo := 0.0 ## segundos en que el dedo manda sobre el seguimiento
+var _ritmo := Vector2.ZERO ## velocidad con que la mira sigue al enemigo
 var _cam: Camera3D
 var _tiembla := 0.0
 var _patada := Vector2.ZERO ## retroceso: solo mueve la imagen y vuelve solo a su sitio
 var fijado: Node3D ## enemigo que sigue la mira en táctil y con mando
-var _tiron := Vector2.ZERO ## arrastre acumulado contra el seguimiento
 var _suelto := 0.0 ## segundos sin volver a fijar tras soltarse a propósito
 var _hombro := 0.75
 var _espera := 0.0
@@ -39,20 +45,14 @@ func _ready() -> void:
 	vida = 140.0
 	vida_maxima = 140.0
 	monta(NOMBRE)
-	_brazo = SpringArm3D.new()
-	_brazo.top_level = true
-	_brazo.collision_mask = Juego.CAPA_MUNDO
-	_brazo.margin = 0.12
-	var bola := SphereShape3D.new()
-	bola.radius = 0.18
-	_brazo.shape = bola
-	_brazo.add_excluded_object(get_rid())
-	add_child(_brazo)
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	_bola.radius = 0.2
 	_cam = Camera3D.new()
+	_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_cam.top_level = true
 	_cam.far = 1100.0
 	_cam.near = 0.08
-	_brazo.add_child(_cam)
-	_brazo.spring_length = 3.2
+	add_child(_cam)
 	Juego.camara = _cam
 
 
@@ -68,6 +68,8 @@ func mira_a(p: Vector3) -> void:
 
 
 func tiembla(cuanto: float) -> void:
+	if Input.is_action_pressed("apuntar"):
+		cuanto *= 0.5
 	_tiembla = maxf(_tiembla, cuanto)
 
 
@@ -83,32 +85,28 @@ func arrastra(rel: Vector2) -> void:
 	if Input.is_action_pressed("apuntar") and coche == null:
 		k *= 0.6
 	if fijado:
-		# El temblor del pulgar no despega la mira; un tirón claro cambia de enemigo o la suelta
-		_tiron += rel * k
-		if _tiron.length() > 0.13:
-			var antes := fijado
-			fijado = _busca_enemigo(1.0, _tiron.x, antes)
-			_tiron = Vector2.ZERO
-			if fijado == null:
-				_suelto = 0.7
-		return
-	if coche == null and _busca_enemigo(0.09):
+		# El dedo siempre mueve la mira; el seguimiento solo afloja mientras tanto
+		k *= 0.75
+		_intencion += rel # el temblor se anula solo; un arrastre de verdad suma
+		if _intencion.length() > 12.0:
+			_manda_dedo = 0.22
+	elif coche == null and _busca_enemigo(0.09):
 		k *= 0.6 # freno sobre el blanco
-	gira_camara(rel * k)
+	_dedo += rel * k
 
 
 func _pecho(e: Node3D) -> Vector3:
 	return e.global_position + Vector3.UP * (1.22 if e is Personaje else 0.8)
 
 
-## Enemigo a la vista más cercano a la mira. Con «hacia», solo los de ese lado.
-func _busca_enemigo(angulo: float, hacia := 0.0, menos: Node3D = null) -> Node3D:
+## Enemigo a la vista más cercano a la mira.
+func _busca_enemigo(angulo: float) -> Node3D:
 	var o := _cam.global_position
 	var f := _frente()
 	var mejor := angulo
 	var sale: Node3D = null
 	for e: Node3D in get_tree().get_nodes_in_group("enemigo"):
-		if e == menos or e.get("muerto") == true:
+		if e.get("muerto") == true:
 			continue
 		var d := _pecho(e) - o
 		if d.length() > 60.0:
@@ -116,41 +114,47 @@ func _busca_enemigo(angulo: float, hacia := 0.0, menos: Node3D = null) -> Node3D
 		var a := f.angle_to(d) + d.length() * 0.002
 		if a >= mejor:
 			continue
-		if hacia != 0.0 and signf(-angle_difference(giro, atan2(d.x, d.z))) != signf(hacia):
-			continue
 		if Juego.rayo(o, _pecho(e), Juego.CAPA_MUNDO).is_empty() or Juego.rayo(o, _pecho(e) + Vector3.UP * 0.42, Juego.CAPA_MUNDO).is_empty():
 			mejor = a
 			sale = e
 	return sale
 
 
+## Lleva la mira hacia el enemigo con velocidad limitada: nunca da saltos
 func _sigue(delta: float) -> void:
 	_suelto -= delta
-	_tiron = _tiron.move_toward(Vector2.ZERO, delta * 0.12)
+	_manda_dedo -= delta
+	_intencion *= exp(-7.0 * delta)
 	var ayuda: float = Juego.lee("ayuda", 1.0)
 	var quiere := Juego.control and coche == null and arma != "" and _rueda <= 0.0 and ayuda > 0.0 and (Juego.tactil or Juego.con_mando) and (Input.is_action_pressed("apuntar") or Input.is_action_pressed("disparar"))
+	var meta := Vector2.ZERO
 	if not quiere:
-		fijado = null
-		return
-	if fijado and (not is_instance_valid(fijado) or fijado.get("muerto") == true or not fijado.is_in_group("enemigo")):
-		fijado = null
-	if fijado == null:
-		if _suelto > 0.0:
-			return
-		fijado = _busca_enemigo(0.55 * ayuda)
-		_tiron = Vector2.ZERO
+		_fija(null)
+	else:
+		if fijado and (fijado.get("muerto") == true or not fijado.is_in_group("enemigo")):
+			_fija(null)
+			_suelto = 0.45 # respiro antes de ir a por el siguiente
+		if fijado == null and _suelto <= 0.0 and _manda_dedo <= 0.0:
+			_fija(_busca_enemigo(0.38 * ayuda))
+	if fijado:
+		# Si se esconde, la mira se queda quieta donde estaba
+		_oculto = _oculto + delta if Juego.rayo(_cam.global_position, _pecho(fijado) + Vector3.UP * 0.42, Juego.CAPA_MUNDO) else 0.0
+		var d := _pecho(fijado) - _cam.global_position
+		var falta := Vector2(angle_difference(giro, atan2(d.x, d.z)), asin(clampf(d.normalized().y, -1.0, 1.0)) - alto)
+		if _oculto > 0.8 or falta.length() > (0.2 if _manda_dedo > 0.0 else 0.7):
+			_fija(null)
+			_suelto = 0.3
+		elif _oculto <= 0.0:
+			meta = (falta * 9.0).limit_length(1.8 * ayuda) * (0.15 if _manda_dedo > 0.0 else 1.0)
+	_ritmo = _ritmo.move_toward(meta, delta * 11.0)
+	giro += _ritmo.x * delta
+	alto = clampf(alto + _ritmo.y * delta, -1.0, 0.85)
+
+
+func _fija(e: Node3D) -> void:
+	if e != fijado:
 		_oculto = 0.0
-		if fijado == null:
-			return
-	# Si se esconde, la mira lo espera un momento donde estaba
-	_oculto = _oculto + delta if Juego.rayo(_cam.global_position, _pecho(fijado) + Vector3.UP * 0.42, Juego.CAPA_MUNDO) else 0.0
-	if _oculto > 1.1:
-		fijado = null
-		return
-	var d := _pecho(fijado) - _cam.global_position
-	var k := 1.0 - exp(-9.0 * delta)
-	giro = lerp_angle(giro, atan2(d.x, d.z), k)
-	alto = lerpf(alto, clampf(asin(clampf(d.normalized().y, -1.0, 1.0)), -1.0, 0.85), k)
+	fijado = e
 
 
 var _oculto := 0.0
@@ -192,6 +196,10 @@ func _process(delta: float) -> void:
 	_mira_quieta += delta
 	_tiembla = move_toward(_tiembla, 0.0, delta * 1.8)
 	_patada = _patada.lerp(Vector2.ZERO, 1.0 - exp(-11.0 * delta))
+	var paso := _dedo * (1.0 - exp(-32.0 * delta))
+	_dedo -= paso
+	if paso != Vector2.ZERO:
+		gira_camara(paso)
 	if fijado and not is_instance_valid(fijado):
 		fijado = null
 	_sigue(delta)
@@ -201,7 +209,7 @@ func _process(delta: float) -> void:
 	var hombro := 0.8
 	var campo := 64.0
 	if coche:
-		ancla = coche.global_position + Vector3.UP * 1.75
+		ancla = coche.get_global_transform_interpolated().origin + Vector3.UP * 1.75
 		largo = 6.4 + clampf(coche.velocidad, 0.0, 45.0) * 0.045
 		hombro = 0.0
 		campo = 68.0 + clampf(absf(coche.velocidad), 0.0, 45.0) * 0.28
@@ -210,20 +218,34 @@ func _process(delta: float) -> void:
 			giro = lerp_angle(giro, atan2(f.x, f.z), 1.0 - exp(-3.2 * delta))
 			alto = lerpf(alto, -0.13, 1.0 - exp(-2.5 * delta))
 	else:
-		ancla = global_position + Vector3.UP * 1.52
+		ancla = get_global_transform_interpolated().origin + Vector3.UP * 1.52
 		if apunta:
 			largo = 2.5
 			hombro = 0.85
 			campo = 50.0
 		# Junto a una pared el hombro se recoge para no meter la cámara dentro
 		var lado := Vector3(-cos(giro), 0, sin(giro))
-		var tope := Juego.rayo(ancla, ancla + lado * (hombro + 0.25), Juego.CAPA_MUNDO)
+		var tope := Juego.rayo(ancla, ancla + lado * (hombro + 0.25), Juego.CAPA_CAMARA)
 		if tope:
 			hombro = maxf(ancla.distance_to(tope.position) - 0.25, 0.0)
 	var b := Basis(Vector3.UP, giro + PI) * Basis(Vector3.RIGHT, clampf(alto + _patada.y, -1.2, 1.2)) * Basis(Vector3.UP, _patada.x)
-	_hombro = lerpf(_hombro, hombro, 1.0 - exp(-10.0 * delta))
-	_brazo.global_transform = Transform3D(b, ancla + b.x * _hombro)
-	_brazo.spring_length = lerpf(_brazo.spring_length, largo, 1.0 - exp(-10.0 * delta))
+	_hombro = lerpf(_hombro, hombro, 1.0 - exp(-7.0 * delta))
+	# Escalones y baches del suelo no llegan a la cámara; un traslado largo sí, de golpe
+	if _ancla.distance_to(ancla) > 4.0 or not _ancla.is_finite():
+		_ancla = ancla
+	_ancla = Vector3(ancla.x, lerpf(_ancla.y, ancla.y, 1.0 - exp(-14.0 * delta)), ancla.z)
+	var desde := _ancla + b.x * _hombro
+	# Solo la apartan paredes y peñas, y siempre poco a poco
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _bola
+	q.transform.origin = desde
+	q.motion = b.z * largo
+	q.collision_mask = Juego.CAPA_CAMARA
+	var hueco := maxf(get_world_3d().direct_space_state.cast_motion(q)[0] * largo, 0.7)
+	var w := 8.0 if hueco < _lejos else 4.0
+	_empuje += (w * w * (hueco - _lejos) - 2.0 * w * _empuje) * minf(delta, 0.05)
+	_lejos = maxf(_lejos + _empuje * minf(delta, 0.05), 0.6)
+	_cam.global_transform = Transform3D(b, desde + b.z * _lejos)
 	_cam.fov = lerpf(_cam.fov, campo, 1.0 - exp(-10.0 * delta))
 	var s := _tiembla * _tiembla
 	_cam.h_offset = randf_range(-1, 1) * s * 0.2
@@ -323,7 +345,7 @@ func _meta() -> Vector3:
 	var ignora: Array[RID] = [get_rid()]
 	if coche:
 		ignora.append(coche.get_rid())
-	var golpe := Juego.rayo(o + f * _brazo.spring_length * 0.8, fin, Juego.CAPA_MUNDO | Juego.CAPA_ENEMIGO | Juego.CAPA_VEHICULO, ignora)
+	var golpe := Juego.rayo(o + f * _lejos * 0.8, fin, Juego.CAPA_MUNDO | Juego.CAPA_ENEMIGO | Juego.CAPA_VEHICULO, ignora)
 	return golpe.position if golpe else fin
 
 
@@ -428,7 +450,6 @@ func sube(c: Coche) -> void:
 	torsion.fuerza = 0.0
 	_malla_arma.visible = false
 	c.usar_teclado = false
-	_brazo.add_excluded_object(c.get_rid())
 	var f := c.global_basis.z
 	giro = atan2(f.x, f.z)
 	_mira_quieta = 2.0

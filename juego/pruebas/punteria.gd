@@ -58,9 +58,9 @@ func _ready() -> void:
 			await get_tree().physics_frame
 			e.global_position += e.get_meta("corre") / 60.0
 			e.global_position.y = Juego.mundo.altura(e.global_position.x, e.global_position.z)
-			arrastra(2, p, Vector2(randf_range(-2.5, 2.5), randf_range(-2.0, 2.0)))
+			arrastra(2, p + Vector2(randf_range(-1.2, 1.2), randf_range(-1.0, 1.0)), Vector2.ZERO)
 			var f: Vector3 = -Juego.camara.global_basis.z
-			if i > 40:
+			if i > 55:
 				peor = maxf(peor, rad_to_deg(f.angle_to(j._pecho(e) - Juego.camara.global_position)))
 				salto = maxf(salto, rad_to_deg(f.angle_to(antes)))
 			antes = f
@@ -81,10 +81,10 @@ func _ready() -> void:
 	toca(2, p, true)
 	await espera(0.5)
 	var uno: bool = j.fijado == a
-	for i in 6:
-		arrastra(2, p, Vector2(9, 0))
+	for i in 14:
+		arrastra(2, p + Vector2(9.0 * (i + 1), 0), Vector2.ZERO)
 		await get_tree().physics_frame
-	await espera(0.5)
+	await espera(0.9)
 	var dos: bool = j.fijado == b
 	print("  ok  " if uno and dos else "  MAL ", "fija al cercano y el tirón pasa al otro")
 	fallos += 0 if uno and dos else 1

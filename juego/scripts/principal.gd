@@ -7,6 +7,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	Juego.limpia()
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # solo lo que se mueve con la física
 	Juego.mundo = Mundo.new()
 	var h := Hud.new()
 	Juego.hud = h

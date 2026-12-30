@@ -27,6 +27,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	ficha = FICHAS[tipo]
 	collision_layer = Juego.CAPA_ENEMIGO
 	collision_mask = Juego.CAPA_MUNDO | Juego.CAPA_ENEMIGO | Juego.CAPA_VEHICULO | Juego.CAPA_JUGADOR

@@ -5,6 +5,7 @@ const CAPA_MUNDO := 1
 const CAPA_JUGADOR := 2
 const CAPA_ENEMIGO := 4
 const CAPA_VEHICULO := 8
+const CAPA_CAMARA := 16 ## lo bastante grande para apartar la cámara
 const ACCIONES := {
 	"adelante": [KEY_W, KEY_UP], "atras": [KEY_S, KEY_DOWN], "izquierda": [KEY_A, KEY_LEFT], "derecha": [KEY_D, KEY_RIGHT],
 	"correr": [KEY_SHIFT], "rodar": [KEY_SPACE], "usar": [KEY_E], "recargar": [KEY_R], "molotov": [KEY_G], "cambiar": [KEY_Q], "pausa": [KEY_ESCAPE, KEY_P],
@@ -99,17 +100,20 @@ func _physics_process(delta: float) -> void:
 		reloj += delta
 
 
+var _toque := -9999 ## el navegador puede inventar un ratón tras cada toque
 ## El dedo enseña los mandos táctiles; un ratón de verdad los quita
 func _input(evento: InputEvent) -> void:
 	if evento is InputEventJoypadButton or evento is InputEventJoypadMotion and absf(evento.axis_value) > 0.4:
 		con_mando = true
 	elif evento is InputEventMouseMotion and evento.device != InputEvent.DEVICE_ID_EMULATION:
 		con_mando = false
+	if evento is InputEventScreenTouch:
+		_toque = Time.get_ticks_msec()
 	if evento is InputEventScreenTouch and not tactil:
 		tactil = true
 		ajusta()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif evento is InputEventMouseButton and evento.device != InputEvent.DEVICE_ID_EMULATION and evento.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+	elif evento is InputEventMouseButton and Time.get_ticks_msec() - _toque > 1500 and evento.device != InputEvent.DEVICE_ID_EMULATION and evento.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if tactil:
 			tactil = false
 			ajusta()

@@ -100,12 +100,15 @@ func _pie(j: Jugador, mi: Mision, delta: float) -> void:
 	gira = lerpf(gira, 0.0, delta * 0.5)
 	var hacia := r.normalized()
 	if presa and fase in ["asalto", "camino"]:
+		if j.fijado is Personaje:
+			presa = j.fijado # como una persona: donde ya va la mira
 		var q := presa.global_position + Vector3.UP * 1.2 - Juego.camara.global_position
-		j.giro = lerp_angle(j.giro, atan2(q.x, q.z), 0.16)
-		j.alto = lerpf(j.alto, atan2(q.y, Vector2(q.x, q.z).length()), 0.16)
+		if j.fijado == null:
+			j.giro = lerp_angle(j.giro, atan2(q.x, q.z), 0.16)
+			j.alto = lerpf(j.alto, atan2(q.y, Vector2(q.x, q.z).length()), 0.16)
 		pulsa("apuntar", d > 9)
 		hilo += 1
-		pulsa("disparar", absf(angle_difference(j.giro, atan2(q.x, q.z))) < 0.03 and hilo % 16 < 8)
+		pulsa("disparar", absf(angle_difference(j.giro, atan2(q.x, q.z))) < 0.05 and hilo % 16 < 8)
 		hacia = Vector3(hacia.z, 0, -hacia.x) * (1 if int(t / 2.0) % 2 else -1) + (-q.normalized() if d < 9 else Vector3.ZERO)
 		if int(t * 4) % 23 == 0:
 			foto("tiroteo")
