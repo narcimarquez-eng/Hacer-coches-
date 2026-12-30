@@ -1775,7 +1775,7 @@ const CONFIG = {
     size: 1.0,
     width: 1.0,
     spacing: 0.0,
-    drl: 'line',
+    drl: 'none',
     housing: 'black',
   },
 
@@ -2248,7 +2248,7 @@ const FIVE_CARS = {
       glass: { roofCurve: 0.08, opacity: 0.42, roofMetalX: 0.10, roofMetalZ: 0.10 },
       rim: { style: 'mesh', spokes: 8, spokeWidth: 0.07, spokeDepth: 0.03, concavity: 0.022, color: '#f8fafc' },
       tire: { treadStyle: 'sport', bumpScale: 0.08 },
-      headlight: { type: 'projector', housing: 'chrome', emissiveIntensity: 3.5 },
+      headlight: { type: 'round', housing: 'chrome', emissiveIntensity: 3.5 },
       taillight: { type: 'round', emissiveIntensity: 3.0 },
       embeds: { grille: { type: 'oval', texture: 'none', width: 0.7, frame: 'chrome-thick' }, exhaust: { type: 'single' }, handle: { type: 'classic' }, mirror: { type: 'classic' } },
       accessories: { frontBumper: { type: 'chrome' }, rearBumper: { type: 'chrome' }, antenna: { type: 'rod' }, wheelCover: { type: 'moon' },
@@ -2355,7 +2355,7 @@ const FIVE_CARS = {
       embeds: { grille: { type: 'none', texture: 'none' }, exhaust: { type: 'none' }, handle: { type: 'flush_led' }, mirror: { type: 'aero_2026' }, intake: { type: 'wide' },
                 grilleTrim: { type: 'led' } },
       accessories: { roofRack: { type: 'rack' }, roofCargo: { type: 'box' }, antenna: { type: 'shark' }, wheelCover: { type: 'none' }, highLine: { type: 'chrome' },
-                     frontBumper: { type: 'modern-clean' }, rearBumper: { type: 'modern-clean' }, fogLights: { type: 'none' }, rearLights: { type: 'none' } },
+                     frontBumper: { type: 'modern-gt' }, rearBumper: { type: 'modern-clean' }, fogLights: { type: 'none' }, rearLights: { type: 'none' } },
       interior: { dashboard: 'minimal', leatherColor: '#334155', ambientColor: '#a3e635' },
     }
   },
@@ -2384,8 +2384,8 @@ const FIVE_CARS = {
       glass: { roofCurve: 0.05, opacity: 0.26, roofType: 'solid', roofSpan: 0.95 },
       rim: { style: 'multi-spoke', spokes: 15, spokeWidth: 0.042, spokeDepth: 0.030, concavity: 0.035, color: '#eab308' },
       tire: { treadStyle: 'all-terrain', bumpScale: 0.19, size: 1.08 },
-      headlight: { type: 'quad', housing: 'black', drl: 'line', emissiveIntensity: 4.5 },
-      taillight: { type: 'split', emissiveIntensity: 3.6 },
+      headlight: { type: 'quad', housing: 'black', drl: 'none', emissiveIntensity: 4.5 },
+      taillight: { type: 'hook', emissiveIntensity: 3.6 },
       embeds: { grille: { type: 'honeycomb', texture: 'honeycomb', frame: 'black', finish: 'black', emblem: false },
                 intake: { type: 'sport', size: 1.12 }, exhaust: { type: 'single', size: 1.35 }, mirror: { type: 'sport' }, handle: { type: 'black' } },
       accessories: { frontBumper: { type: 'race' }, rearBumper: { type: 'race-diffuser' }, plates: { type: 'eu' } },
@@ -2443,9 +2443,9 @@ const FIVE_CARS = {
       rim: { style: 'split-5', spokes: 5, spokeWidth: 0.09, spokeDepth: 0.035, concavity: 0.03, color: '#27272a' },
       tire: { treadStyle: 'all-terrain', bumpScale: 0.23, size: 1.08 },
       headlight: { type: 'halo', housing: 'black', drl: 'none', emissiveIntensity: 4.4 },
-      taillight: { type: 'vertical', emissiveIntensity: 3.4 },
+      taillight: { type: 'wrap-tall', emissiveIntensity: 3.4 },
       embeds: {
-        grille: { type: 'boxy', texture: 'grid', width: 1.05, height: 1.0, pattern: 'v-bars', frame: 'black', finish: 'black', relief: 0.65 },
+        grille: { type: 'rect', texture: 'grid', width: 1.05, height: 1.0, pattern: 'v-bars', frame: 'black', finish: 'black', relief: 0.65 },
         intake: { type: 'classic' }, exhaust: { type: 'single' }, handle: { type: 'pull' }, mirror: { type: 'standard' },
       },
       accessories: {
@@ -2533,9 +2533,9 @@ const FIVE_CARS = {
       rim: { style: 'star-5', spokes: 5, spokeWidth: 0.09, spokeDepth: 0.04, concavity: 0.05, color: '#facc15' },
       tire: { treadStyle: 'all-terrain', bumpScale: 0.28, size: 1.12 },
       headlight: { type: 'square', housing: 'chrome', drl: 'none', size: 1.08, emissiveIntensity: 5.0 },
-      taillight: { type: 'block', emissiveIntensity: 3.8 },
+      taillight: { type: 'tribar', emissiveIntensity: 3.8 },
       embeds: {
-        grille: { type: 'bars-h', pattern: 'h-bars', frame: 'chrome-thick', finish: 'chrome', relief: 0.8 },
+        grille: { type: 'rect', pattern: 'h-bars', frame: 'chrome-thick', finish: 'chrome', relief: 0.8 },
         intake: { type: 'wide' }, exhaust: { type: 'none' },
         handle: { type: 'chrome' }, mirror: { type: 'standard' },
       },
@@ -2587,7 +2587,7 @@ const FIVE_CARS = {
       headlight: { type: 'square', housing: 'chrome', drl: 'none', size: 1.05, emissiveIntensity: 4.8 },
       taillight: { type: 'round', emissiveIntensity: 3.5 },
       embeds: {
-        grille: { type: 'bars-h', pattern: 'v-bars', frame: 'chrome-thick', finish: 'chrome', relief: 0.92 },
+        grille: { type: 'rect', pattern: 'v-bars', frame: 'chrome-thick', finish: 'chrome', relief: 0.92 },
         intake: { type: 'classic' }, exhaust: { type: 'none' },
         handle: { type: 'chrome' }, mirror: { type: 'classic' },
       },
@@ -3784,7 +3784,7 @@ function createMaterials(){
   const tailN   = TEXTURES.tailPrismNormal();
   MAT.lampLens = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0.0, roughness: 0.02, ior: 1.52, reflectivity: 1.0,
-    transparent: true, opacity: 0.18, envMapIntensity: 2.5,
+    transparent: true, opacity: 0.08, envMapIntensity: 0.7,
     clearcoat: 1.0, clearcoatRoughness: 0.015, depthWrite: false,
     normalMap: flutedN, normalScale: new THREE.Vector2(0.20, 0.20),
   });
@@ -3794,7 +3794,7 @@ function createMaterials(){
     clearcoat: 1.0, clearcoatRoughness: 0.02, depthWrite: false,
     normalMap: tailN, normalScale: new THREE.Vector2(0.38, 0.38),
   });
-  MAT.lampHousing       = new THREE.MeshStandardMaterial({ color: 0x121419, metalness: 0.82, roughness: 0.26, envMapIntensity: 1.5, side: THREE.DoubleSide });
+  MAT.lampHousing       = new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.2, roughness: 0.62, envMapIntensity: 0.45, side: THREE.DoubleSide });
   MAT.lampHousingChrome = new THREE.MeshStandardMaterial({ color: 0xd0d5de, metalness: 1.0, roughness: 0.08, envMapIntensity: 1.85, side: THREE.DoubleSide });
   MAT.intakeLiner = new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.58, metalness: 0.22, side: THREE.DoubleSide });
   MAT.wellLiner = new THREE.MeshStandardMaterial({ color: 0x090a0c, roughness: 0.94, metalness: 0.0, side: THREE.DoubleSide });
@@ -3871,13 +3871,19 @@ function createMaterials(){
     depthWrite: false, side: THREE.DoubleSide,
   });
   MAT.titaniumTip = new THREE.MeshPhysicalMaterial({
-    color: 0x4f7cff, metalness: 0.96, roughness: 0.14, iridescence: 1.0, iridescenceIOR: 1.65,
-    iridescenceThicknessRange: [200, 480], envMapIntensity: 2.1,
+    color: 0xb8a899, metalness: 1.0, roughness: 0.24, iridescence: 0.30, iridescenceIOR: 1.5,
+    iridescenceThicknessRange: [240, 420], envMapIntensity: 1.6, side: THREE.DoubleSide,
   });
   MAT.tuningStripe = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0.15, roughness: 0.22, clearcoat: 0.92, clearcoatRoughness: 0.08,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
+  // Carbono satinado para piezas grandes y planas: no se quema con el reflejo del cielo
+  MAT.carbonSatin = new THREE.MeshPhysicalMaterial({
+    color: 0x1b1d21, map: TEXTURES.carbonWeave(), metalness: 0.15, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.9, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  });
+  MAT.smoked = new THREE.MeshPhysicalMaterial({ color: 0x06070a, metalness: 0, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.82, side: THREE.DoubleSide });
   MAT.siliconeBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.36, metalness: 0.08 });
   MAT.motoFork = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.18, metalness: 0.95, bumpMap: TEX_BRUSHED, bumpScale: 0.002, envMapIntensity: 2.0 });
   MAT.motoFrame = new THREE.MeshPhysicalMaterial({ color: 0xdc2626, roughness: 0.26, metalness: 0.68, clearcoat: 0.65, clearcoatRoughness: 0.14, envMapIntensity: 1.55 });
@@ -6178,9 +6184,7 @@ function honeycombGeometry(w, h, cell = 0.038, wall = 0.004, depth = 0.016){
 // h: alto en el centro (las tomas de aire empiezan encima); depth: lo que sale delante de la chapa
 // donde va la matrícula
 const APRON_FRONT = {
-  'lip-alu':        { key: 'apron_lip_alu',  h: 0.026, depth: 0.020 },
   'apron-black':    { key: 'apron_black',    h: 0.095, depth: 0.042 },
-  'wing-chrome':    { key: 'apron_wing',     h: 0.062, depth: 0.036 },
   'splitter-gloss': { key: 'apron_splitter', h: 0.060, depth: 0.032 },
   'guard-black':    { key: 'apron_guard',    h: 0.150, depth: 0.052 },
   'modern-suv':     { h: 0.138, depth: 0.054 },
@@ -6193,7 +6197,6 @@ const APRON_REAR = {
   'chrome-strip':   { key: 'rapron_chrome',  h: 0.090, depth: 0.034 },
   'valance-chrome': { key: 'rapron_valance', h: 0.140, depth: 0.044 },
   'guard-black':    { key: 'rapron_guard',   h: 0.150, depth: 0.052 },
-  'lip-alu':        { key: 'rapron_lip',     h: 0.024, depth: 0.020 },
   'modern-suv':     { h: 0.168, depth: 0.058 },
   'modern-sport':   { h: 0.158, depth: 0.060 },
   'modern-clean':   { h: 0.128, depth: 0.048 },
@@ -6403,8 +6406,94 @@ function buildIntakesFlat(g, P, e){
 let CSG = null;
 const CORNER_OUT = 0.3;
 
+// Contornos de los huecos: círculo y rectángulo redondeado en (u, v), con u hacia dentro desde la esquina
+const lampCircle = (cu, cv, r, n = 32) => Array.from({ length: n }, (_, i) => [cu + r * Math.cos(2 * Math.PI * i / n), cv + r * Math.sin(2 * Math.PI * i / n)]);
+const lampSlot = (u0, u1, h, r) => rrPoly((u0 + u1) / 2, -h / 2, u1 - u0, h, Math.min(r, h * 0.48, (u1 - u0) * 0.48), 6);
+// Hueco solo en la cara del morro o de la zaga (no dobla la esquina): fondo recto
+const insetSide = ({ L, h }) => [[0, 0], [L, 0], [L, -h], [0, -h]];
+const twinCircles = ({ W, h }, gap = 0.02) => {
+  const r = Math.min(h / 2 - 0.002, (W - 0.07 - gap) / 4);
+  return { r, a: 0.07 + r, b: 0.07 + 3 * r + gap, v: -h / 2 };
+};
+const gridCells = (n, m, u0, u1, v0, v1, k = 0.72) => {
+  const du = (u1 - u0) / n, dv = (v1 - v0) / m;
+  return Array.from({ length: n * m }, (_, i) => ({ k: 'cell', u: u0 + (i % n + 0.5) * du, v: v0 + (Math.floor(i / n) + 0.5) * dv, cw: Math.abs(du) * k, ch: Math.abs(dv) * k }));
+};
+
 const CORNER_LAMPS = {
   head: {
+    // Redondo clásico: parábola, aro cromado y anillo de luz diurna
+    'round': { W: 0.34, L: 0.075, h: 0.21, inset: true,
+      pockets: d => { const r = Math.min(d.h / 2 - 0.002, (d.W - 0.07) / 2); return [{ v0: 0, front: lampCircle(0.07 + r, -d.h / 2, r), side: insetSide(d) }]; },
+      parts: ({ W, h }) => { const r = Math.min(h / 2 - 0.002, (W - 0.07) / 2), u = 0.07 + r, v = -h / 2; return [
+        { k: 'refl', u, v, r: r * 0.66 },
+        { k: 'ring', u, v, r: r * 0.80, t: 0.0045 },
+        { k: 'ring', u, v, r: r * 0.99, t: 0.0065, m: 'chrome', w: -0.006 },
+      ]; } },
+    'twin-round': { W: 0.47, L: 0.075, h: 0.18, inset: true,
+      pockets: d => { const c = twinCircles(d); return [c.a, c.b].map(u => ({ v0: 0, front: lampCircle(u, c.v, c.r), side: insetSide(d) })); },
+      parts: d => { const c = twinCircles(d); return [c.a, c.b].flatMap((u, i) => [
+        { k: i ? 'refl' : 'proj', u, v: c.v, r: c.r * (i ? 0.72 : 0.62) },
+        ...(i ? [] : [{ k: 'ring', u, v: c.v, r: c.r * 0.80, t: 0.0035 }]),
+        { k: 'ring', u, v: c.v, r: c.r * 0.99, t: 0.0055, m: 'chrome', w: -0.006 },
+      ]); } },
+    // Dos proyectores con anillo encendido dentro de una sola óptica alargada
+    'halo': { W: 0.44, L: 0.075, h: 0.145, inset: true,
+      pockets: d => [{ v0: 0, front: lampSlot(0.05, d.W, d.h, 0.06), side: insetSide(d) }],
+      parts: ({ W, h }) => { const r = Math.min(h * 0.36, (W - 0.05) * 0.21), c = 0.05 + (W - 0.05) / 2, x = (W - 0.05) * 0.235; return [c - x, c + x].flatMap(u => [
+        { k: 'proj', u, v: -h / 2, r: r * 0.74 }, { k: 'ring', u, v: -h / 2, r, t: 0.0055 }]); } },
+    // Rectangular ochentero: dos parábolas, separador e intermitente
+    'square': { W: 0.42, L: 0.075, h: 0.15, inset: true,
+      pockets: d => [{ v0: 0, front: lampSlot(0.045, d.W, d.h, 0.014), side: insetSide(d) }],
+      parts: ({ W, h }) => { const w = W - 0.045, r = Math.min(h * 0.38, w * 0.19); return [
+        { k: 'cell', u: 0.045 + w * 0.09, v: -h / 2, cw: w * 0.12, ch: h * 0.80, m: 'indicator' },
+        { k: 'refl', u: 0.045 + w * 0.36, v: -h / 2, r }, { k: 'refl', u: 0.045 + w * 0.78, v: -h / 2, r },
+        { k: 'cell', u: 0.045 + w * 0.57, v: -h / 2, cw: 0.007, ch: h * 0.9, m: 'chrome' },
+        { k: 'frame', u0: 0.045, u1: W, h, r: 0.014 }]; } },
+    // Proyector central y cuatro puntos de luz diurna alrededor
+    'quad': { W: 0.40, L: 0.22, h: 0.15,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [0.9 * W, 0], [W, -0.35 * h], [0.92 * W, -h], [0, -h]], side: [[0, 0], [L, 0], [0.7 * L, -h], [0, -h]] }],
+      parts: ({ W, h }) => { const u = 0.52 * W, r = Math.min(0.30 * h, 0.12 * W), x = Math.min(0.32 * W, 2.4 * r); return [
+        { k: 'proj', u, v: -h / 2, r }, { k: 'ring', u, v: -h / 2, r: r * 1.22, t: 0.0025, m: 'chrome' },
+        ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ k: 'cell', u: u + a * x, v: -h / 2 + b * 0.25 * h, cw: 0.34 * x, ch: 0.16 * h }))]; } },
+    // Matriz de píxeles que dobla la esquina
+    'pixel': { W: 0.40, L: 0.20, h: 0.105,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [W, -h], [0, -h]], side: [[0, 0], [L, 0], [L, -h], [0, -h]] }],
+      parts: ({ W, L, h }) => [...gridCells(8, 3, W - 0.012, 0.045, -0.08 * h, -0.92 * h, 0.70),
+        ...[0.2, 0.5, 0.8].map(t => ({ k: 'pipe', pts: [[0.016, -t * h, 0.05], [0.016, -t * h, L - 0.03]], r: Math.min(0.005, h * 0.06) }))] },
+    'c-shape': { W: 0.38, L: 0.24, h: 0.15,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [0.90 * W, -h], [0, -h]], side: [[0, 0], [L, 0], [0.75 * L, -h], [0, -h]] }],
+      parts: ({ W, L, h }) => [
+        { k: 'pipe', pts: [[W - 0.045, -0.15 * h, 0.018], [0.018, -0.15 * h, 0.018], [0.018, -0.15 * h, 0.45 * L], [0.018, -0.85 * h, 0.45 * L], [0.018, -0.85 * h, 0.018], [0.84 * W, -0.85 * h, 0.018]], r: 0.0055 },
+        { k: 'proj', u: 0.36 * W, v: -0.5 * h, r: Math.min(0.034, 0.23 * h) }, { k: 'proj', u: 0.66 * W, v: -0.5 * h, r: Math.min(0.034, 0.23 * h) }] },
+    'l-shape': { W: 0.42, L: 0.26, h: 0.17,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [W, -0.34 * h], [0.62 * W, -0.62 * h], [0.55 * W, -h], [0, -h]], side: [[0, 0], [L, 0], [0.55 * L, -h], [0, -h]] }],
+      parts: ({ W, L, h }) => [
+        { k: 'pipe', pts: [[W - 0.03, -0.14 * h, 0.018], [0.018, -0.14 * h, 0.018], [0.018, -0.90 * h, 0.018], [0.018, -0.90 * h, 0.42 * L]], r: 0.0065 },
+        { k: 'proj', u: 0.24 * W, v: -0.56 * h, r: Math.min(0.036, 0.22 * h) }, { k: 'proj', u: 0.50 * W, v: -0.48 * h, r: Math.min(0.030, 0.17 * h) }] },
+    // Mirada rasgada: cae hacia el centro, con la firma por el borde inferior
+    'hawk': { W: 0.48, L: 0.30, h: 0.15,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [0.30 * W, -0.05 * h], [W, -0.62 * h], [0.93 * W, -0.92 * h], [0.55 * W, -h], [0, -0.80 * h]], side: [[0, 0], [L, -0.12 * h], [0.62 * L, -0.80 * h], [0, -0.80 * h]] }],
+      parts: ({ W, L, h }) => [
+        { k: 'pipe', pts: [[0.92 * W, -0.72 * h, 0.018], [0.56 * W, -0.87 * h, 0.018], [0.02, -0.69 * h, 0.018], [0.02, -0.60 * h, 0.55 * L]], r: 0.0055 },
+        ...[[0.18, -0.36, 0.19], [0.40, -0.46, 0.17], [0.60, -0.58, 0.14]].map(([u, v, r]) => ({ k: 'proj', u: u * W, v: v * h, r: Math.min(0.032, r * h, 0.10 * W) }))] },
+    // Garras: tres trazos oblicuos y un proyector
+    'claw': { W: 0.44, L: 0.24, h: 0.16,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [0.86 * W, 0], [W, -0.5 * h], [0.80 * W, -h], [0, -h]], side: [[0, 0], [L, 0], [0.7 * L, -h], [0, -h]] }],
+      parts: ({ W, h }) => [
+        ...[0, 1, 2].map(i => ({ k: 'pipe', pts: [[(0.82 - 0.13 * i) * W, -0.14 * h, 0.016], [(0.90 - 0.13 * i) * W, -0.48 * h, 0.016], [(0.76 - 0.13 * i) * W, -0.86 * h, 0.016]], r: 0.0058 })),
+        { k: 'proj', u: 0.26 * W, v: -0.5 * h, r: Math.min(0.044, 0.30 * h, 0.12 * W) }, { k: 'ring', u: 0.26 * W, v: -0.5 * h, r: Math.min(0.055, 0.38 * h, 0.15 * W), t: 0.0025, m: 'chrome' }] },
+    'lightbar': { W: 0.40, L: 0.26, h: 0.052, bar: true,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [W, -h], [0, -h]], side: [[0, 0], [L, 0], [L - 0.02, -h], [0, -h]] }],
+      parts: ({ W, L, h }) => [
+        { k: 'pipe', pts: [[W - 0.012, -0.26 * h, 0.016], [0.018, -0.26 * h, 0.016], [0.018, -0.26 * h, L - 0.04]], r: Math.min(0.006, 0.13 * h) },
+        ...gridCells(6, 1, W - 0.02, 0.06, -0.46 * h, -0.92 * h, 0.78)] },
+    // Faros bajos en vertical (la luz diurna va en la parrilla paramétrica)
+    'hidden': { W: 0.20, L: 0.075, h: 0.24, inset: true,
+      pockets: d => [{ v0: 0, front: lampSlot(0.045, d.W, d.h, 0.03), side: insetSide(d) }],
+      parts: ({ W, h }) => { const c = 0.045 + (W - 0.045) * 0.56, r = Math.min(0.034, 0.125 * h, (W - 0.045) * 0.30); return [
+        ...[0.19, 0.5, 0.81].flatMap(t => [{ k: 'proj', u: c, v: -t * h, r }, { k: 'ring', u: c, v: -t * h, r: r * 1.16, t: 0.0025, m: 'chrome' }]),
+        { k: 'cell', u: 0.045 + (W - 0.045) * 0.13, v: -h / 2, cw: 0.010, ch: h * 0.74, m: 'indicator' }]; } },
     'wrap': { W: 0.42, L: 0.24, h: 0.13,
       pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [W, -0.5 * h], [0.6 * W, -h], [0, -h]], side: [[0, 0], [L, 0], [0.72 * L, -h], [0, -h]] }],
       parts: ({ W, L, h }) => [
@@ -6453,6 +6542,34 @@ const CORNER_LAMPS = {
       ] },
   },
   tail: {
+    // Dos redondos por lado con doble anillo
+    'round': { W: 0.44, L: 0.07, h: 0.165, inset: true, noPod: true,
+      pockets: d => { const c = twinCircles(d); return [c.a, c.b].map(u => ({ v0: 0, front: lampCircle(u, c.v, c.r), side: insetSide(d) })); },
+      parts: d => { const c = twinCircles(d); return [c.a, c.b].flatMap(u => [
+        { k: 'ring', u, v: c.v, r: c.r * 0.76, t: 0.0065 }, { k: 'ring', u, v: c.v, r: c.r * 0.36, t: 0.005 },
+        { k: 'ring', u, v: c.v, r: c.r * 0.99, t: 0.0045, m: 'dark', w: -0.005 }]); } },
+    'bar': { W: 0.40, L: 0.24, h: 0.062, noPod: true, bar: true,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [W, -h], [0, -h]], side: [[0, 0], [L, 0], [L - 0.03, -h], [0, -h]] }],
+      parts: ({ W, L, h }) => [
+        { k: 'pipe', pts: [[W - 0.010, -0.23 * h, 0.016], [0.018, -0.23 * h, 0.016], [0.018, -0.23 * h, L - 0.04]], r: Math.min(0.0065, 0.12 * h) },
+        ...gridCells(9, 1, W - 0.02, 0.05, -0.50 * h, -0.90 * h, 0.72)] },
+    'pixel': { W: 0.38, L: 0.18, h: 0.12, noPod: true,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [W, -h], [0, -h]], side: [[0, 0], [L, 0], [L, -h], [0, -h]] }],
+      parts: ({ W, L, h }) => [...gridCells(9, 4, W - 0.012, 0.04, -0.07 * h, -0.93 * h, 0.72),
+        ...[0.18, 0.39, 0.61, 0.82].map(t => ({ k: 'pipe', pts: [[0.016, -t * h, 0.045], [0.016, -t * h, L - 0.03]], r: 0.0045 }))] },
+    // Tres barras verticales por lado
+    'tribar': { W: 0.40, L: 0.075, h: 0.17, inset: true, noPod: true,
+      pockets: d => { const w = (d.W - 0.05) / 3; return [0, 1, 2].map(i => ({ v0: 0, front: lampSlot(0.05 + i * w + 0.008, 0.05 + (i + 1) * w - 0.008, d.h, 0.016), side: insetSide(d) })); },
+      parts: ({ W, h }) => { const w = (W - 0.05) / 3; return [0, 1, 2].flatMap(i => [
+        { k: 'frame', u0: 0.05 + i * w + 0.024, u1: 0.05 + (i + 1) * w - 0.024, h: h - 0.032, v: -0.016, r: 0.010, m: 'light', w: 0.012, t: 0.004 },
+        { k: 'cell', u: 0.05 + (i + 0.5) * w, v: -h / 2, cw: Math.max(0.01, w - 0.075), ch: h - 0.066 }]); } },
+    // Dos ganchos que bajan y vuelven hacia dentro
+    'hook': { W: 0.36, L: 0.24, h: 0.17, noPod: true,
+      pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [0.94 * W, -0.42 * h], [0.62 * W, -h], [0, -h]], side: [[0, 0], [L, 0], [0.55 * L, -h], [0, -h]] }],
+      parts: ({ W, L, h }) => [
+        { k: 'pipe', pts: [[0.018, -0.13 * h, 0.62 * L], [0.018, -0.13 * h, 0.018], [0.42 * W, -0.13 * h, 0.018], [0.30 * W, -0.84 * h, 0.018], [0.10 * W, -0.84 * h, 0.018]], r: 0.0065 },
+        { k: 'pipe', pts: [[0.54 * W, -0.13 * h, 0.018], [0.90 * W, -0.13 * h, 0.018], [0.58 * W, -0.84 * h, 0.018], [0.42 * W, -0.84 * h, 0.018]], r: 0.0065 },
+        { k: 'marker', w0: 0.12 * L, w1: 0.40 * L, v0: -0.42 * h, v1: -0.66 * h }] },
     'wrap': { W: 0.36, L: 0.20, h: 0.11,
       pockets: ({ W, L, h }) => [{ v0: 0, front: [[0, 0], [W, 0], [W, -0.45 * h], [0.55 * W, -h], [0, -h]], side: [[0, 0], [L, 0], [0.75 * L, -h], [0, -h]] }],
       parts: ({ W, L, h }) => [
@@ -6479,12 +6596,44 @@ const CORNER_LAMPS = {
 
 // Si no se puede recortar la chapa, cada óptica envolvente se sustituye por un faro superficial parecido
 const CORNER_FALLBACK = {
-  head: { 'wrap': 'hyper', 'wrap-blade': 'slim', 'wrap-boomerang': 'arrow', 'wrap-tall': 'vertical', 'wrap-split': 'split', 'wrap-classic': 'teardrop' },
-  tail: { 'wrap': 'block', 'wrap-blade': 'bar', 'wrap-tall': 'matrix', 'wrap-c': 'split' },
+  head: { 'wrap': 'square', 'wrap-blade': 'slim', 'wrap-boomerang': 'slim', 'wrap-tall': 'hidden', 'wrap-split': 'halo', 'wrap-classic': 'square',
+    'c-shape': 'halo', 'l-shape': 'halo', 'hawk': 'halo', 'claw': 'halo', 'lightbar': 'slim' },
+  tail: { 'wrap': 'block', 'wrap-blade': 'bar', 'wrap-tall': 'matrix', 'wrap-c': 'block', 'pixel': 'matrix', 'tribar': 'matrix', 'hook': 'block' },
 };
+
+// Tipos retirados y su sustituto actual: los enlaces y coches guardados de antes siguen abriéndose
+const RETIRED = [
+  [c => c.headlight, 'type', { block: 'wrap-classic', matrix: 'pixel', strip: 'wrap-blade', lens: 'round', hyper: 'hawk', oval: 'round', split: 'wrap-split',
+    eyebrow: 'c-shape', arrow: 'wrap-boomerang', triangle: 'hawk', hex: 'round', teardrop: 'wrap-classic', projector: 'round', vertical: 'wrap-tall', 'tri-led': 'quad', slim: 'wrap-blade' }],
+  [c => c.headlight, 'drl', { line: 'none', under: 'none', L: 'none', dots: 'none' }],
+  [c => c.headlight, 'housing', { none: 'black' }],
+  [c => c.taillight, 'type', { split: 'wrap-c', matrix: 'pixel', neon: 'bar', block: 'wrap', vertical: 'wrap-tall' }],
+  [c => c.embeds.handle, 'type', { led: 'flush_led' }],
+  [c => c.embeds.grilleTrim, 'type', { smile: 'bar', wing: 'gloss' }],
+  [c => c.accessories.fogLights, 'type', { triangle: 'strip' }],
+  [c => c.accessories.hoodScoop, 'type', { bulge: 'none' }],
+  [c => c.accessories.frontBumper, 'type', { 'lip-alu': 'modern-gt', 'wing-chrome': 'modern-gt' }],
+  [c => c.accessories.rearBumper, 'type', { 'lip-alu': 'modern-clean' }],
+  [c => c.tuning, 'supercharger', { 'twin-turbo': 'blower' }],
+];
+const RETIRED_GRILLES = { slats: 'v-bars', 'bars-h': 'h-bars', honeycomb: 'honeycomb', mesh: 'dots', solid: 'none', cross: 'cross' };
+function modernize(cfg){
+  for (const [at, key, map] of RETIRED){
+    const o = at(cfg);
+    if (o && Object.hasOwn(map, o[key])) o[key] = map[o[key]];
+  }
+  const G = cfg.embeds.grille;
+  if (Object.hasOwn(RETIRED_GRILLES, G.type)){
+    if (!G.pattern || G.pattern === 'auto') G.pattern = RETIRED_GRILLES[G.type];
+    G.type = 'rect';
+  }
+  return cfg;
+}
 
 // Medidas finales de la óptica envolvente de un extremo (e = 1 delante, -1 detrás), o null si no lo es
 // o no cabe. Se guarda en P porque la usan la carrocería (recorte) y los detalles (interior)
+// Alto de la cara trasera: en el camión la plataforma queda por debajo de tailTopY
+const tailFaceTop = P => Math.min(P.tailTopY, trunkTopY(P, P.zR + 0.1));
 function cornerLampSpec(P, e){
   const key = e > 0 ? 'head' : 'tail';
   P._corner = P._corner || {};
@@ -6494,7 +6643,7 @@ function cornerLampSpec(P, e){
   let spec = null;
   if (def){
     const k = e > 0 ? C.size : 1, kw = e > 0 ? C.width : 1;
-    const top = e > 0 ? P.noseTopY : P.tailTopY;
+    const top = e > 0 ? P.noseTopY : tailFaceTop(P);
     const yTop = Math.min(top - 0.025 + C.offsetY, top - 0.02);
     let maxW = P.halfW - 0.12;
     const h = Math.min(def.h * k, yTop - (P.bottomY + 0.07));
@@ -6506,7 +6655,7 @@ function cornerLampSpec(P, e){
       }
     }
     const W = Math.min(def.W * k * kw, maxW);
-    let L = def.L * k * kw;
+    let L = def.inset ? def.L : def.L * k * kw;
     // El hueco del costado no puede llegar al paso de rueda (arco elíptico hasta yMax)
     const arches = wheelArches(P), arch = arches[e > 0 ? 'front' : 'rear'];
     const yLow = yTop - h - 0.03;
@@ -6709,7 +6858,8 @@ function buildCornerLamps(g, P, e){
   const light = e > 0 ? MAT.headlight : MAT.taillight;
   const tag = e > 0 ? 'Head' : 'Tail';
   const items = spec.def.parts(spec.d);
-  const hasProj = items.some(it => it.k === 'proj' || it.k === 'refl');
+  const hasProj = spec.def.noPod || items.some(it => ['proj', 'refl', 'cell'].includes(it.k));
+  const matOf = m => ({ chrome: MAT.chrome, dark: MAT.darkChrome, indicator: MAT.indicator }[m] || light);
   for (const s of [-1, 1]){
     items.forEach((it, i) => {
       const p = it.p || 0, name = `${tag}Corner${i}_${s}`;
@@ -6730,6 +6880,24 @@ function buildCornerLamps(g, P, e){
       } else if (it.k === 'marker'){
         const c = cornerPoint(P, spec, s, p, 0.016, (it.v0 + it.v1) / 2, (it.w0 + it.w1) / 2);
         addBox(g, name, [0.012, Math.abs(it.v0 - it.v1), Math.abs(it.w1 - it.w0)], [c.x, c.y, c.z], MAT.indicator);
+      } else {
+        // Anillos, celdas LED y contornos: planos, a ras de la profundidad w y con la inclinación de la cara
+        const v = it.k === 'frame' ? (it.v || 0) - it.h / 2 : it.v;
+        const c = cornerPoint(P, spec, s, p, it.k === 'frame' ? (it.u0 + it.u1) / 2 : it.u, v, it.w ?? 0.014);
+        let geo;
+        if (it.k === 'ring') geo = new THREE.TorusGeometry(it.r, it.t, 10, 48);
+        else if (it.k === 'cell') geo = motoBevelBox(it.cw, it.ch, 0.008, Math.min(0.004, it.cw * 0.2, it.ch * 0.2), 0.0015, 2);
+        else {
+          const t = it.t || 0.004, w = it.u1 - it.u0;
+          const sh = new THREE.Shape(rrPoly(0, 0, w, it.h, it.r, 5).map(([x, y]) => new THREE.Vector2(x, y)));
+          sh.holes.push(new THREE.Path(rrPoly(0, 0, w - 2 * t, it.h - 2 * t, Math.max(0.002, it.r - t), 5).reverse().map(([x, y]) => new THREE.Vector2(x, y))));
+          geo = new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: false }).translate(0, 0, -0.003);
+        }
+        const m = addMesh(g, name, new THREE.Mesh(geo, it.k === 'frame' && !it.m ? MAT.chrome : matOf(it.m)));
+        m.position.copy(c);
+        m.rotation.x = faceTilt(P, c.y, e);
+        m.userData.forceDeform = true;
+        if (!it.m || it.m === 'light') m.userData.noGTAO = true;
       }
     });
     // Módulos ópticos 3D de Blender dentro del bolsillo: deformados con el mismo shapeMap del bolsillo
@@ -6743,7 +6911,7 @@ function buildCornerLamps(g, P, e){
         materials: { light },
       });
       if (pod) pod.traverse(o => { if (o.isMesh) o.userData.forceDeform = true; });
-    } else if (e < 0 && PARTS.has('lamp_oled_cluster')){
+    } else if (e < 0 && !spec.def.noPod && PARTS.has('lamp_oled_cluster')){
       const c = cornerPoint(P, spec, s, 0, Math.min(spec.d.W * 0.48, 0.20), -spec.d.h * 0.50, 0.024);
       const sw = THREE.MathUtils.clamp((spec.d.W * 0.62) / 0.185, 0.65, 1.35);
       const sh = THREE.MathUtils.clamp((spec.d.h * 0.66) / 0.048, 0.68, 1.38);
@@ -6756,9 +6924,13 @@ function buildCornerLamps(g, P, e){
     }
   }
   // Firma LED que une las dos ópticas por el centro
-  if (e > 0 && CONFIG.headlight.drl === 'bar'){
-    const y = spec.yTop - 0.014, half = spec.xS - spec.d.W + 0.01;
-    embedBox(g, 'HeadLightBar', [2 * half, 0.012, 0], [0, y, faceZ(P, y, 1)], [0, 0, 1], 0.004, MAT.headlight);
+  if (spec.def.bar || (e > 0 && CONFIG.headlight.drl === 'bar')){
+    const y = spec.yTop - Math.min(0.016, spec.d.h * 0.25), half = spec.xS - spec.d.W + 0.004;
+    if (half > 0.06){
+      const z = faceZ(P, y, e);
+      embedBox(g, `${tag}LightBarBed`, [2 * half, 0.022, 0], [0, y, z], [0, 0, e], 0.0025, MAT.glossBlack);
+      embedBox(g, `${tag}LightBar`, [2 * half, 0.009, 0], [0, y, z], [0, 0, e], 0.005, light);
+    }
   }
 }
 
@@ -7693,33 +7865,26 @@ function buildInterior(P){
 // randomizado leen de aquí, así que un tipo nuevo se añade en la lista y en su constructor
 const OPTIONS = {
   headlight: [
-    ['block', 'Bloque estándar'], ['matrix', 'Matriz LED'], ['strip', 'Tira continua'],
-    ['round', 'Redondos retro'], ['lens', 'Lente xenón'], ['quad', 'Cuádruple'],
-    ['hyper', 'Hiper deportivo'], ['halo', 'Halo DRL'], ['twin-round', 'Doble redondo clásico'],
-    ['oval', 'Ovalado'], ['square', 'Cuadrado con marco cromado'], ['pixel', 'Píxeles LED'],
-    ['split', 'Dividido (DRL arriba, faro abajo)'], ['eyebrow', 'Ceja LED sobre proyector'],
-    ['l-shape', 'Firma en L'], ['c-shape', 'Firma en C'], ['arrow', 'Flecha / boomerang'],
-    ['triangle', 'Triangular'], ['hex', 'Hexagonal'], ['teardrop', 'Lágrima'],
-    ['projector', 'Proyector con anillo'], ['vertical', 'Vertical apilado'],
-    ['tri-led', 'Tres LED redondos'], ['slim', 'Ultrafino'], ['popup', 'Escamoteable retro'],
-    ['hidden', 'Bajos verticales (luz diurna en la parrilla)'],
-    ['lightbar', 'Barra de luz de lado a lado'],
-    ['wrap', 'Envolvente en esquina (hueco en chapa)'], ['wrap-blade', 'Cuchilla envolvente'],
-    ['wrap-boomerang', 'Bumerán envolvente'], ['wrap-tall', 'Vertical en esquina'],
-    ['wrap-split', 'Partido envolvente (DRL + proyectores)'], ['wrap-classic', 'Óptica envolvente clásica'],
+    ['wrap', 'Envolvente con doble proyector'], ['wrap-blade', 'Cuchilla LED envolvente'],
+    ['wrap-boomerang', 'Bumerán envolvente'], ['wrap-tall', 'Vertical en la esquina'],
+    ['wrap-split', 'Partido: luz diurna arriba, faro abajo'], ['wrap-classic', 'Clásico envolvente con intermitente'],
+    ['hawk', 'Mirada rasgada con triple proyector'], ['claw', 'Garras: tres trazos LED'],
+    ['c-shape', 'Firma en C con doble proyector'], ['l-shape', 'Firma en L'],
+    ['quad', 'Cuatro puntos LED y proyector central'], ['pixel', 'Matriz de píxeles LED'],
+    ['lightbar', 'Barra de luz de lado a lado'], ['halo', 'Doble proyector con anillos'],
+    ['round', 'Redondo clásico con aro cromado'], ['twin-round', 'Doble redondo clásico'],
+    ['square', 'Rectangular años 80'], ['popup', 'Escamoteable levantado'],
+    ['hidden', 'Triple proyector vertical bajo'],
   ],
   taillight: [
-    ['bar', 'Barra continua LED'], ['split', 'Divididos'], ['round', 'Redondos GT'], ['matrix', 'Matriz'],
-    ['neon', 'Neón Cyber'], ['block', 'Bloque estándar'],
-    ['wrap', 'Envolvente en esquina (hueco en chapa)'], ['wrap-blade', 'Cuchilla envolvente'],
-    ['wrap-tall', 'Vertical en esquina'], ['wrap-c', 'Firma en C envolvente'],
+    ['wrap', 'Envolvente en la esquina'], ['wrap-blade', 'Cuchilla envolvente'],
+    ['wrap-tall', 'Vertical en la esquina'], ['wrap-c', 'Firma en C envolvente'],
+    ['hook', 'Doble gancho LED'], ['bar', 'Barra continua de lado a lado'], ['pixel', 'Matriz de píxeles'],
+    ['round', 'Cuatro redondos con doble anillo'], ['tribar', 'Tres barras verticales (muscle)'],
     ['claw', 'Garras con barra de lado a lado (estilo Tucson)'],
   ],
-  drl: [
-    ['none', 'Sin firma LED extra'], ['line', 'Firma: línea superior'], ['under', 'Firma: línea inferior'],
-    ['L', 'Firma: contorno en L'], ['dots', 'Firma: puntos LED'], ['bar', 'Firma: barra uniendo los faros'],
-  ],
-  housing: [['none', 'Sin carcasa'], ['black', 'Carcasa negra'], ['chrome', 'Marco cromado']],
+  drl: [['none', 'Sin barra entre los faros'], ['bar', 'Barra LED uniendo los faros']],
+  housing: [['black', 'Fondo del faro negro'], ['chrome', 'Fondo del faro cromado']],
   intake: [
     ['classic', 'Tomas: rejilla inferior y laterales'], ['wide', 'Tomas: boca ancha trapezoidal'],
     ['sport', 'Tomas: deportivas con aletas'], ['curtain', 'Tomas: cortinas de aire en las esquinas'],
@@ -7729,17 +7894,16 @@ const OPTIONS = {
     ['smile', 'Tomas: sonrisa con panal'], ['none', 'Sin tomas de aire'],
   ],
   grilleTrim: [
-    ['none', 'Sin moldura bajo la parrilla'], ['bar', 'Moldura: lama cromada'], ['smile', 'Moldura: sonrisa cromada'],
-    ['wing', 'Moldura: ala de aluminio con puntas hacia abajo'], ['gloss', 'Moldura: banda negra brillante con filo cromado'],
+    ['none', 'Sin moldura bajo la parrilla'], ['bar', 'Moldura: lama cromada'],
+    ['gloss', 'Moldura: banda negra brillante con filo cromado'],
     ['led', 'Moldura: tira de luz diurna (segundo nivel de luz)'],
   ],
   rearVent: [['none', 'Sin salidas de aire traseras'], ['corner', 'Salidas de aire en las esquinas'], ['slots', 'Ranuras de ventilación traseras'],
     ['vertical', 'Ranuras verticales en las esquinas'], ['triangle', 'Salidas triangulares en las esquinas']],
   grille: [
-    ['slats', 'Lamas verticales'], ['bars-h', 'Barras horizontales'], ['honeycomb', 'Panal (honeycomb)'],
-    ['mesh', 'Malla perforada'], ['solid', 'Panel liso'], ['cross', 'Con barras en cruz'],
+    ['rect', 'Rectangular'], ['single', 'Marco único de gran altura'], ['slim', 'Franja fina (eléctrico)'],
     ['twin', 'Doble rejilla separada'], ['shield', 'Escudo trapezoidal'], ['hex', 'Hexagonal'],
-    ['oval', 'Ovalada clásica'], ['vertical-slots', 'Ranuras verticales anchas'],
+    ['oval', 'Ovalada clásica'], ['vertical-slots', 'Siete ranuras verticales (4x4)'],
     ['parametric', 'Paramétrica de facetas con luces ocultas (estilo Tucson)'],
     ['none', 'Sin parrilla (frontal cerrado)'],
   ],
@@ -7760,14 +7924,14 @@ const OPTIONS = {
   exhaust: [
     ['none', 'Sin escape visible'], ['single', 'Una salida'], ['dual', 'Doble (una por lado)'],
     ['quad', 'Cuádruple'], ['center', 'Doble central'], ['twin-side', 'Doble en un lado'],
-    ['rect', 'Salidas rectangulares integradas'], ['side', 'Salida lateral'], ['stacks', 'Chimeneas verticales'],
+    ['oval', 'Dos salidas ovaladas'], ['rect', 'Salidas rectangulares integradas'], ['side', 'Salida lateral'], ['stacks', 'Chimeneas verticales'],
   ],
   handle: [
-    ['flush_led', 'Enrasada iluminada 2026 (LED)'], ['chrome', 'Barra cromada'], ['black', 'Barra negra'], ['led', 'Con luz LED'], ['flush', 'Enrasada'],
+    ['flush_led', 'Enrasada iluminada 2026 (LED)'], ['body', 'Barra del color de la carrocería'], ['chrome', 'Barra cromada'], ['black', 'Barra negra brillante'], ['flush', 'Enrasada'],
     ['pull', 'Tirador con soportes'], ['popout', 'Emergente (tipo eléctrico)'],
     ['classic', 'Clásica con cerradura'], ['hidden', 'Oculta'],
   ],
-  mirror: [['aero_2026', 'Aero 2026 carbono (doble brazo + cámara 360°)'], ['standard', 'Estándar'], ['sport', 'Deportivo aerodinámico'], ['camera', 'Cámara compacta'], ['classic', 'Clásico redondo cromado']],
+  mirror: [['aero_2026', 'Aero 2026 carbono (doble brazo + cámara 360°)'], ['standard', 'Estándar'], ['standard-black', 'Estándar con carcasa negra brillante'], ['sport', 'Deportivo aerodinámico'], ['sport-carbon', 'Deportivo en fibra de carbono'], ['camera', 'Cámara compacta'], ['classic', 'Clásico redondo cromado']],
   frontBumper: [
     ['integrated', 'Integrado en la carrocería'],
     ['modern-suv', 'Moderno SUV (bajo negro + filo plata y cortinas)'],
@@ -7777,8 +7941,8 @@ const OPTIONS = {
     ['sport', 'Deportivo con splitter'], ['offroad', 'Acero 4x4 con ganchos y cabrestante'],
     ['bullbar', 'Defensa tubular'], ['rally', 'Rally con faros auxiliares'], ['race', 'Splitter de competición con canards dobles'],
     ['skid', 'Protector plateado (SUV)'],
-    ['lip-alu', 'Faldón: labio de aluminio'], ['apron-black', 'Faldón negro con rejilla y lamas plateadas'],
-    ['wing-chrome', 'Faldón con ala cromada y labio negro'], ['splitter-gloss', 'Faldón: splitter negro brillante con placas'],
+    ['apron-black', 'Faldón negro con rejilla y lamas plateadas'],
+    ['splitter-gloss', 'Faldón: splitter negro brillante con placas'],
     ['guard-black', 'Faldón protector negro con placa y ganchos'],
   ],
   rearBumper: [
@@ -7792,7 +7956,6 @@ const OPTIONS = {
     ['skid', 'Protector plateado con escapes integrados (SUV)'],
     ['apron-black', 'Faldón negro con aletas y catadióptricos'], ['chrome-strip', 'Faldón negro brillante con lama cromada'],
     ['valance-chrome', 'Faldón con marcos de escape cromados (escapes integrados)'], ['guard-black', 'Faldón protector negro con placa y gancho'],
-    ['lip-alu', 'Faldón: labio de aluminio'],
   ],
   spoiler: [['none', 'Sin alerón'], ['lip', 'Labio en el maletero'], ['ducktail', 'Cola de pato'], ['wing', 'Ala GT con soportes'], ['roof', 'Alerón de techo'],
             ['swan', 'Ala cuello de cisne GT'], ['biplane', 'Doble plano (time attack)'], ['tall', 'Ala alta de rally'],
@@ -7801,12 +7964,12 @@ const OPTIONS = {
   roofRack: [['none', 'Sin barras de techo'], ['rails', 'Barras longitudinales'], ['rack', 'Barras con travesaños'], ['basket', 'Cesta portaequipajes']],
   sideSteps: [['none', 'Sin estribos'], ['tube', 'Estribo de tubo'], ['board', 'Estribo de plataforma']],
   fogLights: [['none', 'Sin luces en el paragolpes delantero'], ['round', 'Antiniebla redondos'], ['strip', 'Antiniebla en tira LED'],
-    ['cube', 'Tres cubos LED'], ['vertical', 'Tiras LED verticales en las esquinas'], ['triangle', 'Triangulares con contorno LED'],
+    ['cube', 'Tres cubos LED'], ['vertical', 'Tiras LED verticales en las esquinas'],
     ['cluster', 'Faros principales en el paragolpes (segundo nivel)']],
   rearLights: [['none', 'Sin luces en el paragolpes trasero'], ['reflector', 'Catadióptricos verticales'], ['vertical', 'Tiras LED rojas verticales'],
     ['round', 'Antiniebla y marcha atrás redondos'], ['cluster', 'Segundo piloto en el paragolpes (segundo nivel)'], ['bar', 'Barra roja fina de lado a lado']],
   antenna: [['none', 'Sin antena'], ['shark', 'Antena aleta de tiburón'], ['rod', 'Antena de varilla']],
-  hoodScoop: [['none', 'Capó liso'], ['scoop', 'Toma de aire central'], ['vents', 'Rejillas laterales'], ['bulge', 'Abombado central']],
+  hoodScoop: [['none', 'Capó liso'], ['scoop', 'Toma de aire central'], ['vents', 'Rejillas laterales']],
   roofCargo: [['none', 'Sin carga en el techo'], ['box', 'Cofre de techo'], ['lightbar', 'Barra LED de techo']],
   spareWheel: [['none', 'Sin rueda de repuesto'], ['rear', 'Rueda de repuesto trasera']],
   snorkel: [['none', 'Sin snorkel'], ['right', 'Snorkel de admisión']],
@@ -7916,7 +8079,6 @@ const OPTIONS = {
   tuningSupercharger: [
     ['none', 'Motor / Capó: De serie'],
     ['blower', 'Supercharger V8 cromado (Blower + mariposas rojas)'],
-    ['twin-turbo', 'Twin-Turbo expuesto en capó con filtros y manguitos'],
     ['carbon-hood', 'Capó completo en Fibra de Carbono'],
   ],
   tuningIntercooler: [
@@ -7955,7 +8117,7 @@ const OPTIONS = {
     ['none', 'Sin vinilos / franjas Tuning'],
     ['twin-center', 'Doble franja Racing central (capó, techo y maletero)'],
     ['offset-stripe', 'Franja asimétrica deportiva desplazada'],
-    ['flames-side', 'Franjas laterales deportivas en puertas'],
+    ['flames-side', 'Franja lateral afilada en puertas'],
   ],
   // Piezas específicas de Motocicletas
   motoWindscreen: [
@@ -8020,68 +8182,24 @@ function buildHeadlights(parent, P){
       }
       return out;
     };
+    const row = (n, r, dx, y = 0) => Array.from({ length: n }, (_, k) => [`Lens_${k}`, disc(r), (k - (n - 1) / 2) * dx, y]);
     switch (type){
-      case 'round':      return [['RoundA', disc(0.075), -0.10, 0], ['RoundB', disc(0.055), 0.10, 0]];
-      case 'strip':      return [['Strip', box(0.42, 0.025), 0, 0], ['StripDRL', box(0.42, 0.012, depth * 0.55), 0, 0.045]];
-      case 'matrix':     return grid(3, 2, 0.055, 0.035, 0.08, 0.05);
-      case 'lens':       return [['Lens', disc(0.10), 0, 0]];
-      case 'quad':       return [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([i, j], k) => [`Quad_${k}`, disc(0.045, 20), i * 0.06, j * 0.04]);
-      case 'hyper':      return [['HyperMain', box(0.34, 0.04), 0, 0], ['HyperDRL', box(0.36, 0.012, depth * 0.50), 0, 0.03]];
-      case 'halo':       return [['HaloA', ring(0.055, 0.011), -0.09, 0, zLip], ['HaloB', ring(0.045, 0.0095), 0.09, 0, zLip],
-                                 ['HaloCoreA', disc(0.035), -0.09, 0], ['HaloCoreB', disc(0.028), 0.09, 0]];
-      case 'twin-round': return [['TwinA', disc(0.065), -0.08, 0], ['TwinB', disc(0.065), 0.08, 0],
-                                 ['TwinRingA', ring(0.068, 0.009), -0.08, 0, zLip, MAT.chrome], ['TwinRingB', ring(0.068, 0.009), 0.08, 0, zLip, MAT.chrome]];
-      case 'oval':       return [['Oval', disc(0.075).scale(1.8, 1, 1), 0, 0]];
-      case 'square':     return [['SquareLens', box(0.16, 0.13), 0, 0], ['SquareBezel', box(0.19, 0.16, depth * 0.58), 0, 0, zElem - 0.004, MAT.chrome]];
+      case 'round':      return [['Lens_0', disc(0.075), 0, 0], ['Ring', ring(0.080, 0.007), 0, 0, zLip, MAT.chrome]];
+      case 'twin-round': return [...row(2, 0.060, 0.15), ...[-0.075, 0.075].map((x, k) => [`Ring_${k}`, ring(0.064, 0.006), x, 0, zLip, MAT.chrome])];
+      case 'quad':       return [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([i, j], k) => [`Lens_${k}`, disc(0.040, 24), i * 0.055, j * 0.045]);
       case 'pixel':      return grid(6, 3, 0.026, 0.022, 0.036, 0.03);
-      case 'split':      return [['SplitDRL', box(0.32, 0.014), 0, 0.08], ['SplitMainA', disc(0.042), -0.07, -0.03], ['SplitMainB', disc(0.042), 0.07, -0.03]];
-      case 'eyebrow':    return [['BrowLens', disc(0.06), 0, -0.01], ['Brow', ring(0.10, 0.011, Math.PI * 0.7, Math.PI * 0.15), 0, -0.01, zLip]];
-      case 'l-shape':    return [['LSig', poly([[-0.14, 0.06], [0.15, 0.06], [0.15, 0.04], [-0.12, 0.04], [-0.12, -0.07], [-0.14, -0.07]]), 0, 0],
-                                 ['LLens', disc(0.045), 0.03, -0.015]];
-      case 'c-shape':    return [['CSig', ring(0.08, 0.011, Math.PI * 1.5, Math.PI * 0.25), 0, 0, zLip], ['CLens', disc(0.045), 0, 0]];
-      case 'arrow':      return [['Arrow', poly([[-0.16, 0.035], [0.11, 0.035], [0.16, 0], [0.11, -0.035], [-0.16, -0.035], [-0.11, 0]]), 0, 0]];
-      case 'triangle':   return [['Triangle', poly([[-0.15, 0.05], [0.15, 0.05], [0.10, -0.06]]), 0, 0]];
-      case 'hex':        return [['Hex', disc(0.075, 6), 0, 0]];
-      case 'teardrop': {
-        const sh = new THREE.Shape();
-        sh.moveTo(-0.05, 0.06);
-        sh.absarc(-0.05, 0, 0.06, Math.PI / 2, Math.PI * 1.5, false);
-        sh.lineTo(0.15, -0.015);
-        sh.lineTo(0.15, 0.015);
-        sh.lineTo(-0.05, 0.06);
-        return [['Teardrop', prism(sh), 0, 0]];
-      }
-      case 'projector':  return [['ProjLens', disc(0.07), 0, 0], ['ProjRing', ring(0.072, 0.01), 0, 0, zLip, MAT.chrome],
-                                 ['ProjCore', disc(0.028, 24), 0, 0]];
-      case 'vertical':   return [0.05, 0, -0.05].map((y, k) => [`Vert_${k}`, box(0.07, 0.035), 0, y]);
-      case 'tri-led':    return [-0.09, 0, 0.09].map((x, k) => [`Tri_${k}`, disc(0.032), x, 0]);
-      case 'slim':       return [['Slim', box(0.42, 0.012), 0, 0]];
-      case 'popup':      return [['PopupPod', box(0.26, 0.11, depth * 1.15), 0, 0.03, zElem + 0.016, MAT.paint],
-                                 ['PopupLens', box(0.22, 0.07, depth * 1.15), 0, 0.03, zElem + 0.022]];
-      case 'lightbar':   return [['BarEnd', box(0.20, 0.03), 0, 0]];
-      // Faros bajos verticales: tres proyectores apilados con anillo y un intermitente a un lado
+      case 'slim':       return [['Slim', box(0.36, 0.014), 0, 0]];
+      case 'halo':       return [...row(2, 0.036, 0.15), ...[-0.075, 0.075].map((x, k) => [`Halo_${k}`, ring(0.050, 0.007), x, 0, zLip])];
       case 'hidden':     return [
-        ...[0.07, 0, -0.07].flatMap((y, k) => [[`Low_${k}`, disc(0.03, 24), 0.01, y],
-          [`LowRing_${k}`, ring(0.033, 0.006), 0.01, y, zLip, MAT.chrome]]),
-        ['LowSignal', box(0.016, 0.17, depth * 0.58), 0.06, 0, zElem, MAT.indicator]];
-      default:           return [['Block', box(0.24, 0.09), 0, 0], ['BlockDRL', box(0.22, 0.02, depth * 0.55), 0, 0.075]];
-    }
-  }
-
-  // Firma LED añadida a cualquier tipo de faro (la barra entre faros se construye aparte)
-  function drlParts(kind){
-    switch (kind){
-      case 'line':  return [['DRLLine', box(0.30, 0.010, depth * 0.55), 0, 0.085]];
-      case 'under': return [['DRLUnder', box(0.30, 0.010, depth * 0.55), 0, -0.075]];
-      case 'L':     return [['DRLTop', box(0.30, 0.010, depth * 0.55), 0, 0.085], ['DRLSide', box(0.010, 0.15, depth * 0.55), -0.15, 0.015]];
-      case 'dots':  return [-0.09, -0.03, 0.03, 0.09].map((x, k) => [`DRLDot_${k}`, disc(0.012, 12), x, -0.075]);
-      default:      return [];
+        ...[0.07, 0, -0.07].flatMap((y, k) => [[`Lens_${k}`, disc(0.03, 24), 0.01, y], [`LowRing_${k}`, ring(0.033, 0.004), 0.01, y, zLip, MAT.chrome]]),
+        ['LowSignal', box(0.012, 0.17, depth * 0.58), 0.06, 0, zElem, MAT.indicator]];
+      default:           return [...row(2, 0.050, 0.13), ['Signal', box(0.030, 0.095), 0.155, 0, zElem, MAT.indicator]];
     }
   }
 
   // Encaje en la cara del morro: respeta parrilla, paragolpes/faldón delantero y curva de las esquinas
   const realType = CORNER_FALLBACK.head[H.type] || H.type;
-  const parts = [...lampParts(realType), ...drlParts(H.drl)];
+  const parts = lampParts(realType);
   const bb = new THREE.Box3();
   for (const [, geo, x, y] of parts){
     geo.computeBoundingBox();
@@ -8132,6 +8250,9 @@ function buildHeadlights(parent, P){
   const availH = Math.max(0.08, top - bottom);
   sx *= Math.min(1, availW / Math.max(1e-4, (bb.max.x - bb.min.x) * sx));
   sy *= Math.min(1, availH / Math.max(1e-4, (bb.max.y - bb.min.y) * sy));
+  // Sin deformar la óptica: un faro redondo se queda redondo
+  if (sy > sx) sy = Math.max(sx, Math.min(sy, 0.06 / Math.max(1e-4, bb.max.y - bb.min.y)));
+  else if (realType !== 'slim') sx = Math.min(sx, sy * 1.15);
   const xH = THREE.MathUtils.clamp(0.70 * (P.width / 1.92) + H.spacing, inner - bb.min.x * sx, outer - bb.max.x * sx);
   const yH = THREE.MathUtils.clamp(targetY, bottom - bb.min.y * sy, top - bb.max.y * sy);
   const zFace = faceZ(P, yH, 1) + H.offsetZ;
@@ -8144,36 +8265,22 @@ function buildHeadlights(parent, P){
     parent.add(grp);
 
     // Proyectores y parábolas 3D de alta definición dentro del faro (profundidad compacta para no salir nunca de la carcasa)
-    const opticalSpecs = {
-      round:      [{ k: 'refl', x: -0.10, y: 0, r: 0.075 }, { k: 'proj', x: 0.10, y: 0, r: 0.055 }],
-      'twin-round':[{ k: 'refl', x: -0.08, y: 0, r: 0.065 }, { k: 'refl', x: 0.08, y: 0, r: 0.065 }],
-      lens:       [{ k: 'proj', x: 0, y: 0, r: 0.095 }],
-      halo:       [{ k: 'proj', x: -0.09, y: 0, r: 0.050 }, { k: 'proj', x: 0.09, y: 0, r: 0.042 }],
-      quad:       [[-0.06,-0.04],[-0.06,0.04],[0.06,-0.04],[0.06,0.04]].map(([x,y]) => ({ k: 'proj', x, y, r: 0.043 })),
-      projector:  [{ k: 'proj', x: 0, y: 0, r: 0.066 }],
-      split:      [{ k: 'proj', x: -0.07, y: -0.03, r: 0.041 }, { k: 'proj', x: 0.07, y: -0.03, r: 0.041 }],
-      eyebrow:    [{ k: 'proj', x: 0, y: -0.01, r: 0.058 }],
-      'l-shape':  [{ k: 'proj', x: 0.03, y: -0.015, r: 0.044 }],
-      'c-shape':  [{ k: 'proj', x: 0, y: 0, r: 0.044 }],
-      'tri-led':  [-0.09, 0, 0.09].map(x => ({ k: 'proj', x, y: 0, r: 0.032 })),
-      hidden:     [0.07, 0, -0.07].map(y => ({ k: 'proj', x: 0.01, y, r: 0.030 })),
-      oval:       [{ k: 'refl', x: -0.045, y: 0, r: 0.056 }, { k: 'proj', x: 0.055, y: 0, r: 0.043 }],
-      square:     [{ k: 'refl', x: 0, y: 0, r: 0.060 }],
-      default:    [{ k: 'proj', x: -0.06, y: 0, r: 0.044 }, { k: 'refl', x: 0.06, y: 0, r: 0.046 }],
-    }[realType] || null;
+    // Cada lente redonda (Lens_*) lleva detrás su proyector o su parábola
+    const reflect = ['round', 'twin-round', 'square'].includes(realType);
+    const opticalSpecs = parts.filter(([n]) => n.startsWith('Lens_')).map(([, geo, x, y]) => ({ k: reflect ? 'refl' : 'proj', x, y, r: geo.parameters.radiusTop * 0.94 }));
 
-    const useLedCells = (realType === 'matrix' || realType === 'pixel' || realType === 'vertical');
+    const useLedCells = realType === 'pixel';
 
     for (const [name, geo, x, y, z = zElem, mat = MAT.headlight] of parts){
-      const isReplacedDisc = opticalSpecs && /^(Round|Twin[AB]|Lens|HaloCore|Quad_|ProjLens|ProjCore|SplitMain|BrowLens|LLens|CLens|Tri_|Low_\d|Oval|SquareLens|Block$)/.test(name);
+      const isReplacedDisc = name.startsWith('Lens_');
       if (isReplacedDisc && PARTS.has('lamp_projector')){
         const backing = new THREE.Mesh(geo, MAT.lampHousing);
         backing.position.set(x, y, z - 0.008);
         backing.name = `HeadBack_${name}`;
         grp.add(backing);
-      } else if (useLedCells && /^(LED_|Vert_)/.test(name) && PARTS.has('lamp_led_cell')){
+      } else if (useLedCells && name.startsWith('LED_') && PARTS.has('lamp_led_cell')){
         addPart(grp, `HeadCell_${name}`, 'lamp_led_cell', [x, y, zFront - 0.001], {
-          scale: realType === 'pixel' ? [0.60, 0.92, 0.85] : [1.15, 1.40, 0.85],
+          scale: [0.60, 0.92, 0.85],
         });
       } else {
         const m = new THREE.Mesh(geo, mat);
@@ -8265,6 +8372,38 @@ function buildHeadlights(parent, P){
     barGrp.add(barGlass);
     conformToFace(barGrp, P, 1, yBar, 0.03);
     barGrp.traverse(o => { if (o.isMesh) o.userData.forceDeform = true; });
+  }
+}
+
+// Faros escamoteables levantados: cajetín del color de la carrocería que sale del capó, con el
+// foco rectangular delante y la junta de la tapa alrededor
+function buildPopupLamps(g, P){
+  const H = CONFIG.headlight, k = THREE.MathUtils.clamp(H.size, 0.7, 1.4);
+  const w = Math.min(0.30 * k * H.width, P.halfW * 0.42), h = 0.105 * k, d = 0.20;
+  const z = P.hoodFrontZ - 0.07 + H.offsetZ, x = P.halfW - 0.24 - w / 2 + H.spacing, y0 = hoodTopY(P, z - d) + H.offsetY;
+  const yF = Math.min(hoodTopY(P, z), y0);
+  for (const s of [-1, 1]){
+    const pod = new THREE.Group();
+    pod.name = `HeadPopup_${s}`;
+    pod.position.set(s * x, yF, z);
+    pod.userData.rigidShape = true;
+    g.add(pod);
+    // Perfil lateral en cuña: alto delante, a ras del capó detrás
+    const rise = y0 - yF;
+    const side = new THREE.Shape([[0, -0.05], [0, h], [-0.02, h + 0.008], [-d, rise + 0.004], [-d, -0.05]].map(([a, b]) => new THREE.Vector2(a, b)));
+    const wedge = new THREE.ExtrudeGeometry(side, { depth: w - 0.016, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3 })
+      .rotateY(-Math.PI / 2).translate((w - 0.016) / 2, 0, 0);
+    addMesh(pod, 'PopupPod', new THREE.Mesh(wedge, MAT.paint));
+    const face = (name, fw, fh, fd, fz, mat, r = 0.012) => { const m = addMesh(pod, name, new THREE.Mesh(motoBevelBox(fw, fh, fd, r, 0.002, 2), mat)); m.position.set(0, h * 0.54, fz); return m; };
+    face('PopupBezel', w - 0.020, h * 0.84, 0.012, 0.010, MAT.glossBlack);
+    face('PopupBowl', w - 0.036, h * 0.70, 0.006, 0.015, MAT.lampHousingChrome, 0.008);
+    const r = Math.min(h * 0.32, w * 0.20);
+    for (const dx of [-0.25, 0.25]) addPart(pod, 'PopupOptic', 'lamp_reflector', [dx * w, h * 0.54, 0.024], { scale: [r / 0.06, r / 0.06, 0.4] });
+    for (const dy of [-0.31, 0.31]) face('PopupLed', w - 0.05, 0.006, 0.006, 0.024, MAT.headlight, 0.002).position.y = h * (0.54 + dy);
+    const lens = face('PopupLens', w - 0.032, h * 0.74, 0.004, 0.034, MAT.lampLens, 0.008);
+    lens.renderOrder = 3;
+    lens.userData.noGTAO = true;
+    lens.castShadow = false;
   }
 }
 
@@ -8485,8 +8624,7 @@ function grilleCap(poly, zf, zb, step){
 }
 
 // Opciones de la parrilla además del tipo (que da el contorno)
-const GRILLE_AUTO = { slats: 'v-bars', 'bars-h': 'h-bars', honeycomb: 'honeycomb', mesh: 'dots', solid: 'none',
-  cross: 'cross', twin: 'v-bars', shield: 'none', hex: 'none', oval: 'h-bars' };
+const GRILLE_AUTO = { rect: 'h-bars', single: 'h-bars', twin: 'v-bars', shield: 'honeycomb', hex: 'diamond', oval: 'h-bars' };
 const GRILLE_FINISH_AUTO = { 'h-bars': 'chrome', 'v-bars': 'chrome', diagonal: 'chrome', grid: 'chrome', cross: 'chrome',
   chevron: 'chrome', diamond: 'darkchrome', 'diamond-studs': 'chrome', honeycomb: 'darkchrome', dots: 'darkchrome' };
 const grilleFinishMat = f => ({ chrome: MAT.chrome, darkchrome: MAT.darkChrome, black: MAT.glossBlack, body: MAT.paint, alu: MAT.alu }[f] || MAT.chrome);
@@ -8591,13 +8729,6 @@ function buildGrille(g, type, gW, gH, y, zFace, prot){
       type = 'shield';
       break;
     }
-    case 'vertical-slots': {
-      const n = 6;
-      for (let i = 0; i < n; i++){
-        embedBox(g, `GrilleSlot_${i}`, [gW / n * 0.5, gH * 0.9, 0], [(i - (n - 1) / 2) * gW / n, y, zFace], [0,0,1], prot, MAT.grilleBase);
-      }
-      return;
-    }
   }
 
   // Contornos de este tipo (la doble tiene dos), en sentido antihorario
@@ -8607,13 +8738,20 @@ function buildGrille(g, type, gW, gH, y, zFace, prot){
     shield: [[[-gW / 2, y + gH / 2], [gW / 2, y + gH / 2], [gW * 0.3, y - gH / 2], [-gW * 0.3, y - gH / 2]]],
     hex:    [[[-gW / 2, y], [-gW * 0.38, y + gH / 2], [gW * 0.38, y + gH / 2], [gW / 2, y], [gW * 0.38, y - gH / 2], [-gW * 0.38, y - gH / 2]]],
     oval:   [ellipse],
+    single: [[[-0.40, 0.5], [0.40, 0.5], [0.5, 0.30], [0.47, -0.22], [0.36, -0.5], [-0.36, -0.5], [-0.47, -0.22], [-0.5, 0.30]].map(([a, c]) => [a * gW, y + c * gH])],
+    slim:   [rrPoly(0, y, gW, gH, gH * 0.45)],
+    'vertical-slots': Array.from({ length: 7 }, (_, i) => rrPoly((i - 3) * gW * 0.118, y, gW * 0.074, gH, gW * 0.034)),
   }[type] || [rrPoly(0, y, gW, gH, 0.02)]).map(ccwPoly);
 
-  const F = GRILLE_FRAMES[G.frame] || GRILLE_FRAMES.chrome;
+  const F = { ...(GRILLE_FRAMES[G.frame] || GRILLE_FRAMES.chrome) };
+  // En contornos estrechos el marco se afina para que quede hueco
+  const narrow = type === 'vertical-slots' ? gW * 0.074 : gH;
+  const thin = type === 'vertical-slots' || type === 'slim';
+  if (thin) F.w = Math.min(F.w, narrow * 0.16);
   const relief = THREE.MathUtils.clamp(G.relief ?? 0.5, 0, 1);
   const h = 0.004 + 0.016 * relief;                    // altura del dibujo sobre el fondo
   const zFront = zFace + prot + h + 0.004;             // el marco sobresale del dibujo
-  const kind = (G.pattern && G.pattern !== 'auto') ? G.pattern : (GRILLE_AUTO[type] || 'none');
+  const kind = thin ? 'none' : (G.pattern && G.pattern !== 'auto') ? G.pattern : (GRILLE_AUTO[type] || 'none');
   const finish = (G.finish && G.finish !== 'auto') ? G.finish : (GRILLE_FINISH_AUTO[kind] || 'chrome');
   const soup = triSoup();
   // Piezas ya troceadas: al doblarlas con la forma del morro no hace falta partirlas más
@@ -8624,7 +8762,7 @@ function buildGrille(g, type, gW, gH, y, zFace, prot){
     const tag = outlines.length > 1 ? `_${i}` : '';
     // Fondo hasta media anchura del marco (sin hueco entre los dos)
     piece(`GrilleBase${tag}`, grilleCap(insetConvex(outer, F.w * 0.5), zBase, zb, 0.02), MAT.grilleBase);
-    if (G.frame === 'double'){
+    if (G.frame === 'double' && !thin){
       piece(`GrilleFrame${tag}`, grilleRing(outer, 0.009, zFront, zb, F.bevel), MAT.chrome);
       piece(`GrilleFrameGap${tag}`, grilleRing(insetConvex(outer, 0.008), 0.010, zBase + 0.002, zb, 0), MAT.glossBlack);
       piece(`GrilleFrameIn${tag}`, grilleRing(insetConvex(outer, 0.017), 0.010, zFront - 0.002, zb, F.bevel), MAT.chrome);
@@ -8645,8 +8783,9 @@ function grilleBand(P){
   const shoulderF = CONFIG.shape.shoulder || 0;
   const topClear = G.type === 'parametric' ? Math.max(0.052, shoulderF * 0.65 + 0.020) : Math.max(0.036, shoulderF * 0.45 + 0.015);
   const sideClear = G.type === 'parametric' ? Math.max(0.14, cornerF * 0.55 + 0.04) : Math.max(0.14, cornerF * 0.50 + 0.05);
-  const gW = Math.min(1.05 * ws * G.width, 2 * Math.max(0.24, P.halfW - sideClear));
-  const gH = Math.min(0.26 * G.height, Math.max(0.10, P.noseTopY - b - topClear - 0.09));
+  const [kw, kh] = { single: [0.72, 1.62], slim: [1.0, 0.34], rect: [1.0, 0.86] }[G.type] || [1, 1];
+  const gW = Math.min(1.05 * ws * G.width * kw, 2 * Math.max(0.24, P.halfW - sideClear));
+  const gH = Math.min(0.26 * G.height * kh, Math.max(0.10, P.noseTopY - b - topClear - 0.09));
   const y = THREE.MathUtils.clamp(b + (P.noseTopY - b) * 0.50 * CONFIG.zones.frontBumper.height + G.offsetY, b + 0.08 + gH / 2, P.noseTopY - topClear - gH / 2);
   return { gW, gH, y };
 }
@@ -8673,25 +8812,26 @@ function buildFrontDetails(P){
   else buildIntakesFlat(g, P, 1);
 
   if (P._carved && P._carved.has('lamp1')) buildCornerLamps(g, P, 1);
+  else if (CONFIG.headlight.type === 'popup') buildPopupLamps(g, P);
   else buildHeadlights(g, P);
 
   // Moldura bajo la parrilla (omitida con parrilla paramétrica para evitar solapes con sus facetas)
   const T = CONFIG.embeds.grilleTrim;
-  const TRIM = { bar: 'trim_bar', smile: 'trim_smile', wing: 'trim_wing', gloss: 'trim_gloss', led: 'trim_led' };
+  const TRIM = { bar: 'trim_bar', gloss: 'trim_gloss', led: 'trim_led' };
   if (T && TRIM[T.type] && G.type !== 'parametric'){
     const rects = pocketRects(P, 1);
-    const half = { bar: 0.008, smile: 0.008, wing: 0.016, gloss: 0.02, led: 0.012 }[T.type];
+    const half = { bar: 0.008, gloss: 0.02, led: 0.012 }[T.type];
     let yT = G.type !== 'none' ? grilleY - gH / 2 - half - 0.008
       : rects.length ? Math.max(...rects.map(r => r.y1)) + half + 0.012 : b + (P.noseTopY - b) * 0.42;
     yT = Math.min(yT + (T.offsetY || 0), P.noseTopY - 0.06);
     const wMax = 2 * Math.max(0.24, P.halfW - Math.max(0.14, (CONFIG.shape.corner || 0) * 0.65 + 0.04));
-    const w = Math.min(wMax, { bar: gW, smile: gW * 1.25, wing: wMax, gloss: gW * 1.04, led: gW * 1.08 }[T.type]);
+    const w = Math.min(wMax, { bar: gW, gloss: gW * 1.04, led: gW * 1.08 }[T.type]);
     conformToFace(addPart(g, 'GrilleTrim', TRIM[T.type], [0, yT, faceZ(P, yT, 1) + 0.004], { scale: [w, 1, 1] }), P, 1, yT);
   }
   const emblemY = Math.min(b + (P.noseTopY - b) * 0.88, P.noseTopY - Math.max(0.05, (CONFIG.shape.shoulder || 0) * 0.5 + 0.02));
   // Radar ADAS frontal + microcámara 360°: colocado solo en una zona libre (sin chocar con matrícula, parrilla ni paragolpes)
   const fb = CONFIG.accessories.frontBumper;
-  if (CONFIG.details.adasRadar && !P.isBuggy && !P.isTruck && !P.isOffroad && !P.isMonster && G.type !== 'parametric' && !BUMPER_FACE[fb.type]){
+  if (CONFIG.details.adasRadar && !P.isBuggy && !P.isTruck && !P.isOffroad && !P.isMonster && !['parametric', 'slim', 'twin', 'vertical-slots', 'none'].includes(G.type) && !BUMPER_FACE[fb.type]){
     const hasPlate = CONFIG.accessories.plates.type !== 'none';
     const plateY = Math.max(b + (P.noseTopY - b) * 0.22 * CONFIG.zones.frontBumper.height, b + 0.13);
     const FA = APRON_FRONT[fb.type];
@@ -8700,22 +8840,25 @@ function buildFrontDetails(P){
     if (yRad < emblemY - 0.085 && yRad < P.noseTopY - 0.075 && yRad > b + 0.065){
       let zRad = faceZ(P, yRad, 1) + 0.016;
       if (G.type !== 'none' && yRad + 0.044 > grilleY - gH / 2 && yRad - 0.044 < grilleY + gH / 2){
-        zRad = Math.max(zRad, faceZ(P, yRad, 1) + grilleOutZ + (G.protrudeZ || 0.01) + 0.018);
+        zRad = Math.max(zRad, faceZ(P, yRad, 1) + grilleOutZ + (G.protrudeZ || 0.01) + 0.010);
       }
       if (FA && b + 0.012 + fb.offsetY + FA.h > yRad - 0.045){
         zRad = Math.max(zRad, faceZ(P, yRad, 1) + FA.depth + 0.010);
       }
       const rad = addPart(g, 'AdasRadar', 'adas_radar_pod', [0, yRad, zRad], {
         rot: [faceTilt(P, yRad, 1), 0, 0],
-        scale: [0.82, 0.82, 0.82],
+        scale: [0.62, 0.62, 0.45],
       });
       if (rad) rad.userData.rigidShape = true;
     }
   }
   // Emblema frontal (la parrilla paramétrica ya trae su propio emblema central cromado)
   if (G.emblem && G.type !== 'parametric'){
-    const emb = addPart(g, 'Star', 'emblem_crest', [0, emblemY, faceZ(P, emblemY, 1) + 0.014], {
-      rot: [faceTilt(P, emblemY, 1), 0, 0],
+    // Si la parrilla llega a la altura del emblema, va dentro de ella
+    const inGrille = G.type !== 'none' && emblemY - 0.045 < grilleY + gH / 2;
+    const yE = inGrille ? grilleY + gH * 0.24 : emblemY;
+    const emb = addPart(g, 'Star', 'emblem_crest', [0, yE, faceZ(P, yE, 1) + (inGrille ? grilleOutZ + (G.protrudeZ || 0.01) + 0.026 : 0.014)], {
+      rot: [faceTilt(P, yE, 1), 0, 0],
       scale: [0.95, 0.95, 0.95],
     });
     if (emb) emb.userData.rigidShape = true;
@@ -8739,7 +8882,7 @@ function rearTrimClearance(rbType){
     const isModern = rbType === 'modern-suv' || rbType === 'modern-sport' || rbType === 'modern-clean';
     return {
       kind: 'apron',
-      yOff: rbType === 'lip-alu' ? 0.068 : (rbType === 'modern-clean' ? 0.052 : 0.058),
+      yOff: rbType === 'modern-clean' ? 0.052 : 0.058,
       zOut: RA.depth + (isModern ? 0.006 : 0.020),
       f1Out: RA.depth + (isModern ? 0.008 : 0.024),
     };
@@ -8758,7 +8901,8 @@ function buildRearDetails(P){
   const rcR = CONFIG.shape.cornerRear || 0;
   const shoulderR = CONFIG.shape.shoulder || 0;
   const maxOuterX = Math.max(0.32, P.halfW - Math.max(0.12, rcR * 0.90 + 0.032));
-  const tailY = Math.min(b + (P.tailTopY - b) * 0.80 + CONFIG.taillight.offsetY, P.tailTopY - Math.max(0.065, shoulderR * 0.55 + 0.035));
+  const tailTop = tailFaceTop(P);
+  const tailY = Math.min(b + (tailTop - b) * 0.80 + CONFIG.taillight.offsetY, tailTop - Math.max(0.065, shoulderR * 0.55 + 0.035));
   const zFaceTail = faceZ(P, tailY, -1) + CONFIG.taillight.offsetZ;
   const protT = Math.min(0.022, CONFIG.embeds.taillight.protrudeZ || 0.012);
   const eType = CONFIG.embeds.exhaust.type;
@@ -8773,7 +8917,7 @@ function buildRearDetails(P){
     const xC = Math.min(P.halfW - 0.24 * sc, maxOuterX - 0.16 * sc);
     const zC = faceZ(P, tailY, -1) + CONFIG.taillight.offsetZ - 0.006;
     for (const s of [-1, 1]){
-      const claw = addPart(g, `TailClaw_${s}`, 'tail_claw', [s * xC, tailY, zC], { rot: [0, Math.PI, 0], scale: [-s * sc, sc, 1] });
+      const claw = addPart(g, `TailClaw_${s}`, 'tail_claw', [s * xC, tailY, zC], { rot: [0, Math.PI, 0], scale: [-s * sc, sc, 1], materials: { light: MAT.taillight, amber: MAT.taillight, light_red: MAT.taillight } });
       if (claw){
         conformToFace(claw, P, -1, tailY, 0.025);
         claw.traverse(o => { if (o.isMesh) o.userData.forceDeform = true; });
@@ -8811,10 +8955,8 @@ function buildRearDetails(P){
 
     let baseW = 0.30 * ws, lensH = 0.112;
     if (tType === 'bar')    { baseW = 0.38 * ws; lensH = 0.054; }
-    else if (tType === 'split')  { baseW = 0.29 * ws; lensH = 0.122; }
     else if (tType === 'round')  { baseW = 0.175;     lensH = 0.175; }
     else if (tType === 'matrix') { baseW = 0.27;      lensH = 0.108; }
-    else if (tType === 'neon')   { baseW = 0.34 * ws; lensH = 0.076; }
 
     // Ajusta el ancho del piloto para que su borde exterior quede estrictamente antes de la curva de esquina
     const maxSpanW = Math.max(0.14, maxOuterX - 0.16);
@@ -8827,12 +8969,6 @@ function buildRearDetails(P){
         add('BarBack', segBox(lensW - 0.008, 0.046, depth * 0.88), 0, 0, zOff - 0.003, MAT.lampHousing);
         add('Bar', segBox(lensW - 0.024, 0.015, 0.012), 0, 0.009, zFront - 0.004);
         add('BarLow', segBox(lensW - 0.024, 0.011, 0.012), 0, -0.010, zFront - 0.004);
-        break;
-      case 'split':
-        add('SplitBack', segBox(lensW - 0.008, 0.112, depth * 0.88), 0, 0, zOff - 0.003, MAT.lampHousing);
-        add('SplitTop', segBox(lensW - 0.024, 0.025, 0.014), 0, 0.035, zFront - 0.004);
-        add('SplitMid', segBox(lensW - 0.040, 0.011, 0.011), 0, 0, zFront - 0.004, MAT.indicator);
-        add('SplitBot', segBox(lensW - 0.024, 0.025, 0.014), 0, -0.035, zFront - 0.004);
         break;
       case 'round': {
         const rr = 0.082 * wScale;
@@ -8849,12 +8985,6 @@ function buildRearDetails(P){
           add(`TMatrix_${i}_${j}`, new THREE.BoxGeometry(wFit(0.056), 0.025, 0.014), wFit(-0.078 + i * 0.078), -0.024 + j * 0.048, zFront - 0.004);
           add(`TMatrixRim_${i}_${j}`, new THREE.BoxGeometry(wFit(0.062), 0.031, 0.008), wFit(-0.078 + i * 0.078), -0.024 + j * 0.048, zFront - 0.009, MAT.chrome);
         }
-        break;
-      case 'neon':
-        add('NeonBack', segBox(lensW - 0.008, 0.068, depth * 0.88), 0, 0, zOff - 0.003, MAT.lampHousing);
-        add('NeonTop', segBox(lensW - 0.024, 0.010, 0.014), 0, 0.021, zFront - 0.004);
-        add('NeonMid', segBox(lensW - 0.016, 0.013, 0.016), 0, 0, zFront - 0.002);
-        add('NeonBot', segBox(lensW - 0.024, 0.010, 0.014), 0, -0.021, zFront - 0.004);
         break;
       default:
         add('BlockBack', segBox(lensW - 0.008, 0.102, depth * 0.88), 0, 0, zOff - 0.003, MAT.lampHousing);
@@ -8952,6 +9082,9 @@ function buildRearDetails(P){
       pipe('Exhaust_b', -xb, er * 0.85);
       break;
     }
+    case 'oval':
+      for (const s of [-1, 1]) addPart(g, `ExhaustOval_${s}`, 'exhaust_round', [s * clampExX(exBaseX + sp - er * 0.4), exhaustY, zFaceExhaust], { rot: [0, Math.PI, 0], scale: [er / 0.05 * 1.55, er / 0.05 * 0.86, 1] });
+      break;
     case 'rect':
       for (const s of [-1, 1]){
         addPart(g, `ExhaustRect_${s}`, 'exhaust_rect', [s * clampExX(exBaseX + sp), exhaustY, zFaceExhaust], { rot: [0, Math.PI, 0], scale: [E.size, E.size, 1] });
@@ -8978,7 +9111,8 @@ function buildRearDetails(P){
   }
 
   // Luz trasera central vertical tipo F1 en el difusor (omitida si hay escape central, gancho, aleta central o luz integrada)
-  const blockF1 = (eType === 'center') || ['race-diffuser', 'offroad', 'step', 'modern-suv', 'guard-black'].includes(RB.type);
+  // Solo tiene sentido en un difusor de competición (el 'race-diffuser' ya trae la suya)
+  const blockF1 = (eType === 'center') || !['diffuser', 'twin-diffuser', 'blade-diffuser'].includes(RB.type);
   if (CONFIG.details.f1RainLight && !blockF1 && !P.isBuggy && !P.isTruck && !P.isOffroad && !P.isMonster){
     const yF1 = b + (RB.type === 'modern-sport' ? 0.068 : 0.065);
     const f1 = addPart(g, 'F1RainLight', 'f1_rain_light', [0, yF1, faceZ(P, yF1, -1) - trimClr.f1Out], {
@@ -9014,7 +9148,7 @@ function buildRearDetails(P){
 
 // Manillas: pieza de Blender para cada tipo; las barras cambian solo de material
 const HANDLE_PARTS = {
-  flush_led: 'handle_flush_led', chrome: 'handle_bar', black: 'handle_bar', led: 'handle_bar', flush: 'handle_flush',
+  flush_led: 'handle_flush_led', body: 'handle_bar', chrome: 'handle_bar', black: 'handle_bar', flush: 'handle_flush',
   pull: 'handle_pull', popout: 'handle_popout', classic: 'handle_classic',
 };
 
@@ -9026,7 +9160,7 @@ function buildSideDetails(P){
   const xSide = P.halfW - 0.01;
   const Hd = CONFIG.embeds.handle;
   const handlePart = HANDLE_PARTS[Hd.type];
-  const handleTrim = { trim: Hd.type === 'black' ? MAT.carbon : Hd.type === 'led' ? MAT.headlight : MAT.chrome };
+  const handleTrim = { trim: Hd.type === 'black' ? MAT.glossBlack : Hd.type === 'body' ? MAT.paint : MAT.chrome };
 
   // Tapa del depósito en la aleta trasera derecha: sobre el paso de rueda o, si no cabe, detrás
   const fd = CONFIG.details.fuelDoor;
@@ -9048,14 +9182,16 @@ function buildSideDetails(P){
     const mPos = P.isBuggy
       ? [s * (P.cabinW * 0.88 + 0.03), P.frontBeltY + 0.18, mz]
       : [s * xSide, sillY(P, mz) + 0.03, mz];
-    const mirror = addPart(g, `Mirror_${s}`, `mirror_${CONFIG.embeds.mirror.type}`, mPos, { scale: [s, 1, 1] });
+    const [mType, mShell] = CONFIG.embeds.mirror.type.split('-');
+    const mirror = addPart(g, `Mirror_${s}`, `mirror_${mType}`, mPos,
+      { scale: [s, 1, 1], materials: mShell ? { paint: mShell === 'carbon' ? MAT.carbon : MAT.glossBlack } : undefined });
     if (mirror) mirror.userData.rigidShape = true;   // sigue al hombro sin deformarse
     // Branquia aerodinámica 3D en carbono tras el paso de rueda delantero
     if (CONFIG.details.fenderVent && !P.isBuggy && !P.isTruck && !P.isOffroad && !P.isMonster){
       const vz = P.frontAxleZ - P.wheelR * 1.24;
       const vy = P.bottomY + (P.frontBeltY - P.bottomY) * 0.48;
       if (vz > P.rearAxleZ + P.wheelR * 1.2){
-        const fv = addPart(g, `FenderVent_${s}`, 'fender_aero_vent', [s * (sideSurfaceX(P, vz) + 0.002), vy, vz], { scale: [s, 0.92, 0.92] });
+        const fv = addPart(g, `FenderVent_${s}`, 'fender_aero_vent', [s * (sideSurfaceX(P, vz) + 0.002), vy, vz], { scale: [s, 0.80, 0.92], materials: { chrome: MAT.glossBlack, alu: MAT.glossBlack, trim: MAT.glossBlack, darkchrome: MAT.glossBlack } });
         if (fv) fv.userData.rigidShape = true;
       }
     }
@@ -9456,7 +9592,8 @@ function buildRoofCargo(g, P, type){
     // Apoyado sobre los travesaños (se añaden aunque no haya barras elegidas)
     const zc = (P.roofFrontZ + P.roofRearZ) / 2;
     const len = Math.min(1.0, (P.roofFrontZ - P.roofRearZ + 0.2) / 1.52);
-    addPart(g, 'RoofBox', 'roof_box', [0, roofSurfaceY(P, 0, zc) + CONFIG.glass.roofMetalY + 0.09, zc], { scale: [Math.min(1, P.cabinW * 1.5 / 0.80), 1, len] });
+    const yBar = Math.max(...[P.roofFrontZ - 0.33, P.roofRearZ + 0.33].map(z => roofSurfaceY(P, 0, z)));
+    addPart(g, 'RoofBox', 'roof_box', [0, yBar + CONFIG.glass.roofMetalY + 0.076, zc], { scale: [Math.min(1, P.cabinW * 1.5 / 0.80), 1, len] });
   } else if (type === 'lightbar'){
     const z = P.roofFrontZ - 0.10;
     addPart(g, 'RoofLightBar', 'roof_lightbar', [0, roofSurfaceY(P, 0, z) + CONFIG.glass.roofMetalY, z], { scale: [Math.min(1.2, P.cabinW * 1.7), 1, 1] });
@@ -9521,6 +9658,57 @@ function buildAntenna(g, P, type){
   }
 }
 
+// Lámina pegada al capó, techo o maletero: rejilla de nu x nv puntos con el ancho half(t) a cada
+// lado de x0, que luego se dobla con la forma de la carrocería. Da un borde limpio y sin escalones
+function skinSheet(g, name, P, { z0, z1, yAt, half, x0 = 0, lift = 0.004, mat, nu = 14, nv = 18, hem = 0 }){
+  if (z1 - z0 < 0.12) return null;
+  const pos = [], uv = [], idx = [];
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++){
+    const t = j / nv, u = i / nu * 2 - 1, z = z0 + (z1 - z0) * t, w = half(t), x = x0 + u * w;
+    // Con hem, el borde se mete en la chapa: la lámina queda cerrada por los lados
+    const edge = i === 0 || i === nu || j === 0 || j === nv;
+    pos.push(x, yAt(z, x) + (edge ? lift - hem : lift), z);
+    uv.push(x * 4, z * 4);
+    if (i < nu && j < nv){ const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const m = addMesh(g, name, new THREE.Mesh(geo, mat));
+  m.castShadow = false;
+  m.userData.forceDeform = true;
+  return m;
+}
+
+// Toma de aire de capó: joroba del color de la carrocería que nace a ras por detrás y termina
+// delante en una boca con labio y malla
+function hoodScoopShell(g, P, zF, zB, w, h){
+  const nu = 24, nv = 16, pos = [], idx = [];
+  const pt = (t, u) => {
+    const k = 1 - Math.pow(t, 1.6), W = w * (0.70 + 0.30 * (1 - t * t)), side = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 5)), 0.6);
+    const z = zF + (zB - zF) * t;
+    return [u * W / 2, hoodTopY(P, z) - 0.006 + (h + 0.006) * k * side, z];
+  };
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++){
+    pos.push(...pt(j / nv, i / nu * 2 - 1));
+    if (i < nu && j < nv){ const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  addMesh(g, 'HoodScoop', new THREE.Mesh(geo, MAT.paint)).userData.forceDeform = true;
+  // Boca: contorno del arranque, hundida unos centímetros, y labio que la recorre
+  const rim = Array.from({ length: nu + 1 }, (_, i) => new THREE.Vector3(...pt(0, i / nu * 2 - 1)));
+  const yF = hoodTopY(P, zF);
+  const mouth = new THREE.ShapeGeometry(new THREE.Shape([...rim.map(p => new THREE.Vector2(p.x * 0.97, p.y - 0.004)), new THREE.Vector2(w * 0.48, yF - 0.01), new THREE.Vector2(-w * 0.48, yF - 0.01)]));
+  addMesh(g, 'HoodScoopMouth', new THREE.Mesh(mouth.translate(0, 0, zF - 0.022), MAT.intakeLiner));
+  for (let r = 1; r <= 2; r++) addBox(g, `HoodScoopSlat_${r}`, [w * 0.84, 0.004, 0.012], [0, yF + h * r / 3.1, zF - 0.014], MAT.glossBlack);
+  addMesh(g, 'HoodScoopLip', new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim), 48, 0.0055, 8, false), MAT.paint));
+}
+
 function buildHoodScoop(g, P, type){
   if (type === 'none') return;
   const z0 = P.cabinFrontZ + 0.15, z1 = P.hoodFrontZ - 0.10;
@@ -9528,14 +9716,11 @@ function buildHoodScoop(g, P, type){
   const yAt = z => hoodTopY(P, z);
   const rot = [Math.atan2(yAt(z0) - yAt(z1), z1 - z0), 0, 0];   // sigue la pendiente del capó
   if (type === 'scoop'){
-    const zc = z0 + (z1 - z0) * 0.55;
-    addPart(g, 'HoodScoop', 'hood_scoop', [0, yAt(zc), zc], { rot });
+    const len = Math.min(0.62, (z1 - z0) * 0.72), zF = Math.min(z1, z0 + (z1 - z0) * 0.5 + len / 2);
+    hoodScoopShell(g, P, zF, zF - len, Math.min(0.52, P.width * 0.27), 0.080);
   } else if (type === 'vents'){
     const z = z0 + (z1 - z0) * 0.45;
     for (const s of [-1, 1]) addPart(g, `HoodVent_${s}`, 'hood_vent', [s * 0.38 * (P.width / 1.92), yAt(z), z], { rot });
-  } else if (type === 'bulge'){
-    const zm = (z0 + z1) / 2;
-    addPart(g, 'HoodBulge', 'hood_bulge', [0, yAt(zm), zm], { rot, scale: [1, 1, (z1 - z0) * 0.85 / 0.9] });
   }
 }
 
@@ -9598,7 +9783,7 @@ function buildVisors(g, P, type){
       const z = P.roofFrontZ - 0.02 + (zEnd - P.roofFrontZ + 0.04) * i / 10;
       path.push(new THREE.Vector3(x, roofSurfaceY(P, x, z) - CONFIG.glass.roofGap - 0.03, z));
     }
-    sweepSection(g, `WindowVisor_${s}`, path, section, new THREE.Vector3(1, 0, 0), MAT.roofGlass);
+    sweepSection(g, `WindowVisor_${s}`, path, section, new THREE.Vector3(1, 0, 0), MAT.smoked);
   }
 }
 
@@ -9607,7 +9792,9 @@ function buildPlates(g, P, type){
   const A = CONFIG.accessories, b = P.bottomY;
   // Delante: sobre la barra del paragolpes si la hay; si no, en la cara del morro
   const fb = A.frontBumper;
-  if (BUMPER_FACE[fb.type]){
+  if (CONFIG.tuning && CONFIG.tuning.intercooler && CONFIG.tuning.intercooler !== 'none'){
+    // El intercooler ocupa su sitio: sin matrícula delantera
+  } else if (BUMPER_FACE[fb.type]){
     const y = b + (P.noseTopY - b) * 0.25 + fb.offsetY;
     addPart(g, 'PlateFront', 'license_plate', [0, y, faceZ(P, y, 1) + fb.offsetZ + BUMPER_FACE[fb.type]]);
   } else {
@@ -10752,124 +10939,73 @@ function buildTuningKit(g, P){
   tg.name = 'TuningKit';
   const b = P.bottomY;
 
-  // 1. MOTOR EN CAPÓ: Supercharger V8 Blower / Twin-Turbo expuesto / Capó de Fibra de Carbono
+  // 1. MOTOR EN CAPÓ: Supercharger V8 Blower / Capó de Fibra de Carbono
   if (T.supercharger === 'blower'){
     const zB = THREE.MathUtils.lerp(P.cabinFrontZ, P.hoodFrontZ, 0.44);
     const yBase = hoodTopY(P, zB) - 0.015;
     const bg = new THREE.Group();
     bg.name = 'TuningSuperchargerV8';
     bg.position.set(0, yBase, zB);
-    // Base colector de admisión negro mate
-    addBox(bg, 'BlowerIntake', [0.34, 0.07, 0.44], [0, 0.03, 0], MAT.rallyDarkMetal);
-    // Bloque aleteado de aluminio del compresor
-    addBox(bg, 'BlowerCase', [0.30, 0.14, 0.36], [0, 0.12, 0], MAT.alu);
-    for (let i = -3; i <= 3; i++){
-      addBox(bg, `BlowerFin_${i}`, [0.325, 0.011, 0.37], [0, 0.12 + i * 0.018, 0], MAT.chrome);
-    }
-    // Polea dentada frontal + correa plana hacia el motor
-    const pulley = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.055, 22), MAT.chrome);
-    pulley.rotation.x = Math.PI / 2;
-    pulley.position.set(0, 0.125, 0.21);
-    pulley.castShadow = true;
-    bg.add(pulley);
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.16, 0.048), MAT.rubber);
-    belt.position.set(0, 0.04, 0.21);
-    bg.add(belt);
-    // Toma superior cromada "Bug Catcher" con 3 mariposas rojas de admisión
-    addBox(bg, 'BugCatcherBody', [0.36, 0.11, 0.38], [0, 0.235, 0.02], MAT.chrome);
-    addBox(bg, 'BugCatcherMouth', [0.32, 0.085, 0.04], [0, 0.235, 0.20], MAT.intakeLiner);
-    for (const bx of [-0.095, 0, 0.095]){
-      const bfly = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.014, 18), MAT.caliper);
-      bfly.rotation.x = Math.PI / 2 + 0.35;
-      bfly.position.set(bx, 0.235, 0.215);
-      bg.add(bfly);
+    bg.userData.rigidShape = true;
+    const at = (name, geo, mat, x, y, z) => { const m = addMesh(bg, name, new THREE.Mesh(geo, mat)); m.position.set(x, y, z); return m; };
+    // Junta del capó y colector
+    at('BlowerSeal', motoBevelBox(0.42, 0.05, 0.54, 0.02, 0.012), MAT.rubber, 0, 0.008, 0);
+    at('BlowerIntake', motoBevelBox(0.30, 0.07, 0.42, 0.015, 0.010), MAT.rallyDarkMetal, 0, 0.055, 0);
+    // Compresor de dos rotores: carcasa en ocho tumbada, con nervios, y tapa delantera atornillada
+    const lobe = new THREE.Shape();
+    lobe.absarc(0.062, 0, 0.078, -Math.PI / 2, Math.PI / 2, false);
+    lobe.absarc(-0.062, 0, 0.078, Math.PI / 2, Math.PI * 1.5, false);
+    const lobeGeo = (d, k = 1) => new THREE.ExtrudeGeometry(lobe, { depth: d, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2, curveSegments: 20 }).translate(0, 0, -d / 2).scale(k, k, 1);
+    at('BlowerCase', lobeGeo(0.38), MAT.alu, 0, 0.155, 0);
+    for (let i = 0; i < 9; i++) at(`BlowerRib_${i}`, lobeGeo(0.006, 1.05), MAT.alu, 0, 0.155, -0.16 + i * 0.04);
+    at('BlowerCover', lobeGeo(0.018, 1.08), MAT.darkChrome, 0, 0.155, 0.205);
+    // Poleas y correa dentada
+    const wheel = (name, r, y) => at(name, new THREE.CylinderGeometry(r, r, 0.05, 28).rotateX(Math.PI / 2), MAT.alu, 0, y, 0.246);
+    wheel('BlowerPulley', 0.050, 0.155); wheel('BlowerPulleyLow', 0.036, 0.035);
+    const beltPts = new THREE.Shape();
+    beltPts.absarc(0, 0.155, 0.056, 0, Math.PI, false); beltPts.absarc(0, 0.035, 0.042, Math.PI, Math.PI * 2, false);
+    const beltHole = new THREE.Path();
+    beltHole.absarc(0, 0.155, 0.050, 0, Math.PI, false); beltHole.absarc(0, 0.035, 0.036, Math.PI, Math.PI * 2, false);
+    beltPts.holes.push(beltHole);
+    at('BlowerBelt', new THREE.ExtrudeGeometry(beltPts, { depth: 0.040, bevelEnabled: false, curveSegments: 20 }), MAT.rubber, 0, 0, 0.226);
+    // Toma superior: perfil lateral redondeado, abierta por delante, con tres mariposas
+    const cap = new THREE.Shape([[-0.17, 0], [0.13, 0], [0.19, 0.022], [0.19, 0.108], [0.10, 0.122], [-0.06, 0.112], [-0.15, 0.070]].map(([a, b]) => new THREE.Vector2(a, b)));
+    at('BugCatcherBody', new THREE.ExtrudeGeometry(cap, { depth: 0.30, bevelEnabled: true, bevelSize: 0.010, bevelThickness: 0.012, bevelSegments: 3 }).rotateY(-Math.PI / 2).translate(0.15, 0, 0), MAT.alu, 0, 0.245, 0);
+    at('BugCatcherMouth', motoBevelBox(0.29, 0.082, 0.010, 0.016, 0.003), MAT.intakeLiner, 0, 0.311, 0.201);
+    for (const bx of [-0.092, 0, 0.092]){
+      at('BugCatcherRing', new THREE.TorusGeometry(0.036, 0.004, 10, 28), MAT.chrome, bx, 0.311, 0.207);
+      at('BugCatcherFly', new THREE.CylinderGeometry(0.033, 0.033, 0.004, 24).rotateX(Math.PI / 2 - 0.5), MAT.caliper, bx, 0.311, 0.206);
     }
     tg.add(bg);
-  } else if (T.supercharger === 'twin-turbo'){
-    const zT = THREE.MathUtils.lerp(P.cabinFrontZ, P.hoodFrontZ, 0.48);
-    const yBase = hoodTopY(P, zT) - 0.012;
-    const ttg = new THREE.Group();
-    ttg.name = 'TuningTwinTurbo';
-    ttg.position.set(0, yBase, zT);
-    // Hueco recortado oscuro en el capó
-    addBox(ttg, 'TurboBay', [0.56, 0.03, 0.36], [0, 0.008, 0], MAT.intakeLiner);
-    for (const sx of [-1, 1]){
-      const tx = sx * 0.165;
-      // Caracola compresora cromada (toro + núcleo)
-      const snail = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.030, 12, 22), MAT.chrome);
-      snail.rotation.y = Math.PI / 2;
-      snail.position.set(tx, 0.095, 0.02);
-      snail.castShadow = true;
-      ttg.add(snail);
-      // Caracola de escape en acero quemado
-      const hotSide = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.024, 10, 18), MAT.titaniumTip);
-      hotSide.rotation.y = Math.PI / 2;
-      hotSide.position.set(tx - sx * 0.052, 0.095, -0.02);
-      ttg.add(hotSide);
-      // Filtro cónico delantero + manguito azul de silicona
-      const coupler = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.045, 16), MAT.siliconeBlue);
-      coupler.rotation.x = Math.PI / 2;
-      coupler.position.set(tx, 0.095, 0.095);
-      ttg.add(coupler);
-      const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.048, 0.10, 18), MAT.caliper);
-      cone.rotation.x = Math.PI / 2;
-      cone.position.set(tx, 0.095, 0.165);
-      cone.castShadow = true;
-      ttg.add(cone);
-      // Tubo screamer / wastegate hacia arriba
-      addTubeBetween(ttg, `TurboScreamer_${sx}`,
-        new THREE.Vector3(tx - sx * 0.04, 0.07, -0.05),
-        new THREE.Vector3(tx - sx * 0.06, 0.19, -0.10), 0.017, MAT.titaniumTip);
-    }
-    tg.add(ttg);
   } else if (T.supercharger === 'carbon-hood'){
-    // Piel completa de fibra de carbono siguiendo exactamente el perfil longitudinal del capó
-    const z0 = P.cabinFrontZ + 0.03;
-    const z1 = P.hoodFrontZ - 0.03;
-    const steps = 10;
-    const halfW = P.halfW * 0.72;
-    for (let i = 0; i < steps; i++){
-      const za = THREE.MathUtils.lerp(z0, z1, i / steps);
-      const zb = THREE.MathUtils.lerp(z0, z1, (i + 1) / steps);
-      const ya = hoodTopY(P, za) + 0.008;
-      const yb = hoodTopY(P, zb) + 0.008;
-      const segLen = Math.hypot(zb - za, yb - ya) + 0.008;
-      const wScale = THREE.MathUtils.lerp(1.0, 0.88, (i + 0.5) / steps);
-      const seg = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 * wScale, 0.010, segLen), MAT.rallyCarbonGloss);
-      seg.position.set(0, (ya + yb) * 0.5, (za + zb) * 0.5);
-      seg.rotation.x = -Math.atan2(yb - ya, zb - za);
-      seg.receiveShadow = true;
-      tg.add(seg);
-    }
+    // Capó de carbono: una sola lámina que se estrecha hacia el morro y sigue la forma de la chapa
+    const cy = z => hoodTopY(P, z);
+    skinSheet(tg, 'TuningCarbonHood', P, { z0: P.cabinFrontZ + 0.09, z1: P.hoodFrontZ - 0.05, yAt: cy, half: t => P.halfW * (0.80 - 0.10 * t), lift: 0.014, hem: 0.022, mat: MAT.carbonSatin, nu: 60, nv: 40 });
   }
 
   // 2. INTERCOOLER FRONTAL CON MANGUITOS DE SILICONA AZUL Y TUBERÍAS
   if (T.intercooler && T.intercooler !== 'none'){
     const yIC = b + Math.min(0.22, (P.noseTopY - b) * 0.30);
-    const zIC = faceZ(P, yIC, 1) + 0.036;
-    const icW = Math.min(P.width * 0.48, 0.88);
-    const icH = Math.min(0.24, Math.max(0.14, (P.noseTopY - b) * 0.30));
-    const coreMat = T.intercooler === 'black-stencil' ? MAT.rallyDarkMetal : MAT.rallyAlu;
-    const pipeMat = T.intercooler === 'black-stencil' ? MAT.titaniumTip : MAT.chrome;
+    const zIC = faceZ(P, yIC, 1) + 0.004;
+    const icW = Math.min(P.width * 0.46, 0.84);
+    const icH = Math.min(0.20, Math.max(0.12, (P.noseTopY - b) * 0.26));
+    const black = T.intercooler === 'black-stencil';
     const ig = new THREE.Group();
     ig.name = 'TuningIntercooler';
-    addBox(ig, 'ICCore', [icW, icH, 0.055], [0, yIC, zIC], coreMat);
-    // Líneas horizontales de aletas refrigeradoras
-    const rows = 5;
-    for (let r = 0; r < rows; r++){
-      const ry = yIC - icH * 0.38 + (icH * 0.76) * (r / (rows - 1));
-      addBox(ig, `ICFin_${r}`, [icW * 0.98, 0.007, 0.062], [0, ry, zIC], MAT.intakeLiner);
-    }
-    // Depósitos laterales (end-tanks) + manguitos de silicona azul + tuberías de carga
+    ig.position.set(0, yIC, zIC);
+    ig.rotation.x = faceTilt(P, yIC, 1);
+    const at = (name, geo, mat, x, y, z) => { const m = addMesh(ig, name, new THREE.Mesh(geo, mat)); m.position.set(x, y, z); m.userData.forceDeform = true; return m; };
+    // Hueco oscuro, tubos horizontales y aletas finas verticales entre ellos
+    at('ICBay', motoBevelBox(icW + 0.17, icH + 0.035, 0.02, 0.02, 0.004), MAT.intakeLiner, 0, 0, 0);
+    at('ICCore', new THREE.BoxGeometry(icW, icH, 0.018), MAT.rallyDarkMetal, 0, 0, 0.012);
+    const rows = 7, metal = black ? MAT.rallyDarkMetal : MAT.alu, fins = [];
+    for (let r = 0; r < rows; r++) at(`ICTube_${r}`, motoBevelBox(icW, icH / rows * 0.36, 0.016, 0.003, 0.002, 1), metal, 0, icH * ((r + 0.5) / rows - 0.5), 0.022);
+    for (let i = 0; i < 60; i++) fins.push(new THREE.BoxGeometry(0.0022, icH * 0.98, 0.006).translate(icW * ((i + 0.5) / 60 - 0.5), 0, 0.022));
+    at('ICFins', motoMerge(fins), metal, 0, 0, 0);
+    // Depósitos laterales redondeados con su manguito, que entra en el paragolpes
     for (const sx of [-1, 1]){
-      addBox(ig, `ICTank_${sx}`, [0.068, icH * 1.04, 0.065], [sx * (icW * 0.5 + 0.034), yIC, zIC - 0.004], pipeMat);
-      const cp = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.055, 14), MAT.siliconeBlue);
-      cp.rotation.z = Math.PI / 2;
-      cp.position.set(sx * (icW * 0.5 + 0.088), yIC - icH * 0.14, zIC - 0.006);
-      ig.add(cp);
-      addTubeBetween(ig, `ICPipe_${sx}`,
-        new THREE.Vector3(sx * (icW * 0.5 + 0.11), yIC - icH * 0.14, zIC - 0.006),
-        new THREE.Vector3(sx * (icW * 0.5 + 0.15), yIC + icH * 0.25, zIC - 0.09), 0.025, pipeMat);
+      at(`ICTank_${sx}`, motoBevelBox(0.062, icH * 1.02, 0.034, 0.016, 0.010), metal, sx * (icW / 2 + 0.030), 0, 0.018);
+      at(`ICHose_${sx}`, new THREE.CylinderGeometry(0.026, 0.026, 0.05, 18).rotateZ(Math.PI / 2), black ? MAT.rubber : MAT.siliconeBlue, sx * (icW / 2 + 0.066), icH * 0.18, 0.008);
     }
     tg.add(ig);
   }
@@ -10880,101 +11016,85 @@ function buildTuningKit(g, P){
     const zSR = P.rearAxleZ + P.wheelR * 1.18;
     const skirtLen = Math.max(0.4, zSF - zSR);
     const zSMid = (zSF + zSR) * 0.5;
+    // Lama horizontal de carbono con la planta dada en puntos [x, z] y los cantos matados
+    const plank = (name, pts, y, t = 0.012) => {
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: t, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2 }).rotateX(-Math.PI / 2);
+      const m = addMesh(tg, name, new THREE.Mesh(geo, MAT.carbonSatin));
+      m.position.y = y;
+      return m;
+    };
+    // Aleta vertical con el borde de ataque inclinado (perfil en [z, y])
+    const finPlate = (name, x, y, z, len, h, t = 0.008) => {
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape([[len / 2, 0], [len * 0.18, h], [-len / 2, h], [-len / 2, 0]].map(([a, c]) => new THREE.Vector2(a, c))), { depth: t, bevelEnabled: true, bevelSize: 0.0015, bevelThickness: 0.0015, bevelSegments: 1 }).rotateY(-Math.PI / 2).translate(t / 2, 0, 0);
+      const m = addMesh(tg, name, new THREE.Mesh(geo, MAT.carbonSatin));
+      m.position.set(x, y, z);
+      return m;
+    };
     for (const sx of [-1, 1]){
-      // Faldón lateral plano de fibra de carbono
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.018, skirtLen), MAT.rallyCarbonGloss);
-      blade.name = `TuningSkirt_${sx}`;
-      blade.position.set(sx * (P.halfW + 0.045), b + 0.012, zSMid);
-      blade.castShadow = true;
-      tg.add(blade);
-      // Aletín vertical trasero en el faldón
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.11, 0.22), MAT.rallyCarbonGloss);
-      fin.position.set(sx * (P.halfW + 0.095), b + 0.058, zSR + 0.12);
-      fin.castShadow = true;
-      tg.add(fin);
+      // Faldón lateral que se abre hacia la rueda trasera
+      const xb = P.halfW;
+      plank(`TuningSkirt_${sx}`, [[xb - 0.05, zSF], [xb + 0.025, zSF - 0.03], [xb + 0.050, zSMid], [xb + 0.095, zSR + 0.10], [xb + 0.085, zSR], [xb - 0.05, zSR]].map(([x, z]) => [sx * x, z]), b - 0.004);
+      finPlate(`TuningSkirtFin_${sx}`, sx * (xb + 0.082), b + 0.006, zSR + 0.10, 0.20, 0.085);
     }
     if (T.aeroSkirts === 'time-attack'){
       // Gran splitter delantero de carbono con dos varillas tensoras cromadas
       const zFront = faceZ(P, b + 0.04, 1);
-      const splitter = new THREE.Mesh(new THREE.BoxGeometry(P.width + 0.16, 0.020, 0.26), MAT.rallyCarbonGloss);
-      splitter.name = 'TimeAttackSplitter';
-      splitter.position.set(0, b + 0.006, zFront + 0.06);
-      splitter.castShadow = true;
-      tg.add(splitter);
+      const xs = P.halfW + 0.05;
+      plank('TimeAttackSplitter', [[-xs, zFront - 0.26], [-xs, zFront - 0.08], [-xs * 0.80, zFront + 0.10], [-xs * 0.4, zFront + 0.15], [xs * 0.4, zFront + 0.15], [xs * 0.80, zFront + 0.10], [xs, zFront - 0.08], [xs, zFront - 0.26]], b - 0.006, 0.014);
       for (const sx of [-1, 1]){
         // Varilla tensora regulable
         addTubeBetween(tg, `SplitterStrut_${sx}`,
-          new THREE.Vector3(sx * P.halfW * 0.42, b + 0.018, zFront + 0.16),
+          new THREE.Vector3(sx * P.halfW * 0.42, b + 0.012, zFront + 0.12),
           new THREE.Vector3(sx * P.halfW * 0.36, b + 0.22, zFront + 0.02), 0.007, MAT.chrome);
         // Aletines laterales del splitter + doble canard en paragolpes delantero
-        const endp = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.11, 0.24), MAT.rallyCarbonGloss);
-        endp.position.set(sx * (P.halfW + 0.075), b + 0.058, zFront + 0.04);
-        tg.add(endp);
-        for (const [ci, dy] of [[0, 0.14], [1, 0.26]]){
-          const canard = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.012, 0.20), MAT.rallyCarbonGloss);
-          canard.name = `TimeAttackCanard_${sx}_${ci}`;
-          canard.position.set(sx * (P.halfW + 0.032), b + dy, zFront - 0.10);
-          canard.rotation.x = 0.26;
-          canard.rotation.z = sx * -0.18;
-          canard.castShadow = true;
-          tg.add(canard);
+        finPlate(`SplitterEnd_${sx}`, sx * (P.halfW + 0.044), b + 0.004, zFront - 0.17, 0.17, 0.09);
+        // Canards: triángulos curvados que salen de la esquina del paragolpes
+        for (const [ci, dy] of [[0, 0.13], [1, 0.22]]){
+          const geo = new THREE.ExtrudeGeometry(new THREE.Shape([[0, 0.10], [0.055, -0.03], [0.062, -0.11], [-0.03, -0.11], [-0.03, 0.10]].map(([x, z]) => new THREE.Vector2(sx * x, -z))), { depth: 0.006, bevelEnabled: false }).rotateX(-Math.PI / 2);
+          const canard = addMesh(tg, `TimeAttackCanard_${sx}_${ci}`, new THREE.Mesh(geo, MAT.carbonSatin));
+          canard.position.set(sx * P.halfW, b + dy, zFront - 0.24);
+          canard.rotation.set(0.20, 0, sx * 0.14);
         }
       }
       // Difusor trasero agresivo de carbono con 6 aletas verticales
       const zRear = faceZ(P, b + 0.04, -1);
-      const diffBase = new THREE.Mesh(new THREE.BoxGeometry(P.width * 0.84, 0.020, 0.22), MAT.rallyCarbonGloss);
-      diffBase.position.set(0, b + 0.010, zRear - 0.04);
-      tg.add(diffBase);
-      for (let i = 0; i < 6; i++){
-        const fx = THREE.MathUtils.lerp(-P.halfW * 0.72, P.halfW * 0.72, i / 5);
-        const dfin = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.125, 0.24), MAT.rallyCarbonGloss);
-        dfin.position.set(fx, b + 0.062, zRear - 0.05);
-        dfin.castShadow = true;
-        tg.add(dfin);
-      }
+      const xd = P.width * 0.40;
+      plank('TimeAttackDiffuser', [[-xd, zRear + 0.10], [-xd * 0.94, zRear - 0.11], [xd * 0.94, zRear - 0.11], [xd, zRear + 0.10]], b - 0.002);
+      for (let i = 0; i < 6; i++) finPlate(`TimeAttackDiffFin_${i}`, xd * 0.88 * (i / 2.5 - 1), b - 0.035, zRear + 0.02, 0.20, 0.07);
     }
   }
 
   // 4. PERSIANAS TRASERAS (REAR LOUVERS) Y GENERADORES DE VÓRTICE EN TECHO
   if (T.louvers === 'rear-louvers' || T.louvers === 'both'){
-    const zTop = P.roofRearZ - 0.02;
-    const zBot = P.cabinRearZ + 0.05;
-    const yTop = roofSurfaceY(P, 0, zTop) + 0.015;
-    const yBot = P.rearBeltY + 0.035;
-    if (zTop - zBot > 0.22 && yTop - yBot > 0.15){
-      const slats = 7;
+    // Marco y lamas apoyados en la luneta, siguiendo su recta de la base al techo
+    const A = new THREE.Vector3(0, roofSurfaceY(P, 0, P.roofRearZ) + 0.02, P.roofRearZ), B = new THREE.Vector3(0, P.rearBeltY + 0.03, P.cabinRearZ);
+    const dir = B.clone().sub(A), len = dir.length();
+    dir.normalize();
+    const nrm = new THREE.Vector3(0, -dir.z, dir.y);
+    if (nrm.y < 0) nrm.negate();
+    if (A.z - B.z > 0.15 && len > 0.25){
+      const at = (t, x, l) => A.clone().addScaledVector(dir, len * t).addScaledVector(nrm, l + 0.06 * Math.sin(Math.PI * t)).setX(x);
+      const slats = Math.max(5, Math.round(len / 0.10)), hw = t => P.cabinW * (0.74 + 0.08 * t), tilt = Math.atan2(-dir.y, -dir.z);
       for (let i = 0; i < slats; i++){
-        const frac = (i + 0.5) / slats;
-        const zs = THREE.MathUtils.lerp(zTop, zBot, frac);
-        const ys = THREE.MathUtils.lerp(yTop, yBot, frac);
-        const w = P.width * THREE.MathUtils.lerp(0.60, 0.72, frac);
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.014, 0.075), MAT.rallyCarbonGloss);
-        slat.name = `RearLouver_${i}`;
-        slat.position.set(0, ys + 0.022, zs);
-        slat.rotation.x = 0.22;
-        slat.castShadow = true;
-        tg.add(slat);
+        const t = 0.05 + 0.90 * (i + 0.5) / slats, p = at(t, 0, 0.045);
+        const slat = addMesh(tg, `RearLouver_${i}`, new THREE.Mesh(motoBevelBox(2 * hw(t), 0.009, len / slats * 0.92, 0.004, 0.003, 1), MAT.glossBlack));
+        slat.position.copy(p);
+        slat.rotation.x = tilt * 0.45;
       }
-      // Dos raíles longitudinales de soporte
-      for (const sx of [-1, 1]){
-        addTubeBetween(tg, `LouverSpine_${sx}`,
-          new THREE.Vector3(sx * P.halfW * 0.36, yTop + 0.01, zTop),
-          new THREE.Vector3(sx * P.halfW * 0.42, yBot + 0.01, zBot), 0.012, MAT.rallyDarkMetal);
+      for (const sx of [-1, 1]) for (const k of [1, 0.34]){
+        const path = Array.from({ length: 9 }, (_, i) => at(0.03 + 0.94 * i / 8, sx * hw(i / 8) * k, 0.028));
+        sweepSection(tg, `LouverSpine_${sx}_${k}`, path, roundedRectSection(0.016, 0.022, 0.4), new THREE.Vector3(1, 0, 0), MAT.glossBlack);
       }
     }
   }
   if (T.louvers === 'vortex' || T.louvers === 'both'){
     const zV = P.roofRearZ + 0.09;
-    const yV = roofSurfaceY(P, 0, zV) + 0.014;
-    const count = 9;
-    for (let i = 0; i < count; i++){
-      const vx = THREE.MathUtils.lerp(-P.halfW * 0.62, P.halfW * 0.62, i / (count - 1));
-      const fin = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.055, 4), MAT.rallyCarbonGloss);
-      fin.scale.set(0.55, 1.0, 2.2);
-      fin.position.set(vx, yV + 0.018, zV);
-      fin.rotation.x = -0.35;
-      fin.castShadow = true;
-      tg.add(fin);
+    for (let i = 0; i < 8; i++){
+      const x = P.cabinW * 0.72 * (i / 3.5 - 1);
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape([[0.05, 0], [-0.045, 0.034], [-0.05, 0]].map(([a, c]) => new THREE.Vector2(a, c))), { depth: 0.004, bevelEnabled: true, bevelSize: 0.0015, bevelThickness: 0.0015, bevelSegments: 1 }).rotateY(-Math.PI / 2);
+      const fin = addMesh(tg, `VortexFin_${i}`, new THREE.Mesh(geo, MAT.glossBlack));
+      fin.position.set(x, roofSurfaceY(P, x, zV) + CONFIG.glass.roofMetalY - 0.002, zV);
+      fin.rotation.y = -0.20 * Math.sign(x);
     }
   }
 
@@ -10983,28 +11103,30 @@ function buildTuningKit(g, P){
     const trimClrT = rearTrimClearance(CONFIG.accessories.rearBumper.type);
     const yExT = b + Math.max(0.065, trimClrT.yOff);
     const zRear = faceZ(P, yExT, -1) - trimClrT.zOut;
+    // Punta de escape de doble pared con el labio vuelto; mira hacia +y local
+    const tipGeo = (r, len) => new THREE.LatheGeometry([[r * 0.92, 0], [r, len * 0.15], [r, len - 0.006], [r * 0.97, len], [r * 0.88, len - 0.003], [r * 0.84, len - 0.02], [r * 0.82, len * 0.2]].map(([a, c]) => new THREE.Vector2(a, c)), 32);
+    const addTip = (name, p, dir, r, len, mat = MAT.titaniumTip) => {
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      const tip = addMesh(tg, name, new THREE.Mesh(tipGeo(r, len), mat));
+      tip.position.copy(p); tip.quaternion.copy(q);
+      const core = addMesh(tg, `${name}_core`, new THREE.Mesh(new THREE.CylinderGeometry(r * 0.83, r * 0.83, 0.004, 24), MAT.intakeLiner));
+      core.position.copy(p).addScaledVector(dir.clone().normalize(), len * 0.35); core.quaternion.copy(q);
+    };
     if (T.exhaust === 'titanium-quad'){
       for (const sx of [-1, 1]){
         for (const dx of [0, 0.105]){
           const px = sx * Math.min(P.halfW - 0.16, P.halfW * 0.44 + dx);
-          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.042, 0.18, 20, 1, true), MAT.titaniumTip);
-          tip.rotation.x = Math.PI / 2;
-          tip.position.set(px, yExT, zRear - 0.045);
-          tip.castShadow = true;
-          tg.add(tip);
-          const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.14, 16), MAT.intakeLiner);
-          inner.rotation.x = Math.PI / 2;
-          inner.position.set(px, yExT, zRear - 0.030);
-          tg.add(inner);
+          addTip(`TitaniumTip_${sx}_${dx}`, new THREE.Vector3(px, yExT, zRear + 0.06), new THREE.Vector3(0, 0, -1), 0.045, 0.16);
         }
       }
     } else if (T.exhaust === 'bosozoku'){
       for (const sx of [-1, 1]){
         const px = sx * (P.halfW * 0.34);
         for (const dx of [-0.042, 0.042]){
-          addTubeBetween(tg, `Bosozoku_${sx}_${dx}`,
-            new THREE.Vector3(px + dx, b + 0.08, zRear + 0.08),
-            new THREE.Vector3(px + dx, b + 0.56, zRear - 0.52), 0.028, MAT.titaniumTip);
+          // Sale recto por debajo del paragolpes y sube en curva
+          const x = px + dx, pts = [[b + 0.03, zRear + 0.16], [b + 0.03, zRear + 0.02], [b + 0.12, zRear - 0.10], [b + 0.50, zRear - 0.38]].map(([y, z]) => new THREE.Vector3(x, y, z));
+          addMesh(tg, `Bosozoku_${sx}_${dx}`, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 40, 0.026, 18, false), MAT.titaniumTip));
+          addTip(`BosozokuTip_${sx}_${dx}`, pts[3], pts[3].clone().sub(pts[2]), 0.034, 0.10, MAT.chrome);
         }
       }
     } else if (T.exhaust === 'side-pipes'){
@@ -11017,14 +11139,17 @@ function buildTuningKit(g, P){
           addTubeBetween(tg, `SidePipeMain_${sx}`,
             new THREE.Vector3(xPipe, yPipe, zF),
             new THREE.Vector3(xPipe, yPipe, zR), 0.038, MAT.chrome);
-          // Escudo térmico perforado sobre el escape lateral
-          const shield = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.068, (zF - zR) * 0.72), MAT.alu);
-          shield.position.set(xPipe + sx * 0.026, yPipe + 0.015, (zF + zR) * 0.5);
-          tg.add(shield);
-          // Boca de salida angular hacia afuera detrás de la puerta
-          addTubeBetween(tg, `SidePipeTip_${sx}`,
-            new THREE.Vector3(xPipe, yPipe, zR + 0.04),
-            new THREE.Vector3(xPipe + sx * 0.08, yPipe, zR - 0.04), 0.036, MAT.titaniumTip);
+          // Sale de la aleta y baja hasta el estribo
+          addMesh(tg, `SidePipeHead_${sx}`, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[P.halfW - 0.06, b + 0.17, zF + 0.05], [P.halfW + 0.02, b + 0.14, zF + 0.03], [P.halfW + 0.055, yPipe, zF - 0.02]].map(([x, y, z]) => new THREE.Vector3(sx * x, y, z)), false, 'centripetal'), 24, 0.036, 18, false), MAT.chrome));
+          // Escudo térmico con ranuras
+          const sl = (zF - zR) * 0.62, zm = (zF + zR) / 2;
+          const arc = new THREE.CylinderGeometry(0.046, 0.046, sl, 20, 1, true, sx > 0 ? 0.35 : Math.PI + 0.35, Math.PI - 0.7).rotateX(Math.PI / 2);
+          const shield = addMesh(tg, `SidePipeShield_${sx}`, new THREE.Mesh(arc, MAT.motoShield || (MAT.motoShield = Object.assign(MAT.darkChrome.clone(), { side: THREE.DoubleSide }))));
+          shield.position.set(xPipe, yPipe, zm);
+          const n = Math.max(4, Math.floor(sl / 0.07));
+          for (let i = 0; i < n; i++) addBox(tg, `SidePipeSlot_${sx}_${i}`, [0.003, 0.030, 0.022], [xPipe + sx * 0.0465, yPipe + 0.004, zm + sl * ((i + 0.5) / n - 0.5)], MAT.intakeLiner);
+          // Boca hacia fuera, justo delante de la rueda trasera
+          addTip(`SidePipeTip_${sx}`, new THREE.Vector3(xPipe, yPipe, zR + 0.03), new THREE.Vector3(sx * 0.8, -0.05, -1), 0.041, 0.11, MAT.chrome);
         }
       }
     } else if (T.exhaust === 'truck-stacks'){
@@ -11111,53 +11236,51 @@ function buildTuningKit(g, P){
 
   // 8. FRANJAS RACING / VINILOS DEPORTIVOS TUNING
   if (T.stripes && T.stripes !== 'none'){
-    const addStripSegs = (xPos, w, zStart, zEnd, yFn, steps = 8) => {
-      if (zEnd - zStart < 0.14) return;
-      for (let i = 0; i < steps; i++){
-        const za = THREE.MathUtils.lerp(zStart, zEnd, i / steps);
-        const zb = THREE.MathUtils.lerp(zStart, zEnd, (i + 1) / steps);
-        const ya = yFn(za) + 0.009;
-        const yb = yFn(zb) + 0.009;
-        const segLen = Math.hypot(zb - za, yb - ya) + 0.006;
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.007, segLen), MAT.tuningStripe);
-        m.position.set(xPos, (ya + yb) * 0.5, (za + zb) * 0.5);
-        m.rotation.x = -Math.atan2(yb - ya, zb - za);
-        tg.add(m);
-      }
-    };
+    // Vinilo continuo pegado a la chapa (antes eran cajas escalonadas)
+    const addStripSegs = (xPos, w, zStart, zEnd, yFn) => skinSheet(tg, 'TuningStripe', P, { z0: zStart, z1: zEnd, x0: xPos, half: () => w / 2, yAt: yFn, lift: 0.0045, mat: MAT.tuningStripe, nu: 4, nv: 20 });
     if (T.stripes === 'twin-center'){
       for (const sx of [-1, 1]){
         const xS = sx * 0.135;
-        addStripSegs(xS, 0.17, P.cabinFrontZ + 0.05, P.hoodFrontZ - 0.04, z => hoodTopY(P, z), 8);
+        addStripSegs(xS, 0.17, P.cabinFrontZ + 0.05, P.hoodFrontZ - 0.04, z => hoodTopY(P, z));
         if (CONFIG.glass.roofType === 'solid'){
-          addStripSegs(xS, 0.17, P.roofRearZ + 0.04, P.roofFrontZ - 0.04, z => roofSurfaceY(P, 0, z), 6);
+          addStripSegs(xS, 0.17, P.roofRearZ + 0.04, P.roofFrontZ - 0.04, (z, x) => roofSurfaceY(P, x, z) + CONFIG.glass.roofMetalY);
         }
         if (!P.isTruck){
-          addStripSegs(xS, 0.17, P.trunkRearZ + 0.04, P.cabinRearZ - 0.04, z => trunkTopY(P, z), 6);
+          addStripSegs(xS, 0.17, P.trunkRearZ + 0.04, P.cabinRearZ - 0.04, z => trunkTopY(P, z));
         }
       }
     } else if (T.stripes === 'offset-stripe'){
       for (const [xS, w] of [[0.22, 0.24], [0.40, 0.055]]){
-        addStripSegs(xS, w, P.cabinFrontZ + 0.05, P.hoodFrontZ - 0.04, z => hoodTopY(P, z), 8);
+        addStripSegs(xS, w, P.cabinFrontZ + 0.05, P.hoodFrontZ - 0.04, z => hoodTopY(P, z));
         if (CONFIG.glass.roofType === 'solid'){
-          addStripSegs(xS, w, P.roofRearZ + 0.04, P.roofFrontZ - 0.04, z => roofSurfaceY(P, 0, z), 6);
+          addStripSegs(xS, w, P.roofRearZ + 0.04, P.roofFrontZ - 0.04, (z, x) => roofSurfaceY(P, x, z) + CONFIG.glass.roofMetalY);
         }
         if (!P.isTruck){
-          addStripSegs(xS, w, P.trunkRearZ + 0.04, P.cabinRearZ - 0.04, z => trunkTopY(P, z), 6);
+          addStripSegs(xS, w, P.trunkRearZ + 0.04, P.cabinRearZ - 0.04, z => trunkTopY(P, z));
         }
       }
     } else if (T.stripes === 'flames-side'){
       const zF = P.frontAxleZ - P.wheelR * 1.15;
       const zR = P.rearAxleZ + P.wheelR * 1.15;
-      const len = Math.max(0.5, zF - zR);
-      const zMid = (zF + zR) * 0.5;
-      for (const sx of [-1, 1]){
-        const main = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.095, len), MAT.tuningStripe);
-        main.position.set(sx * (P.halfW + 0.008), b + 0.20, zMid);
-        tg.add(main);
-        const accent = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.032, len * 0.88), MAT.tuningStripe);
-        accent.position.set(sx * (P.halfW + 0.008), b + 0.29, zMid - 0.04);
-        tg.add(accent);
+      // Flecha que se ensancha hacia atrás más un filete, siguiendo el costado
+      const n = 28, band = (name, sx, yLo, yHi) => {
+        const pos = [], idx = [];
+        for (let i = 0; i <= n; i++){
+          const z = zF + (zR - zF) * i / n, x = sx * (sideSurfaceX(P, z) + 0.004);
+          pos.push(x, yLo(i / n), z, x, yHi(i / n), z);
+          if (i < n){ const a = 2 * i; sx > 0 ? idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3) : idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        const m = addMesh(tg, name, new THREE.Mesh(geo, MAT.tuningStripe));
+        m.castShadow = false;
+        m.userData.forceDeform = true;
+      };
+      if (zF - zR > 0.4) for (const sx of [-1, 1]){
+        band('SideStripe', sx, () => b + 0.15, t => b + 0.158 + 0.085 * Math.pow(t, 1.3));
+        band('SideStripeLine', sx, t => b + 0.176 + 0.085 * Math.pow(t, 1.3), t => b + 0.186 + 0.085 * Math.pow(t, 1.3));
       }
     }
   }
@@ -14742,6 +14865,7 @@ function buildMotorcycle(P){
 
 function buildCar(){
   if (showroomMode) return;
+  modernize(CONFIG);
   const P = derive(PRESETS[CONFIG.model]);
 
   disposeGroup(car);
@@ -14828,7 +14952,7 @@ function presetConfig(presetKey){
   const p = FIVE_CARS[presetKey];
   const cfg = deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), JSON.parse(JSON.stringify(p.config)));
   cfg.model = p.model;
-  return cfg;
+  return modernize(cfg);
 }
 
 function buildShowroomCar(presetKey, posX){
@@ -15743,7 +15867,7 @@ function bindUI(){
         wheelSpacer: 0.09,
         rim: { style: 'split-5', spokes: 6, spokeWidth: 0.055, color: '#eab308' },
         tuning: {
-          supercharger: 'twin-turbo', intercooler: 'alu', aeroSkirts: 'carbon-skirts',
+          supercharger: 'none', intercooler: 'alu', aeroSkirts: 'carbon-skirts',
           louvers: 'both', exhaust: 'titanium-quad', rearBar: 'drift-bash',
           underglow: 'solid', underglowColor: '#00f0ff',
           stripes: 'flames-side', stripeColor: '#f8fafc', camber: 7.5,
@@ -16162,9 +16286,9 @@ function rollReal(models = Object.keys(PRESETS)){
 
   // Limpia desplazamientos y escalas residuales de presets previos (p. ej. parrilla/faros bajos de Tucson)
   Object.assign(CONFIG.headlight, {
-    type: isBuggy ? pick(OPTIONS.headlight, ['round', 'twin-round', 'quad']) : pick(OPTIONS.headlight.filter(([v]) => v !== 'hidden')),
-    drl: isBuggy ? 'none' : (chance(0.45) ? 'none' : pick(OPTIONS.drl)),
-    housing: pick(OPTIONS.housing),
+    type: isBuggy ? pick(OPTIONS.headlight, ['round', 'twin-round', 'quad']) : pick(OPTIONS.headlight.filter(([v]) => !(['hidden', 'popup'].includes(v) || (isTruck && v === 'claw')))),
+    drl: !isBuggy && chance(0.12) ? 'bar' : 'none',
+    housing: chance(0.25) ? 'chrome' : 'black',
     size: rnd(0.90, 1.12), width: rnd(0.90, 1.15), spacing: 0,
     offsetY: 0, offsetZ: 0, rotX: 0, rotY: 0, rotZ: 0,
   });
@@ -16182,11 +16306,11 @@ function rollReal(models = Object.keys(PRESETS)){
   Object.assign(CONFIG.paint, { type: paintType, ...pickPaint(paintType) });
   Object.assign(CONFIG.embeds.intake, { type: pick(OPTIONS.intake), size: 1.0, offsetY: 0, protrudeZ: DEFAULTS.embeds.intake.protrudeZ });
   CONFIG.embeds.rearVent.type = (isBuggy || isTruck) ? 'none' : (chance(0.32) ? pick(OPTIONS.rearVent, ['corner', 'slots', 'vertical', 'triangle']) : 'none');
-  CONFIG.embeds.grilleTrim = { type: (isBuggy || isTruck) ? 'none' : (chance(0.40) ? pick(OPTIONS.grilleTrim, ['bar', 'smile', 'wing', 'gloss', 'led']) : 'none'), offsetY: 0 };
+  CONFIG.embeds.grilleTrim = { type: (isBuggy || isTruck) ? 'none' : (chance(0.40) ? pick(OPTIONS.grilleTrim, ['bar', 'gloss', 'led']) : 'none'), offsetY: 0 };
   const grillePool = (isBuggy || isMonster || pure4x4 || isTruck)
     ? OPTIONS.grille.filter(([v]) => v !== 'parametric')
     : OPTIONS.grille;
-  const gType = isTruck ? pick(OPTIONS.grille, ['bars-h', 'slats', 'vertical-slots']) : pick(grillePool);
+  const gType = isTruck ? pick(OPTIONS.grille, ['rect', 'single', 'vertical-slots']) : pick(grillePool);
   Object.assign(CONFIG.embeds.grille, {
     type: gType,
     width: gType === 'parametric' ? 1.20 : rnd(0.86, 1.08),
@@ -16205,11 +16329,11 @@ function rollReal(models = Object.keys(PRESETS)){
     CONFIG.embeds.grilleTrim.type = 'none';
   }
   Object.assign(CONFIG.embeds.exhaust, {
-    type: (isBuggy || isMonster || isTruck) ? 'none' : pick(OPTIONS.exhaust, ['single', 'dual', 'quad', 'rect', 'twin-side', 'none']),
+    type: (isBuggy || isMonster || isTruck) ? 'none' : pick(OPTIONS.exhaust, ['single', 'dual', 'quad', 'oval', 'rect', 'twin-side', 'none']),
     size: 1.0, spacing: 0, offsetY: 0,
   });
   Object.assign(CONFIG.embeds.handle, {
-    type: pick(OPTIONS.handle, ['flush_led', 'chrome', 'black', 'flush', 'pull', 'popout', 'classic']),
+    type: pick(OPTIONS.handle, ['flush_led', 'body', 'body', 'chrome', 'black', 'flush', 'pull', 'popout', 'classic']),
     offsetY: 0, offsetZ: 0,
   });
   CONFIG.embeds.mirror.type = isTruck ? 'classic' : pick(OPTIONS.mirror);
@@ -16219,7 +16343,7 @@ function rollReal(models = Object.keys(PRESETS)){
     lidarPod: isModernPack && chance(0.55),
     fenderVent: (stylePack === 'sport' || stylePack === 'gt') && chance(0.55),
     adasRadar: isModernPack && gType !== 'parametric' && chance(0.65),
-    f1RainLight: stylePack === 'sport' && chance(0.50),
+    f1RainLight: stylePack === 'sport' && chance(0.70),
     badgeText: '',
   });
 
@@ -16244,8 +16368,8 @@ function rollReal(models = Object.keys(PRESETS)){
     acc.frontBumper.type = pick(OPTIONS.frontBumper, ['modern-sport', 'modern-sport', 'splitter-gloss', 'sport', 'apron-black']);
     acc.rearBumper.type  = pick(OPTIONS.rearBumper, ['modern-sport', 'modern-sport', 'diffuser', 'twin-diffuser', 'chrome-strip']);
   } else if (stylePack === 'gt'){
-    acc.frontBumper.type = pick(OPTIONS.frontBumper, ['modern-gt', 'modern-gt', 'wing-chrome', 'lip-alu', 'apron-black']);
-    acc.rearBumper.type  = pick(OPTIONS.rearBumper, ['modern-clean', 'modern-clean', 'valance-chrome', 'chrome-strip', 'lip-alu']);
+    acc.frontBumper.type = pick(OPTIONS.frontBumper, ['modern-gt', 'modern-gt', 'apron-black']);
+    acc.rearBumper.type  = pick(OPTIONS.rearBumper, ['modern-clean', 'modern-clean', 'valance-chrome', 'chrome-strip']);
   } else {
     acc.frontBumper.type = pick(OPTIONS.frontBumper, ['chrome', 'american']);
     acc.rearBumper.type  = pick(OPTIONS.rearBumper, ['chrome', 'american']);
@@ -16281,10 +16405,10 @@ function rollReal(models = Object.keys(PRESETS)){
     if (offroad && chance(0.45)) acc.spoiler.type = pick(OPTIONS.spoiler, ['roof', 'roofwing']);
     if (chance(offroad ? 0.65 : 0.12)) acc.roofRack.type = pick(OPTIONS.roofRack, ['rails', 'rack']);
     if (offroad && chance(0.25)) acc.sideSteps.type = pick(OPTIONS.sideSteps, ['tube', 'board']);
-    if (!hasFrontCurtain && CONFIG.embeds.grille.type !== 'parametric' && chance(0.40)) acc.fogLights.type = pick(OPTIONS.fogLights, ['round', 'strip', 'cube', 'vertical', 'triangle', 'cluster']);
+    if (!hasFrontCurtain && CONFIG.embeds.grille.type !== 'parametric' && chance(0.40)) acc.fogLights.type = pick(OPTIONS.fogLights, ['round', 'strip', 'cube', 'vertical', 'cluster']);
     if (!hasIntegratedRefl && chance(0.45)) acc.rearLights.type = pick(OPTIONS.rearLights, ['reflector', 'vertical', 'round', 'cluster', 'bar']);
     if (chance(0.65)) acc.antenna.type = pick(OPTIONS.antenna, ['shark', 'shark', 'rod']);
-    if (!offroad && chance(0.15)) acc.hoodScoop.type = pick(OPTIONS.hoodScoop, ['scoop', 'vents', 'bulge']);
+    if (!offroad && chance(0.15)) acc.hoodScoop.type = pick(OPTIONS.hoodScoop, ['scoop', 'vents']);
     if (chance(0.12)) acc.roofCargo.type = pick(OPTIONS.roofCargo, ['box', 'lightbar']);
     if (offroad && chance(0.15)) acc.spareWheel.type = 'rear';
     if (offroad && chance(0.15)) acc.snorkel.type = 'right';
@@ -16488,15 +16612,15 @@ function rollWild(models = null, monsterTheme = false, madness = 1){
 
   // Ópticas y detalles agresivos
   Object.assign(CONFIG.headlight, {
-    type: pickV(['wrap-blade', 'wrap-boomerang', 'wrap', 'wrap-split', 'hyper', 'arrow', 'triangle', 'slim', 'l-shape', 'c-shape', 'pixel']),
-    drl: pickV(['line', 'L', 'bar', 'none']), housing: pickV(['black', 'none']),
+    type: pickV(['wrap-blade', 'wrap-boomerang', 'wrap', 'wrap-split', 'hawk', 'hawk', 'claw', 'quad', 'l-shape', 'c-shape', 'pixel', 'lightbar']),
+    drl: pickV(['bar', 'none', 'none']), housing: 'black',
     size: rnd(0.85, 1.25), width: rnd(1.0, 1.5), spacing: 0, offsetY: 0, offsetZ: 0, rotX: 0, rotY: 0, rotZ: 0,
   });
-  Object.assign(CONFIG.taillight, { type: pickV(['wrap-blade', 'wrap-c', 'wrap', 'wrap-tall', 'bar', 'neon']), offsetY: 0, offsetZ: 0, rotX: 0, rotY: 0, rotZ: 0 });
+  Object.assign(CONFIG.taillight, { type: pickV(['wrap-blade', 'wrap-c', 'wrap', 'wrap-tall', 'bar', 'hook', 'pixel', 'round', 'tribar']), offsetY: 0, offsetZ: 0, rotX: 0, rotY: 0, rotZ: 0 });
   Object.assign(CONFIG.embeds.intake, { type: monster ? pickV(['wide', 'classic', 'triple', 'honeycomb']) : pickV(['sport', 'sport', 'curtain', 'wide', 'fang', 'vertical', 'honeycomb']), size: rnd(1.0, 1.3), offsetY: 0 });
   CONFIG.embeds.rearVent.type = monster ? 'none' : pickV(['corner', 'corner', 'slots', 'triangle', 'vertical', 'none']);
-  CONFIG.embeds.grilleTrim = { type: monster ? 'none' : pickV(['none', 'none', 'wing', 'gloss', 'led']), offsetY: 0 };
-  CONFIG.embeds.grille.type   = monster ? pickV(['bars-h', 'slats', 'cross', 'vertical-slots']) : pickV(['honeycomb', 'hex', 'shield', 'mesh', 'none', 'twin']);
+  CONFIG.embeds.grilleTrim = { type: monster ? 'none' : pickV(['none', 'none', 'gloss', 'led']), offsetY: 0 };
+  CONFIG.embeds.grille.type   = monster ? pickV(['rect', 'single', 'vertical-slots']) : pickV(['rect', 'single', 'slim', 'hex', 'shield', 'none', 'twin']);
   Object.assign(CONFIG.embeds.grille, {
     width: rnd(0.88, 1.08), height: rnd(0.90, 1.12), offsetY: 0, protrudeZ: DEFAULTS.embeds.grille.protrudeZ, emblem: !monster && chance(0.75),
     pattern: monster ? pickV(['h-bars', 'grid', 'auto']) : pickV(['diamond-studs', 'honeycomb', 'diamond', 'chevron', 'auto']),
@@ -16505,7 +16629,7 @@ function rollWild(models = null, monsterTheme = false, madness = 1){
   });
   CONFIG.embeds.exhaust.type  = monster ? pickV(['stacks', 'side', 'dual']) : pickV(['quad', 'center', 'twin-side', 'side', 'rect']);
   CONFIG.embeds.handle.type   = pickV(['flush', 'popout', 'hidden', 'black']);
-  CONFIG.embeds.mirror.type   = pickV(['sport', 'camera']);
+  CONFIG.embeds.mirror.type   = pickV(['sport', 'sport-carbon', 'camera']);
   Object.assign(CONFIG.rim, {
     style: pickV(['split-5', 'multi-spoke', 'star-5', 'mesh', 'turbine', 'blade']),
     color: pickV(['#111111', '#1c1c1c', '#c9a227', '#d9d9e0', '#8a1c1c', '#2f3b52']),
@@ -16530,15 +16654,15 @@ function rollWild(models = null, monsterTheme = false, madness = 1){
     acc.archTrim.type = 'black';
     acc.sill.type = 'black';
   } else {
-    acc.frontBumper.type = pickV(['race', 'race', 'sport', 'integrated', 'splitter-gloss', 'wing-chrome']);
+    acc.frontBumper.type = pickV(['race', 'race', 'sport', 'modern-sport', 'splitter-gloss']);
     acc.rearBumper.type  = pickV(['race-diffuser', 'twin-diffuser', 'blade-diffuser', 'diffuser', 'valance-chrome']);
     if (chance(0.4)) acc.rearLights.type = pickV(['vertical', 'bar', 'reflector']);
-    if (chance(0.3)) acc.fogLights.type = pickV(['triangle', 'vertical', 'cube']);
+    if (chance(0.3)) acc.fogLights.type = pickV(['strip', 'vertical', 'cube']);
     acc.spoiler.type     = pickV(['swan', 'biplane', 'tall', 'lemans', 'active', 'whale', 'wing', 'ducktail']);
     if (chance(0.5)) acc.flares.type = 'flares';
     acc.sill.type = pickV(['carbon', 'carbon', 'black', 'body']);
     if (chance(0.5)) acc.archTrim.type = pickV(['carbon', 'black']);
-    if (chance(0.6)) acc.hoodScoop.type = pickV(['scoop', 'vents', 'bulge']);
+    if (chance(0.6)) acc.hoodScoop.type = pickV(['scoop', 'vents']);
     if (chance(0.4)) acc.highLine.type = 'shoulder';
     if (chance(0.2)) acc.midLine.type = pickV(['black', 'crease']);
     if (chance(0.15)) acc.wheelCover.type = 'turbine';
@@ -16548,7 +16672,7 @@ function rollWild(models = null, monsterTheme = false, madness = 1){
   // Piezas tuning agresivas en modo estrambótico
   CONFIG.tuning = {
     ...JSON.parse(JSON.stringify(DEFAULTS.tuning)),
-    supercharger: chance(0.55) ? pickV(['blower', 'twin-turbo', 'carbon-hood']) : 'none',
+    supercharger: chance(0.55) ? pickV(['blower', 'carbon-hood', 'carbon-hood']) : 'none',
     intercooler: !monster && chance(0.55) ? pickV(['alu', 'black-stencil']) : 'none',
     aeroSkirts: !monster && chance(0.65) ? pickV(['carbon-skirts', 'time-attack']) : 'none',
     louvers: !monster && chance(0.45) ? pickV(['rear-louvers', 'vortex', 'both']) : 'none',
@@ -16628,8 +16752,8 @@ const THEMES = {
       const glow = rPick(['#00f0ff', '#ff00d4', '#a020ff', '#39ff14', '#ffe600']);
       setPaint(rPick(['pearl', 'metallic', 'matte']), rPick(['#0b0d14', '#141021', '#1a1030', '#0d1b2a', '#c9ced6', '#e6e000']), '#08090c');
       setGlow(glow);
-      Object.assign(CONFIG.headlight, { type: rPick(['pixel', 'lightbar', 'wrap-blade', 'slim', 'wrap-split']), drl: rPick(['line', 'L', 'bar']), emissiveIntensity: 6 });
-      Object.assign(CONFIG.taillight, { type: rPick(['neon', 'bar', 'wrap-blade']), emissiveIntensity: 5.5, color: rPick(['#ff0044', '#ff1100', '#ff00aa']) });
+      Object.assign(CONFIG.headlight, { type: rPick(['pixel', 'pixel', 'lightbar', 'wrap-blade', 'claw', 'wrap-split']), drl: rPick(['bar', 'none']), emissiveIntensity: 6 });
+      Object.assign(CONFIG.taillight, { type: rPick(['pixel', 'bar', 'wrap-blade', 'hook']), emissiveIntensity: 5.5, color: rPick(['#ff0044', '#ff1100', '#ff00aa']) });
       CONFIG.body.section = rPick(['crease', 'wedge', 'scallop']);
       if (rChance(0.45)) CONFIG.body.stations = Math.round(rRnd(12, 22));
       Object.assign(CONFIG.tuning, { stripes: rChance(0.5) ? rPick(['offset-stripe', 'flames-side']) : 'none', stripeColor: glow });
@@ -16649,8 +16773,8 @@ const THEMES = {
       CONFIG.shape.corner = rRnd(0, 0.10); CONFIG.shape.cornerRear = rRnd(0, 0.10);
       CONFIG.smoothing = rRnd(0, 0.2);
       CONFIG.zones.hood.noseHeight = rRnd(0.50, 0.72);
-      Object.assign(CONFIG.headlight, { type: rPick(['popup', 'strip', 'square', 'slim', 'quad']), drl: 'none' });
-      CONFIG.taillight.type = rPick(['bar', 'matrix', 'block']);
+      Object.assign(CONFIG.headlight, { type: rPick(['popup', 'popup', 'square', 'wrap-blade', 'pixel']), drl: 'none' });
+      CONFIG.taillight.type = rPick(['bar', 'pixel', 'tribar']);
       Object.assign(CONFIG.tuning, { louvers: rPick(['rear-louvers', 'both', 'none']), supercharger: 'none', aeroSkirts: 'none', stripes: rPick(['twin-center', 'flames-side', 'none']), stripeColor: rPick(['#ff2e88', '#00e5ff', '#ffffff', '#ffd500']) });
       setGlow(rPick(['#ff2e88', '#00e5ff', '#a020ff']));
       setAcc({ spoiler: rPick(['wing', 'whale', 'ducktail', 'lip']) });
@@ -16667,7 +16791,7 @@ const THEMES = {
         skidPlate: rPick(['safari-guard', 'skid-alu']), rollCage: 'full', cageColor: rPick(['#3a2a20', '#7a1f12', '#1b1b1b']),
         roofGear: P.isTruck || P.isMonster || P.isBuggy ? 'none' : rPick(['spare', 'raid-full', 'raid-full']), towHooks: true });
       setAcc({ frontBumper: rPick(['bullbar', 'offroad']), roofCargo: 'none', roofRack: 'none', spoiler: 'none', plates: 'none', snorkel: rPick(['right', 'none']) });
-      Object.assign(CONFIG.tuning, { supercharger: rPick(['blower', 'blower', 'twin-turbo', 'none']), exhaust: rPick(['side-pipes', 'truck-stacks']), underglow: 'none', stripes: 'none' });
+      Object.assign(CONFIG.tuning, { supercharger: rPick(['blower', 'blower', 'none']), exhaust: rPick(['side-pipes', 'truck-stacks']), underglow: 'none', stripes: 'none' });
       CONFIG.headlight.type = rPick(['round', 'twin-round', 'quad', 'square']);
       CONFIG.rim.style = rPick(['star-5', 'blade', 'multi-spoke']);
       CONFIG.rim.color = rPick(['#2a2522', '#5a4636', '#1c1c1c']);
@@ -16710,7 +16834,7 @@ const THEMES = {
       }
       setAcc({ frontBumper: 'race', rearBumper: rPick(['race-diffuser', 'twin-diffuser']), spoiler: rPick(['swan', 'lemans', 'active', 'biplane']), sill: 'carbon', antenna: 'none', roofRack: 'none' });
       Object.assign(CONFIG.tuning, { supercharger: rPick(['none', 'none', 'carbon-hood']), aeroSkirts: rPick(['carbon-skirts', 'time-attack']), exhaust: 'titanium-quad', intercooler: 'none', rearBar: 'none', stripes: rPick(['none', 'twin-center']) });
-      CONFIG.headlight.type = rPick(['wrap-blade', 'wrap-boomerang', 'hyper', 'arrow', 'wrap-split']);
+      CONFIG.headlight.type = rPick(['wrap-blade', 'wrap-boomerang', 'hawk', 'claw', 'quad']);
       CONFIG.rim.color = rPick(['#111111', '#c9a227', '#d9d9e0', '#b87333']);
     } },
   CHU: { emoji: '🍬', name: 'Chuchería', desc: 'Redondito y achuchable', base: 'real', envs: ['candy'],
@@ -16730,11 +16854,11 @@ const THEMES = {
         CONFIG.glass.roofSpan = rRnd(0.6, 0.8);
         CONFIG.wheelRadius = rRnd(0.92, 1.02);
       }
-      Object.assign(CONFIG.headlight, { type: rPick(['round', 'round', 'twin-round']), drl: 'none', housing: 'none', size: rRnd(1.15, 1.4) });
+      Object.assign(CONFIG.headlight, { type: rPick(['round', 'round', 'twin-round']), drl: 'none', housing: 'chrome', size: rRnd(1.15, 1.4) });
       CONFIG.taillight.type = 'round';
       Object.assign(CONFIG.embeds.grille, { type: rPick(['oval', 'none']), frame: 'chrome' });
-      CONFIG.embeds.grilleTrim.type = rPick(['smile', 'smile', 'none']);
-      CONFIG.embeds.intake.type = rPick(['smile', 'slit', 'none']);
+      CONFIG.embeds.grilleTrim.type = 'none';
+      CONFIG.embeds.intake.type = rPick(['smile', 'smile', 'slit']);
       if (!P.isBuggy && !P.isMonster) setAcc({ frontBumper: rPick(['chrome', 'integrated']), rearBumper: rPick(['chrome', 'integrated']), roofRack: rPick(['none', 'rack']), wheelCover: rPick(['moon', 'classic', 'steelie', 'none']), fogLights: 'none', sill: 'none', midLine: rPick(['chrome', 'none']) });
       CONFIG.embeds.mirror.type = 'classic';
       CONFIG.rim.color = rPick(['#ffffff', '#ffd6e8', '#d6f0ff', '#fff3c4']);
@@ -16750,8 +16874,8 @@ const THEMES = {
       CONFIG.smoothing = 0;
       Object.assign(CONFIG.body, { section: rPick(['crease', 'wedge', 'scallop']), stations: Math.round(rRnd(8, 16)), depth: rRnd(1.1, 1.6) });
       Object.assign(CONFIG.shape, { corner: rRnd(0, 0.12), cornerRear: rRnd(0, 0.12) });
-      Object.assign(CONFIG.headlight, { type: rPick(['slim', 'arrow', 'triangle', 'pixel']), drl: 'none', emissiveIntensity: 3 });
-      Object.assign(CONFIG.taillight, { type: rPick(['bar', 'neon']), color: '#ff0a00' });
+      Object.assign(CONFIG.headlight, { type: rPick(['wrap-blade', 'hawk', 'claw', 'pixel']), drl: 'none', emissiveIntensity: 3 });
+      Object.assign(CONFIG.taillight, { type: rPick(['bar', 'wrap-blade', 'pixel']), color: '#ff0a00' });
       Object.assign(CONFIG.glass, { opacity: 0.95, color: '#050608' });
       Object.assign(CONFIG.tuning, { underglow: rChance(0.35) ? 'solid' : 'none', underglowColor: '#ff1a00', stripes: 'none', exhaust: 'none' });
       setAcc({ plates: 'none' });
@@ -16771,10 +16895,10 @@ const THEMES = {
       Object.assign(CONFIG.body, { section: rPick(['pontoon', 'barrel', 'flat']), stations: 120 });
       Object.assign(CONFIG.zones.trunk, { overhang: rRnd(1.1, 1.4) });
       Object.assign(CONFIG.zones.hood, { overhang: rRnd(1.0, 1.25) });
-      Object.assign(CONFIG.headlight, { type: rPick(['twin-round', 'quad', 'twin-round']), drl: 'none', housing: 'none' });
-      CONFIG.taillight.type = rPick(['wrap-tall', 'round', 'split']);
+      Object.assign(CONFIG.headlight, { type: rPick(['twin-round', 'round', 'square']), drl: 'none', housing: 'chrome' });
+      CONFIG.taillight.type = rPick(['wrap-tall', 'round', 'tribar']);
       setAcc({ frontBumper: rPick(['american', 'chrome']), rearBumper: rPick(['american', 'chrome']), wheelCover: rPick(['none', 'classic', 'moon']), spoiler: 'none', roofRack: 'none', midLine: 'chrome', highLine: 'chrome', sill: 'chrome', archTrim: 'chrome', roofCargo: 'none', fogLights: 'none' });
-      Object.assign(CONFIG.embeds.grille, { type: rPick(['bars-h', 'slats', 'vertical-slots']), frame: 'chrome-thick', finish: 'chrome' });
+      Object.assign(CONFIG.embeds.grille, { type: rPick(['rect', 'rect', 'single']), pattern: rPick(['h-bars', 'v-bars', 'diamond']), frame: 'chrome-thick', finish: 'chrome' });
       CONFIG.embeds.mirror.type = 'classic';
       CONFIG.embeds.handle.type = 'chrome';
       Object.assign(CONFIG.rim, { style: 'multi-spoke', spokes: 24, spokeWidth: 0.025, color: rPick(['#f1f1f6', '#d4a82a', '#d4a82a']) });
@@ -16998,7 +17122,7 @@ function carSpecs(cfg, name){
     : { sedan: [340, 1780], suv: [310, 2100], compact: [190, 1240], coupe: [420, 1520], limousine: [480, 2550], offroad: [285, 2300], buggy: [240, 890], monster: [1500, 4500], truck: [600, 8600], gt_blender: [760, 2080], suv_blender: [680, 2290], hyper_blender: [1250, 1310] }[cfg.model] || [250, 1500];
   let cv = cv0 * (0.85 + luck() * 0.35), kg = kg0 * (0.94 + luck() * 0.12);
   if (!P.isMoto){
-    cv *= 1 + 0.45 * (T.supercharger === 'blower') + 0.35 * (T.supercharger === 'twin-turbo') + 0.12 * on(T.intercooler) + 0.10 * on(T.exhaust) + 0.15 * on(R.roofScoop);
+    cv *= 1 + 0.45 * (T.supercharger === 'blower') + 0.12 * on(T.intercooler) + 0.10 * on(T.exhaust) + 0.15 * on(R.roofScoop);
     kg += 90 * on(R.roofGear) + 60 * on(R.rollCage) + 45 * on(A.roofRack.type) + 40 * on(A.spareWheel.type) - 60 * on(T.aeroSkirts) - 40 * (T.supercharger === 'carbon-hood');
     kg *= cfg.stance.width;
   }
@@ -17155,6 +17279,7 @@ function configFromDiff(d){
   const cfg = clone(DEFAULTS);
   cfg.details.badgeText = '';
   safeMerge(cfg, d);
+  modernize(cfg);
   if (!Object.hasOwn(PRESETS, cfg.model)) cfg.model = 'sedan';
   cfg.body.stations = THREE.MathUtils.clamp(Math.round(cfg.body.stations), 6, 160);
   cfg.rim.spokes = THREE.MathUtils.clamp(Math.round(cfg.rim.spokes), 3, 24);
