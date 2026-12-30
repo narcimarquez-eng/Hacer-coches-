@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ceniza Roja</title>
+<meta name="claude:search" content="Juego de acción postapocalíptica en tercera persona hecho con Godot, ambientado en unas minas de Riotinto arrasadas. Se asalta un campamento de conductores suicidas, se roba un coche y se huye disparando por la carretera. Mandos táctiles, teclado y ratón. Recuerda a Mad Max.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#150a07;color:#f3e4cd;font:600 17px/1.4 "Barlow Condensed","Arial Narrow",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#canvas{position:fixed;inset:0;display:block;outline:none}
+#carga{position:fixed;inset:0;background:#150a07 url(cartel.jpg) 62% center/cover;transition:opacity .8s;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:24px max(24px,7vw)}
+#carga::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#150a07d9,#150a0733 70%)}
+#carga>*{position:relative}
+#carga.fuera{opacity:0;pointer-events:none}
+h1{margin:0;font:400 clamp(40px,8vw,88px)/1 "Black Ops One",Impact,sans-serif;color:#ff8c29}
+p{margin:0;font-size:clamp(17px,2.2vw,24px)}
+button{min-height:54px;min-width:230px;margin-top:14px;padding:12px 24px;border:0;background:#ff8c29;color:#150a07;font:inherit;font-size:22px;text-align:left;cursor:pointer}
+button:focus-visible{outline:3px solid #f3e4cd;outline-offset:3px}
+#barra{width:230px;height:8px;background:#f3e4cd40}#barra i{display:block;height:100%;width:0;background:#ff8c29}
+[hidden]{display:none!important}
+#gira{font-size:17px}@media(orientation:landscape){#gira{display:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Black+Ops+One&display=swap">
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Ceniza Roja, juego de acción"></canvas>
+<div id="carga"><h1>Ceniza Roja</h1><p>Róbales el coche a los kamikazes y llega vivo al refugio.</p><button id="jugar">Jugar</button><div id="barra" hidden><i></i></div><p id="texto" role="status">Descarga 20 MB la primera vez</p><p id="gira">Gira el móvil: se juega en horizontal.</p></div>
+<script src="index.js"></script>
+<script>
+{
+  // El motor y el juego van comprimidos: se descomprimen al vuelo y la barra cuenta los bytes recibidos
+  const PESOS = /*PESOS*/;
+  const total = Object.values(PESOS).reduce((a, p) => a + p.gz, 0), $ = (i) => document.getElementById(i);
+  let recibido = 0;
+  const pedir = window.fetch.bind(window);
+  window.fetch = async (url, op) => {
+    const n = String(url.url || url).split('/').pop().split('?')[0], p = PESOS[n];
+    if (!p) return pedir(url, op);
+    const r = await pedir(p.archivo);
+    if (!r.ok) throw new Error('No se pudo descargar ' + p.archivo);
+    const cuenta = new TransformStream({ transform(t, c) {
+      recibido += t.byteLength; $('barra').firstElementChild.style.width = Math.min(100, recibido / total * 100) + '%';
+      $('texto').textContent = recibido < total ? `Descargando ${(recibido / 1e6).toFixed(0)} de ${(total / 1e6).toFixed(0)} MB` : 'Preparando la mina…';
+      c.enqueue(t);
+    } });
+    return new Response(r.body.pipeThrough(cuenta).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': n.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
+  };
+  // La carga empieza con un toque: así el navegador deja sonar el audio
+  $('jugar').onclick = () => {
+    $('jugar').hidden = true; $('barra').hidden = false; $('texto').textContent = 'Descargando…';
+    const falta = Engine.getMissingFeatures({ threads: false });
+    if (falta.length) { $('texto').textContent = 'Este navegador no puede con el juego: ' + falta.join(', '); return; }
+    if (matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', canvas: $('canvas'), focusCanvas: true, gdextensionLibs: [], fileSizes: { 'index.wasm': PESOS['index.wasm'].bytes, 'index.pck': PESOS['index.pck'].bytes } }).startGame({ onProgress() {} })
+      .then(() => { $('carga').classList.add('fuera'); $('canvas').focus(); }, (e) => { $('texto').textContent = 'No se ha podido arrancar: ' + (e?.message || e); $('jugar').hidden = false; $('jugar').textContent = 'Reintentar'; recibido = 0; });
+  };
+}
+</script>
+</body>
+</html>
